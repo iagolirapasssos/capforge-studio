@@ -56,7 +56,7 @@ jobs:
               -alias AndroidKey -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=App Inventor Companion, O=CapForge, C=BR" -noprompt
           fi
-          zip -qr "$RUNNER_TEMP/aiplayapp.zip" src youngandroidproject assets android.keystore
+          zip -qrD "$RUNNER_TEMP/aiplayapp.zip" src youngandroidproject assets android.keystore
           rm android.keystore
           cd "$GITHUB_WORKSPACE"
           java -Xmx5g -Djava.awt.headless=true -cp "$RUNNER_TEMP/bs/lib/*" com.google.appinventor.buildserver.Main \
