@@ -25,7 +25,8 @@
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
-  src: url('../fonts/MaterialSymbolsSharp%5BFILL,GRAD,opsz,wght%5D.ttf') format('truetype');
+  font-display: block;
+  src: url('../fonts/MaterialSymbolsRounded.woff2') format('woff2');
 }
 
 .material-icons {

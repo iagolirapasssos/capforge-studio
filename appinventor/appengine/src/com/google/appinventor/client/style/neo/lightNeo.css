@@ -8,9 +8,9 @@
 @def background-image                   url('static/images/squairy_light.png');
 @def closed-backpack                    url('../blocklyeditor/media/backpack-closed-copy.png');
 /* Greens */
-@def selected-color                     #8fc202;
-@def bar-color                          #d2e0a6;
-@def tab-bar-background-color           #eef2e0;
+@def selected-color                     #2e9e5b;
+@def bar-color                          #e6f5ec;
+@def tab-bar-background-color           #f5f7f6;
 
 /* Greys */
 @def v-white #ffffff;
@@ -19,8 +19,8 @@
 @def container-shadow                   rgba(0,0,0,0.1);
 @def button-shadow-color                rgba(0, 0, 0, 0.15);
 @def gray-200 #eeeeee;
-@def gray-300 #ddd;
-@def gray-400 #bbb;
+@def gray-300 #e3e8e5;
+@def gray-400 #d3dad6;
 @def gray-450 #aaa;
 @def gray-500 #999;
 @def gray-550 #888;
@@ -48,15 +48,22 @@
 @def navigationbarLandscape              url('static/images/navigationbarLandscape.png');
 
 
-@def clr-primary-75 #f7f9f2;
-@def clr-primary #a5cf47;
+@def clr-primary-75 #f3faf6;
+@def clr-primary #2e9e5b;
 
 @def error   #ff6666;
 @def v-red   #ff0000;
 
-@def row-highlight  rgba(167, 36, 122, 0.21);
-@def text-highlight rgba(167, 36, 122, 1);
+@def row-highlight  #e6f5ec;
+@def text-highlight #1d7a43;
 
-
-
-
+/* Modern theme tokens */
+@def accent                             #2e9e5b;
+@def accent-hover                       #25854c;
+@def accent-soft                        #e6f5ec;
+@def accent-text                        #1d7a43;
+@def surface                            #f5f7f6;
+@def line-color                         #e3e8e5;
+@def muted-text                         #66736c;
+@def strong-text                        #1c2420;
+@def soft-shadow                        rgba(16, 24, 20, 0.08);
