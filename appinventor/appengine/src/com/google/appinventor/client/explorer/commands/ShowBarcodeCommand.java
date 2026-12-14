@@ -71,6 +71,12 @@ public class ShowBarcodeCommand extends ChainableCommand {
       new AppStoreDialogBox(node.getName()).center();
       return;
     }
+    if (com.google.appinventor.shared.rpc.ServerLayout.isLocalMode()) {
+      // Browser-only editor: the build came from CapForge, show its result instead of a
+      // barcode for the server's download servlet.
+      com.google.appinventor.client.local.CapForgeBuilder.showResult(node.getProjectId());
+      return;
+    }
     // Display a barcode for an url pointing at our server's download servlet
     String barcodeUrl;
     if (format == BuildFormat.IPA) {

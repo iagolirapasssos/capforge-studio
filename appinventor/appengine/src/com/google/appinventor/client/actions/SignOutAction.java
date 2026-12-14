@@ -22,7 +22,12 @@ public class SignOutAction implements Command {
           Ode.getInstance().displayRevisitCodes(true, new Runnable() {
               @Override
               public void run() {
-                Window.Location.replace(SIGNOUT_URL);
+                if (com.google.appinventor.shared.rpc.ServerLayout.isLocalMode()) {
+                  // No server session to end in the browser-only editor.
+                  Window.Location.reload();
+                } else {
+                  Window.Location.replace(SIGNOUT_URL);
+                }
               }
             });
         }

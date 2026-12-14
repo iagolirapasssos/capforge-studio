@@ -232,8 +232,21 @@ public class ServerLayout {
   }
 
   public static String getModuleBaseURL() {
+    if (isLocalMode()) {
+      // Running without a server (for example on GitHub Pages under a sub path):
+      // use the folder the client was loaded from.
+      return GWT.getModuleBaseURL();
+    }
     return Window.Location.getProtocol() + "//" + Window.Location.getHost() +
       "/" + GWT.getModuleName() + "/";
   }
+
+  /**
+   * Returns true when App Inventor runs in the browser with no server
+   * (the page sets window.AI_LOCAL_MODE).
+   */
+  public static native boolean isLocalMode() /*-{
+    return !!$wnd.AI_LOCAL_MODE;
+  }-*/;
 
 }

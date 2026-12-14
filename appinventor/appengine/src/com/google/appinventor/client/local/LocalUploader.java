@@ -1,89 +1,101 @@
 // -*- mode: java; c-basic-offset: 2; -*-
-// Copyright 2025 MIT, All rights reserved
+// Copyright 2024 MIT, All rights reserved
+// Copyright 2026 the App Inventor CapForge edition contributors
 // Released under the Apache License, Version 2.0
 // http://www.apache.org/licenses/LICENSE-2.0
 
 package com.google.appinventor.client.local;
 
-import com.google.appinventor.client.Ode;
-import com.google.appinventor.client.utils.Promise;
 import com.google.appinventor.client.utils.Uploader;
 import com.google.appinventor.shared.rpc.ServerLayout;
 import com.google.appinventor.shared.rpc.UploadResponse;
 import com.google.appinventor.shared.rpc.UploadResponse.Status;
 import com.google.appinventor.shared.rpc.project.UserProject;
-import com.google.gwt.dom.client.Element;
+import com.google.gwt.core.client.JavaScriptObject;
+import com.google.gwt.http.client.URL;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.google.gwt.user.client.ui.FileUpload;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import static com.google.appinventor.client.Ode.MESSAGES;
-
+/**
+ * Handles uploads (projects, media, extensions, keystores) in the browser,
+ * in place of the server's upload servlet.
+ */
 public class LocalUploader extends Uploader {
-  interface UploadHandler {
-    void process(FileUpload upload, String[] urlParts, AsyncCallback<UploadResponse> callback);
-  }
-
-  private static final Map<String, UploadHandler> UPLOAD_HANDLERS = new HashMap<>();
-
-  static {
-    UPLOAD_HANDLERS.put(ServerLayout.UPLOAD_PROJECT, LocalUploader::handleProjectUpload);
-  }
 
   @Override
-  public void upload(FileUpload upload, String uploadUrl, AsyncCallback<UploadResponse> callback) {
-    String[] parts = uploadUrl.replace(ServerLayout.getModuleBaseURL(), "").split("/");
-    if (parts.length < 3) {
+  public void upload(final FileUpload upload, String uploadUrl,
+      final AsyncCallback<UploadResponse> callback) {
+    String path = uploadUrl;
+    int at = path.indexOf("/" + ServerLayout.UPLOAD_SERVLET + "/");
+    if (at < 0) {
       callback.onFailure(new IllegalArgumentException("Invalid upload URL: " + uploadUrl));
       return;
     }
-    UploadHandler handler = UPLOAD_HANDLERS.get(parts[1]);
-    if (handler != null) {
-      handler.process(upload, parts, callback);
-    } else {
-      callback.onFailure(new UnsupportedOperationException("Unsupported upload url: " + uploadUrl));
-    }
-  }
+    path = path.substring(at + ServerLayout.UPLOAD_SERVLET.length() + 2);
+    final String[] parts = path.split("/");
+    final String kind = parts[0];
+    final String rest = path.substring(kind.length() + (path.length() > kind.length() ? 1 : 0));
 
-  private static void handleProjectUpload(FileUpload upload, String[] urlParts,
-      AsyncCallback<UploadResponse> callback) {
-    String projectName = urlParts[2];
-    getFileBase64(upload.getElement())
-        .then(zipBase64 -> Promise.<UserProject>call(MESSAGES.projectUploadError(),
-            c -> Ode.getInstance().getProjectService()
-                .newProjectFromExternalTemplate(projectName, zipBase64, c)))
-        .then(project -> {
-          UploadResponse response = new UploadResponse(Status.SUCCESS, 0, project.toString());
-          callback.onSuccess(response);
-          return Promise.resolve(response);
-        })
-        .error(error -> {
-          callback.onFailure(new Exception("Failed to upload file: " + error));
-          return Promise.reject(error);
+    LocalStore.await(LocalStore.readFileInput(upload.getElement()),
+        new AsyncCallback<JavaScriptObject>() {
+          @Override
+          public void onSuccess(JavaScriptObject bytes) {
+            handle(kind, parts, URL.decodePathSegment(rest), bytes, callback);
+          }
+
+          @Override
+          public void onFailure(Throwable caught) {
+            callback.onFailure(new RuntimeException("Failed to read file: " + caught.getMessage()));
+          }
         });
   }
 
-  private static native Promise<String> getFileBase64(Element element) /*-{
-    function _arrayBufferToBase64(buffer) {
-      var binary = '';
-      var bytes = new Uint8Array(buffer);
-      var len = bytes.byteLength;
-      for (var i = 0; i < len; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return $wnd.btoa(binary);
+  private static void handle(String kind, String[] parts, String rest, JavaScriptObject bytes,
+      final AsyncCallback<UploadResponse> callback) {
+    if (ServerLayout.UPLOAD_PROJECT.equals(kind)) {
+      LocalProjectService.importArchive(URL.decodePathSegment(parts[1]), bytes,
+          new AsyncCallback<UserProject>() {
+            @Override
+            public void onSuccess(UserProject project) {
+              callback.onSuccess(new UploadResponse(Status.SUCCESS, 0, project.toString()));
+            }
+
+            @Override
+            public void onFailure(Throwable caught) {
+              if ("NOT_PROJECT_ARCHIVE".equals(caught.getMessage())) {
+                callback.onSuccess(new UploadResponse(Status.NOT_PROJECT_ARCHIVE));
+              } else {
+                callback.onFailure(caught);
+              }
+            }
+          });
+    } else if (ServerLayout.UPLOAD_FILE.equals(kind)) {
+      // file/<projectId>/<fileId>
+      int slash = rest.indexOf('/');
+      long projectId = Long.parseLong(rest.substring(0, slash));
+      String fileId = rest.substring(slash + 1);
+      long modified = LocalStore.putBytes(projectId, fileId, bytes);
+      // Let the write reach IndexedDB before the editor loads the file by URL.
+      final UploadResponse response = new UploadResponse(Status.SUCCESS, modified);
+      LocalStore.await(LocalStore.whenSaved(), new AsyncCallback<JavaScriptObject>() {
+        @Override
+        public void onSuccess(JavaScriptObject result) {
+          callback.onSuccess(response);
+        }
+
+        @Override
+        public void onFailure(Throwable caught) {
+          callback.onSuccess(response);
+        }
+      });
+    } else if (ServerLayout.UPLOAD_COMPONENT.equals(kind)) {
+      String temp = LocalComponentService.putTempFile(bytes);
+      callback.onSuccess(new UploadResponse(Status.SUCCESS, 0, temp));
+    } else if (ServerLayout.UPLOAD_USERFILE.equals(kind)) {
+      LocalStore.kvPut(LocalUserInfoService.USER_FILE_PREFIX + rest, bytes);
+      callback.onSuccess(new UploadResponse(Status.SUCCESS, System.currentTimeMillis()));
+    } else {
+      callback.onFailure(new UnsupportedOperationException("Unsupported upload: " + kind));
     }
-    return new Promise(function(resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function(event) {
-        resolve(_arrayBufferToBase64(event.target.result));
-      };
-      reader.onerror = function(event) {
-        reject(new Error("Failed to read file: " + event.target.error));
-      };
-      reader.readAsArrayBuffer(element.files[0]);
-    });
-  }-*/;
+  }
 }

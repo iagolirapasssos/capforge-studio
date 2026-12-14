@@ -1,0 +1,54 @@
+# Builds the browser-only App Inventor (no Java server: projects are kept in the
+# browser's IndexedDB and apps are compiled with CapForge on GitHub Actions) and
+# publishes it on GitHub Pages.
+
+name: Publish the web editor on GitHub Pages
+
+on:
+  push:
+    branches: [capforge-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Make the auth key
+        working-directory: appinventor
+        run: ant MakeAuthKey
+      - name: Compile the editor in browser-only mode
+        working-directory: appinventor/appengine
+        run: ant -Dlocal.services=true
+      - name: Make the static site
+        working-directory: appinventor/appengine
+        run: local/build-site.sh "$GITHUB_WORKSPACE/_site"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

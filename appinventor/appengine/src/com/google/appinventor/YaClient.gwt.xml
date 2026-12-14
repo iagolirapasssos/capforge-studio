@@ -182,8 +182,13 @@
     <when-property-is name="local.services" value="true"/>
   </replace-with>
 
+  <replace-with class="com.google.appinventor.client.local.LocalComponentService">
+    <when-type-is class="com.google.appinventor.shared.rpc.component.ComponentService"/>
+    <when-property-is name="local.services" value="true"/>
+  </replace-with>
+
   <replace-with class="com.google.appinventor.client.local.LocalTokenAuthService">
-    <when-type-is class="com.google.appinventor.shared.rpc.user.TokenAuthService"/>
+    <when-type-is class="com.google.appinventor.shared.rpc.tokenauth.TokenAuthService"/>
     <when-property-is name="local.services" value="true"/>
   </replace-with>
 
