@@ -665,5 +665,6 @@
 	"Blockly.Msg.TIME_DURATION": "Időtartam",
 	"Blockly.Msg.DIALOG_SECURE_ESTABLISHING": "20 Biztonságos kapcsolat felépítése",
 	"Blockly.Msg.DIALOG_SECURE_ESTABLISHED": "30 Létrejött a biztonságos kapcsolódás",
-	"Blockly.Msg.DIALOG_FOUND_COMPANION": "10 Sikerült megtalálni a Companion alkalmazást"
+	"Blockly.Msg.DIALOG_FOUND_COMPANION": "10 Sikerült megtalálni a Companion alkalmazást",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Blokkok keresése (Ctrl+Shift+F)"
 }

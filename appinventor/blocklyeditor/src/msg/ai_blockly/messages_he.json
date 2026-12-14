@@ -973,5 +973,6 @@
   "LANG_LISTS_REPLACE_ITEM_INPUT": "החלף פריט מהרשימה רשימה%1 מדד%2 החלף ל-%3",
   "LISTS_SPLIT_TEXT_FROM_LIST": "יצירת טקסט מרשימה",
   "LANG_VARIABLES_LOCAL_DECLARATION_TOOLTIP": "מאפשר ליצור משתנים הנגישים רק בחלק ׳עשה׳ של הבלוק הזה.",
-  "LOGIC_TERNARY_IF_TRUE": "אם נכון"
+  "LOGIC_TERNARY_IF_TRUE": "אם נכון",
+  "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "חיפוש בלוקים (Ctrl+Shift+F)"
 }

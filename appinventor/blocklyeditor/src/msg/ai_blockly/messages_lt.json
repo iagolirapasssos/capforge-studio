@@ -723,5 +723,6 @@
 	"Blockly.Msg.DIALOG_FOUND_COMPANION": "Aptikti „AI2 Companion“",
 	"Blockly.Msg.DIALOG_UNBOUND_VAR": "Nepriklausomos reikšmės",
 	"Blockly.Msg.DIALOG_SUBMIT": "Pateikti",
-	"Blockly.Msg.DIALOG_ENTER_VALUES": "Įveskite reikšmes:"
+	"Blockly.Msg.DIALOG_ENTER_VALUES": "Įveskite reikšmes:",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Ieškoti blokų (Ctrl+Shift+F)"
 }

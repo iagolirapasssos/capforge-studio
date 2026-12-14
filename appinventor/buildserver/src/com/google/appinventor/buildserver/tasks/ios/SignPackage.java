@@ -162,6 +162,16 @@ public class SignPackage implements IosTask {
         CODESIGN
     };
     Execution.execute(context, args);
+    // Without these, codesign can fail with errSecInternalComponent when it runs
+    // without a user session (for example on a CI runner): the keychain must stay
+    // unlocked and allow Apple's tools to use the key without asking.
+    Execution.execute(context, new String[] {
+        SECURITY, "unlock-keychain", "-p", "appinventor", keychainName });
+    Execution.execute(context, new String[] {
+        SECURITY, "set-keychain-settings", "-lut", "7200", keychainName });
+    Execution.execute(context, new String[] {
+        SECURITY, "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s",
+        "-k", "appinventor", keychainName });
     if (!pkcs12.delete()) {
       throw new IOException("Unable to delete pkcs12 file");
     }

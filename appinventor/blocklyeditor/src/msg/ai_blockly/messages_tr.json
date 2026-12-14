@@ -728,5 +728,6 @@
     "Blockly.Msg.LANG_DICTIONARIES_DICTIONARY_RECURSIVE_SET_INPUT": "%2'den %3 sözlüğünü anahtar yolunu %1 atayarak oluştur",
     "Blockly.Msg.LANG_DICTIONARIES_PAIR_INPUT": "%1 anahtarı %2 değeri",
     "Blockly.Msg.LANG_LISTS_JOIN_WITH_SEPARATOR_INPUT": "%2 listesi elemanlarını %1 ayıracını kullanarak birleştir",
-    "Blockly.Msg.LANG_MATH_BITWISE_TOOLTIP_XOR": "İki sayının XOR değerini döndürür."
+    "Blockly.Msg.LANG_MATH_BITWISE_TOOLTIP_XOR": "İki sayının XOR değerini döndürür.",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Blok ara (Ctrl+Shift+F)"
 }

@@ -848,5 +848,6 @@
     "Blockly.Msg.SHOW": "显示工作区控件",
     "Blockly.Msg.HIDE": "隐藏工作区控件",
     "Blockly.Msg.CLEAN_UP": "整理代码块",
-    "Blockly.Msg.REDO": "重做"
+    "Blockly.Msg.REDO": "重做",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "搜索积木 (Ctrl+Shift+F)"
 }

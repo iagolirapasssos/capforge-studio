@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 the App Inventor CapForge edition contributors. Apache License 2.0. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extension editor</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root { --bg:#f5f6f8; --panel:#fff; --text:#1f2328; --muted:#5f6670; --line:#d9dde3; --accent:#7cb342;
+    --accent-dark:#558b2f; --code:#fbfbfc; --err:#c62828; --warn:#a86400; --ok:#2e7d32; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181c; --panel:#1f2228; --text:#e7e9ec; --muted:#a0a7b1; --line:#343943; --code:#191b20;
+      --err:#ef6b6b; --warn:#e0a84a; --ok:#7bc67f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 Poppins, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 16px;
+    background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0 auto 0 0; display:flex; align-items:center; gap:10px; }
+  header a#back { color:var(--accent-dark); text-decoration:none; font-size:13px; }
+  button { font:inherit; border-radius:8px; padding:6px 12px; border:1px solid var(--line);
+    background:var(--panel); color:var(--text); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent-dark); color:#fff; }
+  button:disabled { opacity:.6; cursor:wait; }
+  main { display:grid; grid-template-columns:260px 1fr; gap:0; min-height:calc(100vh - 58px); }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:14px 4px 6px; }
+  aside ul { list-style:none; margin:0; padding:0; }
+  aside li { display:flex; align-items:stretch; border-radius:8px; margin:2px 0; }
+  aside li.on { background:rgba(124,179,66,.16); }
+  aside li.empty { color:var(--muted); padding:6px 8px; font-size:13px; }
+  aside button.open { flex:1; text-align:left; border:0; background:none; padding:6px 8px; display:flex;
+    flex-direction:column; min-width:0; }
+  aside button.open small { color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  aside button.del { border:0; background:none; color:var(--muted); font-size:18px; padding:0 8px; }
+  aside button.del:hover { color:var(--err); }
+  section.work { padding:14px 16px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .fields { display:grid; grid-template-columns:1fr 1.4fr 90px; gap:10px; }
+  .fields label, .desc label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; }
+  input, textarea { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line);
+    border-radius:6px; padding:6px 8px; }
+  .desc textarea { min-height:38px; resize:vertical; }
+  .tabs { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .tab.on { background:var(--accent); color:#fff; border-color:var(--accent-dark); }
+  .tabs .spacer { flex:1; }
+  .editor { display:flex; border:1px solid var(--line); border-radius:8px; background:var(--code);
+    height:52vh; min-height:280px; overflow:hidden; }
+  #gutter { margin:0; padding:10px 8px; text-align:right; color:var(--muted); background:rgba(127,127,127,.07);
+    font:12.5px/1.5 "JetBrains Mono", Menlo, Consolas, monospace; overflow:hidden; user-select:none; min-width:42px; }
+  #code { flex:1; border:0; border-radius:0; background:transparent; resize:none; outline:none; white-space:pre;
+    padding:10px; font:12.5px/1.5 "JetBrains Mono", Menlo, Consolas, monospace; tab-size:2; overflow:auto; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card h3 { margin:0 0 6px; font-size:13px; }
+  #checks div { padding:3px 0 3px 18px; position:relative; font-size:13px; }
+  #checks div::before { position:absolute; left:0; }
+  #checks .error { color:var(--err); } #checks .error::before { content:"✕"; }
+  #checks .warn { color:var(--warn); } #checks .warn::before { content:"!"; font-weight:700; left:4px; }
+  #checks .ok { color:var(--ok); } #checks .ok::before { content:"✓"; }
+  .build:empty { display:none; }
+  .build progress { width:100%; height:10px; margin-top:6px; accent-color:var(--accent); }
+  .build.error > div:first-child { color:var(--err); font-weight:600; }
+  .build.ok > div:first-child { color:var(--ok); font-weight:600; }
+  .build pre { white-space:pre-wrap; font-size:12px; background:var(--code); border:1px solid var(--line);
+    border-radius:6px; padding:8px; max-height:220px; overflow:auto; }
+  .build p { font-size:12.5px; color:var(--muted); margin:8px 0; }
+  .build a { color:var(--accent-dark); }
+  details.help { font-size:13px; color:var(--muted); }
+  details.help summary { cursor:pointer; color:var(--text); font-weight:600; }
+  details.help li { margin:3px 0; }
+  code { font-family:"JetBrains Mono", Menlo, Consolas, monospace; font-size:12px; }
+  @media (max-width: 820px) {
+    main { grid-template-columns:1fr; }
+    aside { border-right:0; border-bottom:1px solid var(--line); max-height:220px; }
+    .fields, .row { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="static/images/logo.png" alt="" height="28" onerror="this.remove()"><span data-t="ext_title">Extension editor</span></h1>
+  <a id="back" href="./" data-t="ext_back">Back to App Inventor</a>
+  <button id="token" type="button" data-t="ext_token">GitHub token</button>
+</header>
+<main>
+  <aside>
+    <button id="new" type="button" class="primary" style="width:100%" data-t="ext_new">New extension</button>
+    <h2 data-t="ext_mine">My extensions</h2>
+    <ul id="mine"></ul>
+    <h2 data-t="ext_examples">Examples (Android and iOS)</h2>
+    <ul id="examples"></ul>
+  </aside>
+  <section class="work">
+    <div class="fields">
+      <label><span data-t="ext_className">Class name</span><input id="f-class" spellcheck="false"></label>
+      <label><span data-t="ext_package">Package</span><input id="f-package" spellcheck="false"></label>
+      <label><span data-t="ext_version">Version</span><input id="f-version" type="number" min="1"></label>
+    </div>
+    <div class="desc"><label><span data-t="ext_description">Description</span><textarea id="f-desc" rows="1"></textarea></label></div>
+    <div class="tabs">
+      <button type="button" class="tab" data-tab="java">Java · Android</button>
+      <button type="button" class="tab" data-tab="swift">Swift · iOS</button>
+      <span class="spacer"></span>
+      <button id="skeleton" type="button" data-t="ext_skeleton">Make Swift from Java</button>
+      <button id="import" type="button" data-t="ext_import">Import</button>
+      <button id="export" type="button" data-t="ext_export">Export</button>
+      <input id="file" type="file" accept=".json,.java,.swift" hidden>
+    </div>
+    <div class="editor"><pre id="gutter"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+    <div class="row">
+      <div class="card">
+        <h3 data-t="ext_checks">Checks</h3>
+        <div id="checks"></div>
+      </div>
+      <div class="card">
+        <h3 data-t="ext_buildTitle">Build</h3>
+        <button id="compile" type="button" class="primary" data-t="ext_compile">Build .aix with CapForge</button>
+        <div id="build" class="build"></div>
+      </div>
+    </div>
+    <details class="help">
+      <summary data-t="ext_helpTitle">How an extension works on Android and iOS</summary>
+      <ul>
+        <li data-t="ext_help1"></li>
+        <li data-t="ext_help2"></li>
+        <li data-t="ext_help3"></li>
+        <li data-t="ext_help4"></li>
+        <li data-t="ext_help5"></li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script type="module" src="static/js/ai-extensions.js"></script>
+</body>
+</html>

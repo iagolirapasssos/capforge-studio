@@ -9,22 +9,13 @@
 // The build server signs an iOS app with this key and the certificate inside the
 // project's .mobileprovision, as MIT's server does.
 
+import { strings, fmt } from './ai-i18n.js';
+
 const KEYSTORE = 'userfile:android.keystore';
 const EMAIL_KEY = 'capforge.ios.email';
-const pt = /^pt/i.test((new URLSearchParams(location.search).get('locale')) || navigator.language || '');
-const T = pt ? {
-  email: 'E-mail da sua conta de desenvolvedor da Apple (vai no pedido de certificado):',
-  jks: 'Sua chave de assinatura (android.keystore) está no formato JKS, que o navegador não lê. ' +
-    'Converta para PKCS12 com:\nkeytool -importkeystore -srckeystore android.keystore ' +
-    '-destkeystore android-p12.keystore -deststoretype pkcs12 -srcstorepass android -deststorepass android\n' +
-    'e importe o arquivo novo em Projetos > Importar keystore.',
-} : {
-  email: 'Email of your Apple developer account (it goes in the certificate request):',
-  jks: 'Your signing key (android.keystore) is in JKS format, which the browser cannot read. ' +
-    'Convert it to PKCS12 with:\nkeytool -importkeystore -srckeystore android.keystore ' +
-    '-destkeystore android-p12.keystore -deststoretype pkcs12 -srcstorepass android -deststorepass android\n' +
-    'and import the new file with Projects > Import keystore.',
-};
+const T = strings();
+const KEYTOOL = 'keytool -importkeystore -srckeystore android.keystore -destkeystore android-p12.keystore ' +
+  '-deststoretype pkcs12 -srcstorepass android -deststorepass android';
 
 let forgeReady;
 function loadForge() {
@@ -89,7 +80,7 @@ async function readKey(bytes) {
   const forge = await loadForge();
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   // JKS files start with the magic 0xFEEDFEED.
-  if (u[0] === 0xfe && u[1] === 0xed && u[2] === 0xfe && u[3] === 0xed) throw new Error(T.jks);
+  if (u[0] === 0xfe && u[1] === 0xed && u[2] === 0xfe && u[3] === 0xed) throw new Error(fmt(T.ios_jks, { cmd: KEYTOOL }));
   const p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(toBinary(u)), 'android');
   const bags = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] ||
     p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
@@ -121,7 +112,7 @@ async function makeCsr(email) {
 /** Asks for the Apple account email and downloads AppInventor.certSigningRequest. */
 async function downloadCsr() {
   try {
-    const email = (window.prompt(T.email, localStorage.getItem(EMAIL_KEY) || '') || '').trim();
+    const email = (window.prompt(T.ios_email, localStorage.getItem(EMAIL_KEY) || '') || '').trim();
     if (!email) return;
     localStorage.setItem(EMAIL_KEY, email);
     const pem = await makeCsr(email);

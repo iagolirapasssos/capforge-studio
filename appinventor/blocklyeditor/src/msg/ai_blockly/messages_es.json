@@ -823,5 +823,6 @@
     "Blockly.Msg.EXTENSIONS": "Extensiones",
     "Blockly.Msg.ERROR_PROPERTY_SETTER_NEEDS_VALUE": "Este bloque necesita un bloque de valor conectado a su socket.",
     "Blockly.Msg.ERROR_GENERIC_NEEDS_COMPONENT": "Debes proporcionar un componente válido para el socket \"%1\" de este bloque.",
-    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "Elimina Bloques No Utilizados"
+    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "Elimina Bloques No Utilizados",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Buscar bloques (Ctrl+Shift+F)"
 }

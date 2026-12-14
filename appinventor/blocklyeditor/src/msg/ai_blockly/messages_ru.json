@@ -568,5 +568,6 @@
 	"Blockly.Msg.SORT_W": "Отсортировать блоки по ширине",
 	"Blockly.Msg.VERTICAL_PARAMETERS": "Расположить параметры вертикально",
 	"Blockly.Msg.WARNING_DELETE_X_BLOCKS": "Вы уверены, что хотите удалить все эти %1 блоков?",
-	"Blockly.Msg.WRONG_TYPE_BLOCK_WARINGS": "Этот блок должен быть присоединён к блоку обработки события или определению процедуры"
+	"Blockly.Msg.WRONG_TYPE_BLOCK_WARINGS": "Этот блок должен быть присоединён к блоку обработки события или определению процедуры",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Поиск блоков (Ctrl+Shift+F)"
 }

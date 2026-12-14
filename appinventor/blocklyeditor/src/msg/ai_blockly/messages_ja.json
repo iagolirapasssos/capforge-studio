@@ -818,5 +818,6 @@
     "Blockly.Msg.EXTENSIONS": "拡張",
     "Blockly.Msg.ERROR_PROPERTY_SETTER_NEEDS_VALUE": "このブロックはソケットに接続された値ブロックを必要とします。",
     "Blockly.Msg.ERROR_GENERIC_NEEDS_COMPONENT": "このブロックの\"%1 \"ソケットに有効なコンポーネントを指定する必要があります。",
-    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "未使用ブロックを削除する"
+    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "未使用ブロックを削除する",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "ブロックを検索 (Ctrl+Shift+F)"
 }

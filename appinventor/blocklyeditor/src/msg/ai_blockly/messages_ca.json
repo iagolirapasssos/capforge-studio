@@ -818,5 +818,6 @@
     "Blockly.Msg.LANG_LISTS_MAP_INPUT_COLLAPSED_TEXT": "llista d'assignació",
     "Blockly.Msg.LANG_LISTS_MAP_TOOLTIP": "Assigna cada element de la llista a un element nou. Utilitza el nom de variable indicat per fer referència a l'element de la llista actual.",
     "Blockly.Msg.LANG_TEXT_REPLACE_ALL_MAPPINGS_TOOLTIP_DICTIONARY_ORDER": "Retorna un text nou obtingut substituint totes les ocurrències\ndefinides per les claus del diccionari d'entrada amb els valors de les claus corresponents.\nSi s'ha de triar entre substituir una clau o una altra, l'element que es troba primer\nal diccionari es substitueix primer.",
-    "Blockly.Msg.LANG_LISTS_FILTER_INPUT_TEST": ""
+    "Blockly.Msg.LANG_LISTS_FILTER_INPUT_TEST": "",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Cerca blocs (Ctrl+Shift+F)"
 }

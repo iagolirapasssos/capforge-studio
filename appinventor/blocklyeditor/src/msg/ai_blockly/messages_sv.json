@@ -571,5 +571,6 @@
 	"Blockly.Msg.LANG_CONTROLS_CHOOSE_INPUT_THEN_RETURN": "så",
 	"Blockly.Msg.LANG_TEXT_SPLIT_INPUT_AT": "vid",
 	"Blockly.Msg.LANG_CONTROLS_FORRANGE_INPUT_COLLAPSED_TEXT": "för tal i intervallet",
-	"Blockly.Msg.LANG_MATH_SINGLE_OP_ROOT": "kvadratrot"
+	"Blockly.Msg.LANG_MATH_SINGLE_OP_ROOT": "kvadratrot",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Sök block (Ctrl+Shift+F)"
 }

@@ -818,5 +818,6 @@
     "Blockly.Msg.EXTENSIONS": "Розширення",
     "Blockly.Msg.ERROR_PROPERTY_SETTER_NEEDS_VALUE": "Для цього блоку потрібен блок значень, підключений до його гнізда.",
     "Blockly.Msg.ERROR_GENERIC_NEEDS_COMPONENT": "Вам потрібно надати дійсний компонент для сокета \"%1\" цього блоку.",
-    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "Видалити невикористані блоки"
+    "Blockly.Msg.REMOVE_UNUSED_BLOCKS": "Видалити невикористані блоки",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Пошук блоків (Ctrl+Shift+F)"
 }

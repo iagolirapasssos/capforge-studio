@@ -550,5 +550,6 @@
 	"Blockly.Msg.LANG_TEXT_SPLIT_TOOLTIP_SPLIT_AT_ANY": "Divide il testo in una lista, usando ogni elemento della lista 'lista' come \n punto di divisione, e restituisce una lista con i risultati. \n Dividendo 'nespola,banana,fragola,carota' con 'lista' contenente due elementi \n virgola e 'ola' restituisce una lista di quattro elementi: \n '(nesp banana frag carota)'.",
 	"Blockly.Msg.LANG_TEXT_SEGMENT_AT_TOOLTIP": "Estrae il segmento in base ai parametri inseriti\n partendo dal testo indicato e dalla posizione indicata. La posizione\n 1 indica l'inizio del testo.",
 	"Blockly.Msg.LANG_TEXT_REPLACE_ALL_TOOLTIP": "Restituisce un nuovo testo ottenuto dalla sostituzione\n di tutte le occorrenze del segmento con il rimpiazzo.",
-	"Blockly.Msg.LANG_PROCEDURES_DEF_DUPLICATE_WARNING": "Attenzione:\n Questa procedura\n risulta duplicata."
+	"Blockly.Msg.LANG_PROCEDURES_DEF_DUPLICATE_WARNING": "Attenzione:\n Questa procedura\n risulta duplicata.",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Cerca blocchi (Ctrl+Shift+F)"
 }

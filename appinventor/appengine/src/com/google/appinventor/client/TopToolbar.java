@@ -135,6 +135,9 @@ public class TopToolbar extends Composite {
       settingsDropDown.removeItem(WIDGET_NAME_APP_STORE_SETTINGS);
     }
 
+    if (!ServerLayout.isLocalMode()) {
+      fileDropDown.removeItemById("ExtensionEditor");
+    }
     fileDropDown.removeUnneededSeparators();
 
     // Second Buildserver Menu Items

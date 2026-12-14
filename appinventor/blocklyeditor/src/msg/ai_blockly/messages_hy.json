@@ -701,5 +701,6 @@
     "Blockly.Msg.LANG_DICTIONARIES_DICTIONARY_LOOKUP_INPUT": "ստանալ արժեք %1 բանալիի համար %2 բառարանում, իսկ եթե բանալին գտնված չէ, ապա ստանալ %3-ի հավասար արժեք",
     "Blockly.Msg.LANG_TEXT_REPLACE_ALL_MAPPINGS_TITLE": "փոխարինել բոլոր արտապատկերումները",
     "Blockly.Msg.LANG_LISTS_IS_IN_TOOLTIP": "Վերադարձնում է ճշմարիտ, եթե այդ բանը ցուցակում հանդիպող տարր է, և կեղծ՝ հակառակ դեպքում:",
-    "Blockly.Msg.LANG_DICTIONARIES_DICTIONARY_RECURSIVE_SET_TITLE": "սահմանել արժեք բանալի ուղու վրա"
+    "Blockly.Msg.LANG_DICTIONARIES_DICTIONARY_RECURSIVE_SET_TITLE": "սահմանել արժեք բանալի ուղու վրա",
+    "Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Որոնել բլոկներ (Ctrl+Shift+F)"
 }

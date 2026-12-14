@@ -860,6 +860,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Note about the unsigned iOS Companion")
   String companionDownloadIosHint();
 
+  @DefaultMessage("Extension editor")
+  @Description("Menu item that opens the editor of extensions for Android and iOS")
+  String extensionEditorMenuItem();
+
   @DefaultMessage("Modern")
   @Description("Switch to the Modern theme, which uses the Neo layout with a new look")
   String enableModernTheme();

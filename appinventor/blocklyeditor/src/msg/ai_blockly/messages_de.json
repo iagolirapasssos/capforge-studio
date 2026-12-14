@@ -600,5 +600,6 @@
 	"Blockly.Msg.TIME_HOURS": "Stunden",
 	"Blockly.Msg.TIME_MINUTES": "Minuten",
 	"Blockly.Msg.TIME_SECONDS": "Sekunden",
-	"Blockly.Msg.TIME_DURATION": "Dauer"
+	"Blockly.Msg.TIME_DURATION": "Dauer",
+	"Blockly.Msg.WORKSPACE_SEARCH_PLACEHOLDER": "Blöcke suchen (Ctrl+Shift+F)"
 }

@@ -8,6 +8,7 @@
 // GitHub Actions. The user's GitHub token stays in this browser (localStorage).
 
 import { CapForge } from './capforge/capforge.js';
+import { strings } from './ai-i18n.js';
 
 const KEY = 'capforge.settings';
 const OUTPUT_BRANCH = 'capforge-output';
@@ -15,56 +16,7 @@ const OUTPUT_BRANCH = 'capforge-output';
 const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description=App%20Inventor%20CapForge';
 const builds = {};   // projectId -> {state, progress, message, outputs, runUrl, repoUrl}
 
-const pt = /^pt/i.test((new URLSearchParams(location.search).get('locale')) || navigator.language || '');
-const T = pt ? {
-  title: 'Compilar com CapForge',
-  intro: 'Seus apps são compilados no GitHub Actions, num repositório privado da sua conta. ' +
-    'O token fica só neste navegador.',
-  token: 'Token do GitHub',
-  tokenLink: 'Criar um token no GitHub',
-  tokenHelp: 'Token clássico com os escopos "repo" e "workflow", ou fine-grained com Contents, ' +
-    'Actions e Workflows em leitura e escrita.',
-  owner: 'Dono dos repositórios (opcional, padrão: você)',
-  prefix: 'Prefixo do nome dos repositórios',
-  save: 'Salvar', cancel: 'Cancelar', forget: 'Esquecer token',
-  needToken: 'Configure o token do GitHub para compilar.',
-  doneTitle: 'App pronto',
-  download: 'Baixar', run: 'Ver a compilação no GitHub', repo: 'Abrir o repositório',
-  settings: 'Configurações do CapForge', close: 'Fechar',
-  phone: 'Para instalar no celular, envie o arquivo para ele ou abra o repositório no celular.',
-  keystore: 'A chave de assinatura (android.keystore) fica guardada no repositório privado. ' +
-    'Não deixe o repositório público.',
-  noBuild: 'Nenhuma compilação deste projeto nesta sessão.',
-  needProfile: 'Para gerar o IPA, envie o perfil de provisionamento da Apple (.mobileprovision) como mídia do projeto. ' +
-    'Antes, baixe o pedido de certificado em Projetos > Baixar pedido de certificado (CSR) e crie o certificado no site da Apple.',
-  needKey: 'Este navegador não tem a chave de assinatura que gerou seu pedido de certificado (CSR). ' +
-    'Baixe um CSR novo em Projetos e crie o certificado e o perfil de novo, ou importe a sua keystore.',
-  phoneIos: 'Instale o IPA pelo Apple Configurator, pelo Xcode ou por um serviço como o Diawi, num aparelho que esteja no seu perfil.',
-} : {
-  title: 'Build with CapForge',
-  intro: 'Your apps are built on GitHub Actions, in a private repository of your account. ' +
-    'The token stays in this browser only.',
-  token: 'GitHub token',
-  tokenLink: 'Create a token on GitHub',
-  tokenHelp: 'Classic token with the "repo" and "workflow" scopes, or fine-grained with Contents, ' +
-    'Actions and Workflows read and write.',
-  owner: 'Repository owner (optional, default: you)',
-  prefix: 'Repository name prefix',
-  save: 'Save', cancel: 'Cancel', forget: 'Forget token',
-  needToken: 'Set up your GitHub token to build.',
-  doneTitle: 'App ready',
-  download: 'Download', run: 'See the build on GitHub', repo: 'Open the repository',
-  settings: 'CapForge settings', close: 'Close',
-  phone: 'To install on a phone, send the file to it or open the repository on the phone.',
-  keystore: 'The signing key (android.keystore) is kept in the private repository. ' +
-    'Do not make the repository public.',
-  noBuild: 'No build of this project in this session.',
-  needProfile: 'To build an IPA, upload your Apple provisioning profile (.mobileprovision) as project media. ' +
-    'First download the certificate request with Projects > Download certificate request (CSR) and make the certificate on Apple\'s site.',
-  needKey: 'This browser does not have the signing key that made your certificate request (CSR). ' +
-    'Download a new CSR from Projects and make the certificate and profile again, or import your keystore.',
-  phoneIos: 'Install the IPA with Apple Configurator, Xcode or a service such as Diawi, on a device listed in your profile.',
-};
+const T = strings();
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
