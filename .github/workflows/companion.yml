@@ -59,6 +59,7 @@ jobs:
           zip -qrD "$RUNNER_TEMP/aiplayapp.zip" src youngandroidproject assets android.keystore
           rm android.keystore
           cd "$GITHUB_WORKSPACE"
+          mkdir -p "$RUNNER_TEMP/apk" "$RUNNER_TEMP/dex"
           java -Xmx5g -Djava.awt.headless=true -cp "$RUNNER_TEMP/bs/lib/*" com.google.appinventor.buildserver.Main \
             --childProcessRamMb 2048 --inputZipFile "$RUNNER_TEMP/aiplayapp.zip" --userName "App Inventor" \
             --isForCompanion --outputDir "$RUNNER_TEMP/apk" --dexCacheDir "$RUNNER_TEMP/dex" --ext apk
