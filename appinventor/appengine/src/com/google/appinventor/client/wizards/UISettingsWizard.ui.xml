@@ -22,8 +22,8 @@
             <input type="radio" class="hidden-radio" name="UI" value="classic"
                    ui:field="classicRadioButton" />
             <div>
-            <img class="light" src="/static/images/ai2-classic-style.png" />
-            <img class="dark" src="/static/images/ai2-classic-dark-style.png" />
+            <img class="light" src="static/images/ai2-classic-style.png" />
+            <img class="dark" src="static/images/ai2-classic-dark-style.png" />
             </div>
             <br/>
             <g:Label text="{messages.disableNewLayout}" />
@@ -34,8 +34,8 @@
             <input type="radio" class="hidden-radio" name="UI" value="modern"
                    ui:field="modernRadioButton" />
             <div>
-            <img class="light" src="/static/images/ai2-neo-style.png" />
-            <img class="dark" src="/static/images/ai2-neo-dark-style.png" />
+            <img class="light" src="static/images/ai2-neo-style.png" />
+            <img class="dark" src="static/images/ai2-neo-dark-style.png" />
             </div>
             <br/>
             <g:Label text="{messages.enableNewLayout}" />
@@ -46,8 +46,8 @@
             <input type="radio" class="hidden-radio" name="UI" value="nova"
                    ui:field="novaRadioButton" />
             <div>
-            <img class="light" src="/static/images/ai2-nova-style.png" />
-            <img class="dark" src="/static/images/ai2-nova-dark-style.png" />
+            <img class="light" src="static/images/ai2-nova-style.png" />
+            <img class="dark" src="static/images/ai2-nova-dark-style.png" />
             </div>
             <br/>
             <g:Label text="{messages.enableModernTheme}" />

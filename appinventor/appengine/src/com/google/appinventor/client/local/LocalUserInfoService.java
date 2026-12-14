@@ -72,6 +72,8 @@ public class LocalUserInfoService implements UserInfoServiceAsync {
     config.setGalleryEnabled(false);
     config.setDeleteAccountAllowed(true);
     config.setIosExtensions("[]");
+    // iOS (IPA) builds run on a GitHub macOS runner through CapForge.
+    config.setiOSBuildServer(true);
     config.setTutorialUrlAllowed(new ArrayList<String>());
     return config;
   }

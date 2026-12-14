@@ -21,12 +21,7 @@ public class CapForgeBuilder implements LocalProjectService.Builder, LocalDownlo
   @Override
   public void build(final long projectId, String target, boolean isAab, boolean forIos,
       final AsyncCallback<RpcResult> callback) {
-    if (forIos) {
-      callback.onSuccess(new RpcResult(1, "",
-          "iOS builds (IPA) are not available in the browser editor yet."));
-      return;
-    }
-    LocalStore.await(start(projectId, isAab), new AsyncCallback<JavaScriptObject>() {
+    LocalStore.await(start(projectId, isAab, forIos), new AsyncCallback<JavaScriptObject>() {
       @Override
       public void onFailure(Throwable caught) {
         callback.onSuccess(new RpcResult(1, "", caught.getMessage()));
@@ -67,8 +62,8 @@ public class CapForgeBuilder implements LocalProjectService.Builder, LocalDownlo
     showResultNative((double) projectId);
   }
 
-  private static JavaScriptObject start(long projectId, boolean isAab) {
-    return startNative((double) projectId, isAab);
+  private static JavaScriptObject start(long projectId, boolean isAab, boolean forIos) {
+    return startNative((double) projectId, isAab, forIos);
   }
 
   private static JavaScriptObject status(long projectId) {
@@ -79,11 +74,12 @@ public class CapForgeBuilder implements LocalProjectService.Builder, LocalDownlo
     saveOutputsNative((double) projectId);
   }
 
-  private static native JavaScriptObject startNative(double projectId, boolean isAab) /*-{
+  private static native JavaScriptObject startNative(double projectId, boolean isAab,
+      boolean forIos) /*-{
     if (!$wnd.AICapForge) {
       return Promise.resolve({error: 'CapForge did not load. Reload the page and try again.'});
     }
-    return $wnd.AICapForge.start(projectId, isAab).then(function() {
+    return $wnd.AICapForge.start(projectId, isAab, forIos).then(function() {
       return {};
     }, function(e) {
       return {error: (e && e.message) ? e.message : String(e)};

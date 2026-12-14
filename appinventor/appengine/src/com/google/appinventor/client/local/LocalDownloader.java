@@ -77,6 +77,8 @@ public class LocalDownloader extends Downloader {
       if (bytes != null) {
         LocalStore.saveAs(bytes, parts[1]);
       }
+    } else if (ServerLayout.DOWNLOAD_CSR.equals(kind)) {
+      downloadCsr();
     } else if (ServerLayout.DOWNLOAD_PROJECT_OUTPUT.equals(kind) && parts.length > 2
         && outputHandler != null) {
       outputHandler.download(Long.parseLong(parts[1]), parts[2]);
@@ -84,4 +86,10 @@ public class LocalDownloader extends Downloader {
       LocalStore.log("Download not available without a server: " + path);
     }
   }
+
+  private static native void downloadCsr() /*-{
+    if ($wnd.AIiOS) {
+      $wnd.AIiOS.downloadCsr();
+    }
+  }-*/;
 }

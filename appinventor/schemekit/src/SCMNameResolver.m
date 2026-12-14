@@ -104,7 +104,14 @@ static NSMutableDictionary<NSString *, Protocol *> *preregisteredProtocols = nil
   } else if ([localName hasPrefix:JAVA_EXTENSION_PACKAGE] || [localName hasPrefix:@"com.bbc.microbit."] || [localName hasPrefix:@"fun.microblocks.microblocks."]) {
     localName = [NSString stringWithFormat:@"AIComponentKit.%@", [localName componentsSeparatedByString:@"."].lastObject];
   }
-  return NSClassFromString(localName);
+  Class result = NSClassFromString(localName);
+  if (!result && [localName containsString:@"."] && ![localName hasPrefix:SWIFT_PACKAGE]) {
+    // Extension components of any package: the iOS side is a Swift class with
+    // the same simple name compiled into AIComponentKit (CapForge extensions).
+    result = NSClassFromString([NSString stringWithFormat:@"AIComponentKit.%@",
+                                [localName componentsSeparatedByString:@"."].lastObject]);
+  }
+  return result;
 }
 
 

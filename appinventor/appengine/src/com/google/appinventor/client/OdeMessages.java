@@ -832,6 +832,34 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Switch to disable new layouts")
   String disableNewLayout();
 
+  @DefaultMessage("Download the Companion")
+  @Description("Connect menu item that shows where to download the Companion apps")
+  String companionDownloadMenuItem();
+
+  @DefaultMessage("Download the Companion")
+  @Description("Title of the dialog with the Companion downloads")
+  String companionDownloadTitle();
+
+  @DefaultMessage("Install the Companion on your phone or tablet, then use Connect > AI Companion to test your app live.")
+  @Description("Introduction of the Companion download dialog")
+  String companionDownloadIntro();
+
+  @DefaultMessage("Android (APK)")
+  @Description("Link to the Android Companion")
+  String companionDownloadAndroid();
+
+  @DefaultMessage("Scan the code with your Android phone to download the APK, then allow installing apps from this source.")
+  @Description("Hint under the QR code of the Android Companion")
+  String companionDownloadAndroidHint();
+
+  @DefaultMessage("iOS (IPA)")
+  @Description("Link to the iOS Companion")
+  String companionDownloadIos();
+
+  @DefaultMessage("The iOS file is unsigned: sign it with your Apple certificate (Xcode, Sideloadly or AltStore) before installing it.")
+  @Description("Note about the unsigned iOS Companion")
+  String companionDownloadIosHint();
+
   @DefaultMessage("Modern")
   @Description("Switch to the Modern theme, which uses the Neo layout with a new look")
   String enableModernTheme();

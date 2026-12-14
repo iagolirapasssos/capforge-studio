@@ -17,6 +17,7 @@ import com.google.appinventor.client.editor.youngandroid.YaBlocksEditor;
 import com.google.appinventor.client.widgets.DropDownButton;
 import com.google.appinventor.common.utils.StringUtils;
 import com.google.appinventor.common.version.AppInventorFeatures;
+import com.google.appinventor.shared.rpc.ServerLayout;
 import com.google.appinventor.shared.storage.StorageUtil;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.uibinder.client.UiBinder;
@@ -129,7 +130,7 @@ public class TopToolbar extends Composite {
       RootPanel.getBodyElement().addClassName("onChromebook");
     }
 
-    if (!AppInventorFeatures.allowIosBuilds() && !AppInventorFeatures.allowAppStoreBuilds()) {
+    if (!allowIosBuilds() && !AppInventorFeatures.allowAppStoreBuilds()) {
       fileDropDown.removeItemById(WIDGET_NAME_DOWNLOAD_CSR);
       settingsDropDown.removeItem(WIDGET_NAME_APP_STORE_SETTINGS);
     }
@@ -154,7 +155,7 @@ public class TopToolbar extends Composite {
       buildDropDown.removeItemById(WIDGET_NAME_BUILD_ANDROID_APK2);
       buildDropDown.removeItemById(WIDGET_NAME_BUILD_ANDROID_AAB2);
     }
-    if (!AppInventorFeatures.allowIosBuilds()) {
+    if (!allowIosBuilds()) {
       buildDropDown.removeItemById(WIDGET_NAME_BUILD_IOS_ADHOC);
     }
     if (!AppInventorFeatures.allowAppStoreBuilds()) {
@@ -347,7 +348,7 @@ public class TopToolbar extends Composite {
         buildDropDown.setItemEnabled(MESSAGES.showExportAndroidAab2(), false);
       }
       if (Ode.getInstance().hasIosBuildServer()) {
-        if (AppInventorFeatures.allowIosBuilds()) {
+        if (allowIosBuilds()) {
           buildDropDown.setItemEnabledById(WIDGET_NAME_BUILD_IOS_ADHOC, false);
         }
         if (AppInventorFeatures.allowAppStoreBuilds()) {
@@ -374,7 +375,7 @@ public class TopToolbar extends Composite {
         buildDropDown.setItemEnabled(MESSAGES.showExportAndroidAab2(), true);
       }
       if (Ode.getInstance().hasIosBuildServer()) {
-        if (AppInventorFeatures.allowIosBuilds()) {
+        if (allowIosBuilds()) {
           buildDropDown.setItemEnabledById(WIDGET_NAME_BUILD_IOS_ADHOC, true);
         }
         if (AppInventorFeatures.allowAppStoreBuilds()) {
@@ -446,6 +447,11 @@ public class TopToolbar extends Composite {
       Ode.getInstance().getUserInfoService().hasUserFile(StorageUtil.ANDROID_KEYSTORE_FILENAME,
           callback);
     }
+  }
+
+  /** iOS builds are on in the browser-only editor, where CapForge builds the IPA. */
+  private static boolean allowIosBuilds() {
+    return AppInventorFeatures.allowIosBuilds() || ServerLayout.isLocalMode();
   }
 
   public DropDownButton getSettingsDropDown() {

@@ -5,8 +5,10 @@
  */
 import { WORKFLOW_YAML, WORKFLOW_FILE } from './workflow.js';
 import { AI_WORKFLOW_YAML, AI_WORKFLOW_FILE, AI_BUILDSERVER_URL } from './appinventor-workflow.js';
+import { AI_EXT_WORKFLOW_YAML, AI_EXT_WORKFLOW_FILE } from './appinventor-extension-workflow.js';
 
-export { WORKFLOW_YAML, WORKFLOW_FILE, AI_WORKFLOW_YAML, AI_WORKFLOW_FILE, AI_BUILDSERVER_URL };
+export { WORKFLOW_YAML, WORKFLOW_FILE, AI_WORKFLOW_YAML, AI_WORKFLOW_FILE, AI_BUILDSERVER_URL,
+  AI_EXT_WORKFLOW_YAML, AI_EXT_WORKFLOW_FILE };
 export const VERSION = '0.2.0';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -461,6 +463,53 @@ export class CapForge {
     say('dispatch');
     const { run, buildId } = await this.buildAppInventor({ ...buildOpts, projectFile });
     return this._follow(run, buildId, buildOpts.releaseTag, say);
+  }
+
+  /**
+   * Compile an App Inventor extension (.aix) that works on Android and iOS.
+   * The Java class is compiled with the App Inventor sources; the Swift class
+   * (same name) is packed into the .aix as <package>/ios/*.swift and is built
+   * into the iOS app when a project that uses the extension is compiled to IPA.
+   * @param {object} ext
+   * @param {string} ext.package       e.g. 'com.example.tools'
+   * @param {string} ext.className     e.g. 'Tools'
+   * @param {string} ext.java          Java source of the component
+   * @param {string} [ext.swift]       Swift source of the iOS class
+   * @param {object} [options] `private`, `outputBranch` (default 'capforge-output'),
+   *   `appinventorSources`, `appinventorRef`, `onProgress`, `onUpload`
+   * @returns {Promise<object>} like compileAppInventor(); download the .aix with downloadOutputs()
+   */
+  async compileAppInventorExtension(ext, options = {}) {
+    const { onProgress, onUpload, private: isPrivate = true } = options;
+    const say = (stage, extra = {}) => onProgress && onProgress({ stage, ...extra });
+    if (!ext || !ext.package || !ext.className || !ext.java) {
+      throw new CapForgeError('An extension needs package, className and java');
+    }
+    const files = [
+      { path: 'extension.json', content: JSON.stringify({ package: ext.package, className: ext.className,
+        description: ext.description || '', version: ext.version || 1 }, null, 2) + '\n' },
+      { path: `android/${ext.className}.java`, content: ext.java },
+    ];
+    if (ext.swift && ext.swift.trim()) files.push({ path: `ios/${ext.className}.swift`, content: ext.swift });
+    say('repo');
+    await this.ensureRepo({ private: isPrivate, description: 'App Inventor extension built with CapForge' });
+    say('upload');
+    await this.pushFiles(files, {
+      message: 'Update App Inventor extension (CapForge)',
+      replace: true,
+      workflow: { file: AI_EXT_WORKFLOW_FILE, yaml: AI_EXT_WORKFLOW_YAML },
+      onProgress: onUpload,
+    });
+    say('dispatch');
+    await this._resolveOwner();
+    const buildId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    const run = await this._dispatch(AI_EXT_WORKFLOW_FILE, {
+      build_id: buildId,
+      appinventor_sources: options.appinventorSources || 'iagolirapasssos/appinventor-sources',
+      appinventor_ref: options.appinventorRef || 'capforge-build',
+      output_branch: options.outputBranch || 'capforge-output',
+    });
+    return this._follow(run, buildId, '', say);
   }
 
   /**

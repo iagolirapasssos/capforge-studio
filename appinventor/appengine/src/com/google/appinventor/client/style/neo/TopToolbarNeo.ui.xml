@@ -61,6 +61,9 @@
       <ai:DropDownItem name="Wireless" caption="{messages.AICompanionMenuItem}">
         <yaactions:WirelessAction/>
       </ai:DropDownItem>
+      <ai:DropDownItem name="DownloadCompanion" caption="{messages.companionDownloadMenuItem}">
+        <actions:CompanionDownloadAction/>
+      </ai:DropDownItem>
       <ai:DropDownItem name ="Browser" caption="{messages.browserMenuItem}"
                        beta="true" visible="{webEmulatorEnabled}">
         <yaactions:BrowserAction/>

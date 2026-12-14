@@ -1,0 +1,64 @@
+// -*- mode: java; c-basic-offset: 2; -*-
+// Copyright 2026 the App Inventor CapForge edition contributors
+// Released under the Apache License, Version 2.0
+// http://www.apache.org/licenses/LICENSE-2.0
+
+package com.google.appinventor.client.actions;
+
+import static com.google.appinventor.client.Ode.MESSAGES;
+
+import com.google.appinventor.client.editor.blocks.BlocklyPanel;
+import com.google.appinventor.client.widgets.DialogBox;
+import com.google.gwt.safehtml.shared.SafeHtmlUtils;
+import com.google.gwt.user.client.Command;
+import com.google.gwt.user.client.ui.Button;
+import com.google.gwt.user.client.ui.FlowPanel;
+import com.google.gwt.user.client.ui.HTML;
+import com.google.gwt.user.client.ui.SimplePanel;
+
+/**
+ * Shows where to download the Companion for Android (APK) and iOS (IPA).
+ * The Companion workflow of this repository publishes both in its release
+ * "companion".
+ */
+public class CompanionDownloadAction implements Command {
+  private static final String RELEASE =
+      "https://github.com/iagolirapasssos/appinventor-sources/releases/download/companion/";
+  public static final String ANDROID_URL = RELEASE + "AICompanion.apk";
+  public static final String IOS_URL = RELEASE + "AICompanion-unsigned.ipa";
+
+  @Override
+  public void execute() {
+    final DialogBox db = new DialogBox(false, true);
+    db.setText(MESSAGES.companionDownloadTitle());
+    db.setStyleName("ode-DialogBox");
+    db.setWidth("420px");
+    db.setGlassEnabled(true);
+    db.setAnimationEnabled(true);
+
+    StringBuilder html = new StringBuilder();
+    html.append("<p>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIntro()))
+        .append("</p>");
+    html.append("<p><b><a href=\"").append(ANDROID_URL).append("\" target=\"_blank\" rel=\"noopener\">")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroid())).append("</a></b><br/>")
+        .append(BlocklyPanel.getQRCode(ANDROID_URL)).append("<br/><small>")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroidHint()))
+        .append("</small></p>");
+    html.append("<p><b><a href=\"").append(IOS_URL).append("\" target=\"_blank\" rel=\"noopener\">")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIos())).append("</a></b><br/><small>")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIosHint()))
+        .append("</small></p>");
+
+    FlowPanel contents = new FlowPanel();
+    contents.setStyleName("ode-VerticalLayout");
+    contents.add(new HTML(html.toString()));
+    SimplePanel holder = new SimplePanel();
+    Button ok = new Button(MESSAGES.hdrClose());
+    ok.addClickHandler((e) -> db.hide());
+    holder.add(ok);
+    contents.add(holder);
+    db.setWidget(contents);
+    db.center();
+    db.show();
+  }
+}

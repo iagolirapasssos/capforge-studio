@@ -11,6 +11,8 @@ import { CapForge } from './capforge/capforge.js';
 
 const KEY = 'capforge.settings';
 const OUTPUT_BRANCH = 'capforge-output';
+// GitHub's page for a new classic token, with the scopes CapForge needs already ticked.
+const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,workflow&description=App%20Inventor%20CapForge';
 const builds = {};   // projectId -> {state, progress, message, outputs, runUrl, repoUrl}
 
 const pt = /^pt/i.test((new URLSearchParams(location.search).get('locale')) || navigator.language || '');
@@ -19,6 +21,7 @@ const T = pt ? {
   intro: 'Seus apps são compilados no GitHub Actions, num repositório privado da sua conta. ' +
     'O token fica só neste navegador.',
   token: 'Token do GitHub',
+  tokenLink: 'Criar um token no GitHub',
   tokenHelp: 'Token clássico com os escopos "repo" e "workflow", ou fine-grained com Contents, ' +
     'Actions e Workflows em leitura e escrita.',
   owner: 'Dono dos repositórios (opcional, padrão: você)',
@@ -32,11 +35,17 @@ const T = pt ? {
   keystore: 'A chave de assinatura (android.keystore) fica guardada no repositório privado. ' +
     'Não deixe o repositório público.',
   noBuild: 'Nenhuma compilação deste projeto nesta sessão.',
+  needProfile: 'Para gerar o IPA, envie o perfil de provisionamento da Apple (.mobileprovision) como mídia do projeto. ' +
+    'Antes, baixe o pedido de certificado em Projetos > Baixar pedido de certificado (CSR) e crie o certificado no site da Apple.',
+  needKey: 'Este navegador não tem a chave de assinatura que gerou seu pedido de certificado (CSR). ' +
+    'Baixe um CSR novo em Projetos e crie o certificado e o perfil de novo, ou importe a sua keystore.',
+  phoneIos: 'Instale o IPA pelo Apple Configurator, pelo Xcode ou por um serviço como o Diawi, num aparelho que esteja no seu perfil.',
 } : {
   title: 'Build with CapForge',
   intro: 'Your apps are built on GitHub Actions, in a private repository of your account. ' +
     'The token stays in this browser only.',
   token: 'GitHub token',
+  tokenLink: 'Create a token on GitHub',
   tokenHelp: 'Classic token with the "repo" and "workflow" scopes, or fine-grained with Contents, ' +
     'Actions and Workflows read and write.',
   owner: 'Repository owner (optional, default: you)',
@@ -50,6 +59,11 @@ const T = pt ? {
   keystore: 'The signing key (android.keystore) is kept in the private repository. ' +
     'Do not make the repository public.',
   noBuild: 'No build of this project in this session.',
+  needProfile: 'To build an IPA, upload your Apple provisioning profile (.mobileprovision) as project media. ' +
+    'First download the certificate request with Projects > Download certificate request (CSR) and make the certificate on Apple\'s site.',
+  needKey: 'This browser does not have the signing key that made your certificate request (CSR). ' +
+    'Download a new CSR from Projects and make the certificate and profile again, or import your keystore.',
+  phoneIos: 'Install the IPA with Apple Configurator, Xcode or a service such as Diawi, on a device listed in your profile.',
 };
 
 function load() {
@@ -99,6 +113,8 @@ function openSettings() {
     const body = el('div', null,
       el('p', { style: 'margin:0 0 12px' }, T.intro),
       el('label', null, T.token), token, small(T.tokenHelp),
+      el('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener',
+        style: 'display:inline-block;margin:-4px 0 12px;color:#1565c0' }, T.tokenLink),
       el('label', null, T.owner), owner,
       el('label', null, T.prefix), prefix);
     let close;
@@ -119,16 +135,21 @@ function slug(name) {
   return String(name || 'app').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'app';
 }
 
-async function start(projectId, isAab) {
+async function start(projectId, isAab, isIos) {
   let s = load();
   if (!s.token) {
     if (!(await openSettings())) throw new Error(T.needToken);
     s = load();
   }
+  if (isIos) {
+    const files = window.AILocal.listFiles(projectId);
+    if (!files.some((f) => /^assets\/.*\.mobileprovision$/i.test(f))) throw new Error(T.needProfile);
+    if (!window.AILocal.kvGet('userfile:android.keystore')) throw new Error(T.needKey);
+  }
   const project = window.AILocal.getProject(projectId);
   const name = project ? project.name : 'App';
   const b = builds[projectId] = { state: 'running', progress: 3, message: '', outputs: null,
-    format: isAab ? 'aab' : 'apk' };
+    format: isIos ? 'ipa' : isAab ? 'aab' : 'apk' };
   await window.AILocal.whenSaved();
   const aia = await window.AILocal.exportProject(projectId, true);
   const cf = new CapForge({ token: s.token, owner: s.owner || undefined, repo: (s.prefix || 'ai-app-') + slug(name) });
@@ -201,7 +222,7 @@ function showResult(projectId) {
     b.outputs.map((o) => el('div', { style: 'display:flex;align-items:center;justify-content:space-between;' +
       'gap:10px;margin:6px 0' }, el('span', null, `${o.name} (${(o.size / 1048576).toFixed(1)} MB)`),
       button(T.download, () => saveOutputs(projectId), true))),
-    el('p', { style: 'font-size:12px;color:#555' }, T.phone),
+    el('p', { style: 'font-size:12px;color:#555' }, b.format === 'ipa' ? T.phoneIos : T.phone),
     el('p', { style: 'font-size:12px;color:#555' }, T.keystore),
     link(b.runUrl, T.run), link(b.repoUrl, T.repo));
   let close;
