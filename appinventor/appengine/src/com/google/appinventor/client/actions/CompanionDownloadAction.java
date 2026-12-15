@@ -32,27 +32,36 @@ public class CompanionDownloadAction implements Command {
     final DialogBox db = new DialogBox(false, true);
     db.setText(MESSAGES.companionDownloadTitle());
     db.setStyleName("ode-DialogBox");
-    db.setWidth("420px");
+    db.setWidth("560px");
     db.setGlassEnabled(true);
     db.setAnimationEnabled(true);
 
     StringBuilder html = new StringBuilder();
-    html.append("<p>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIntro()))
-        .append("</p>");
-    html.append("<p><b><a href=\"").append(ANDROID_URL).append("\" target=\"_blank\" rel=\"noopener\">")
-        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroid())).append("</a></b><br/>")
-        .append(BlocklyPanel.getQRCode(ANDROID_URL)).append("<br/><small>")
-        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroidHint()))
-        .append("</small></p>");
-    html.append("<p><b><a href=\"").append(IOS_URL).append("\" target=\"_blank\" rel=\"noopener\">")
-        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIos())).append("</a></b><br/><small>")
-        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIosHint()))
-        .append("</small></p>");
+    html.append("<p class=\"cf-dl-intro\">")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIntro())).append("</p>");
+    html.append("<div class=\"cf-dl-grid\">");
+    // Android card: QR code to scan with the phone, and a button for this computer.
+    html.append("<div class=\"cf-dl-card\"><div class=\"cf-dl-title\">&#129302; Android</div>")
+        .append("<div class=\"cf-dl-qr\">").append(BlocklyPanel.getQRCode(ANDROID_URL)).append("</div>")
+        .append("<small>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroidHint()))
+        .append("</small>")
+        .append("<a class=\"cf-dl-btn\" href=\"").append(ANDROID_URL)
+        .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroid())).append("</a></div>");
+    // iOS card.
+    html.append("<div class=\"cf-dl-card\"><div class=\"cf-dl-title\">&#63743; iOS</div>")
+        .append("<small>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIosHint()))
+        .append("</small>")
+        .append("<a class=\"cf-dl-btn cf-dl-btn-alt\" href=\"").append(IOS_URL)
+        .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIos())).append("</a></div>");
+    html.append("</div>");
 
     FlowPanel contents = new FlowPanel();
     contents.setStyleName("ode-VerticalLayout");
     contents.add(new HTML(html.toString()));
     SimplePanel holder = new SimplePanel();
+    holder.setStyleName("cf-dl-footer");
     Button ok = new Button(MESSAGES.hdrClose());
     ok.addClickHandler((e) -> db.hide());
     holder.add(ok);

@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>CapForge Studio에 오신 것을 환영합니다</h2>
+    <p>브라우저에서 바로 블록으로 Android와 iOS 앱을 만드세요. 프로젝트는 이 브라우저에 저장되고, 앱은 내 GitHub 계정에서 빌드됩니다.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. 화면 디자인</b>팔레트의 컴포넌트를 가운데 휴대폰으로 끌어 놓으세요.</div>
+    <div class="card"><b>2. 블록으로 프로그래밍</b><i>블록</i>을 누르고 각 컴포넌트가 할 일을 정하세요.</div>
+    <div class="card"><b>3. 테스트</b>웹 시뮬레이터나 휴대폰의 CapForge Companion을 쓰세요.</div>
+    <div class="card"><b>4. 앱 빌드</b><i>빌드</i> 메뉴에서 APK, AAB, IPA를 만드세요.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>시작하기</h2>
+  <ol>
+    <li><b>프로젝트</b> 메뉴에서 <b>새 프로젝트</b>를 고르고 이름을 붙이세요(영문자, 숫자, _만 사용).</li>
+    <li>왼쪽 <b>팔레트</b>에서 <b>버튼</b>과 <b>레이블</b>을 화면으로 끌어 놓으세요.</li>
+    <li>버튼을 선택하고 오른쪽 <b>속성</b> 패널에서 <b>텍스트</b>를 바꾸세요.</li>
+    <li>오른쪽 위의 <b>블록</b>을 누르세요. <b>Button1</b>을 누르고 <code>언제 Button1.클릭</code> 블록을 꺼내세요.</li>
+    <li><b>Label1</b>을 누르고 <code>지정하기 Label1.텍스트 값</code>을 클릭 블록 안에 넣으세요. <b>텍스트</b>에서 "안녕하세요!" 블록을 붙이세요.</li>
+    <li>시뮬레이터(<b>연결</b> &gt; <b>웹 시뮬레이터</b>)나 Companion이 있는 휴대폰에서 테스트하세요.</li>
+  </ol>
+  <h3>이미지, 소리, 파일</h3>
+  <p>컴포넌트 아래 <b>미디어</b>에서 파일을 올리거나, <b>컴퓨터의 이미지와 문서를 휴대폰 화면</b>이나 미디어 목록으로 끌어 놓으세요.</p>
+  <h3>컴포넌트 모양</h3>
+  <p>보이는 모든 컴포넌트에는 <b>CornerRadius</b>(모서리 둥글기), <b>BorderWidth</b>(테두리 두께), <b>BorderColor</b>(테두리 색), <b>Elevation</b>(그림자)가 있습니다. Android와 iOS에서 모두 작동하고 블록으로도 바꿀 수 있습니다. 선택한 컴포넌트는 <kbd>Delete</kbd> 키로 지울 수 있습니다.</p>
+</section>
+
+<section id="test">
+  <h2>앱 테스트</h2>
+  <h3>웹 시뮬레이터</h3>
+  <p><b>연결</b> &gt; <b>웹 시뮬레이터</b>를 고르면 편집기 안의 떠 있는 창에 앱 미리보기가 열립니다. 창을 옮기고, 크기를 바꾸고, 다시 불러올 수 있습니다. 별도 탭에서 열려면 <b>연결</b> &gt; <b>새 탭에서 웹 시뮬레이터</b>를 쓰세요. 화면을 보여 주고 자주 쓰는 블록(버튼과 화면 이벤트, 텍스트, 수학, 논리, 리스트, 변수, 프로시저, 알림)을 실행합니다. 센서, 카메라, 블루투스 같은 기기 기능에는 Companion이 필요합니다.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li><b>연결</b> &gt; <b>Companion 다운로드</b>를 고르세요. QR 코드를 스캔하거나 <b>APK 다운로드</b>(Android) 또는 <b>IPA 다운로드</b>(iOS)를 눌러 휴대폰에 설치하세요.</li>
+    <li>편집기에서 <b>연결</b> &gt; <b>Companion</b>을 고르면 코드와 QR 코드가 나타납니다.</li>
+    <li>휴대폰에서 Companion을 열고 QR 코드를 스캔하거나 코드를 입력하세요. 휴대폰과 컴퓨터는 같은 네트워크에 있어야 합니다.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>앱 빌드(APK, AAB, IPA)</h2>
+  <ol>
+    <li>GitHub 토큰을 만드세요(링크는 <b>CapForge로 빌드</b> 창에 있습니다).</li>
+    <li><b>빌드</b> 메뉴에서 APK, AAB, IPA 중 하나를 고르세요. 빌드는 내 계정의 비공개 저장소에서 GitHub Actions로 실행됩니다.</li>
+    <li>끝나면 같은 창에서 파일을 내려받으세요.</li>
+  </ol>
+  <p class="muted">토큰은 이 브라우저에만 저장됩니다. 서명 키는 비공개 저장소에 있으니 그 저장소를 공개하지 마세요.</p>
+  <h3>iOS</h3>
+  <p>IPA를 만들려면 Apple 개발자 계정이 필요합니다. <b>설정</b>에서 인증서 서명 요청(CSR)을 내려받고, Apple 사이트에서 인증서와 프로필을 만든 다음 <code>.mobileprovision</code> 파일을 프로젝트 미디어로 올리세요. 자세한 안내는 <a href="reference/other/build-ios-apps.html">iOS 앱 빌드</a>에 있습니다.</p>
+  <h3>이름, 패키지, 버전, 아이콘</h3>
+  <p><b>프로젝트 속성</b>(톱니바퀴 버튼) &gt; <b>일반</b>을 여세요. 서명 키의 SHA-1과 SHA-256을 보여 주는 <b>앱 해시</b> 버튼도 여기 있습니다(Firebase, Google Sign-In 등에 사용).</p>
+  <h3>스토어 요구 사항</h3>
+  <p>앱은 Google Play가 요구하는 Android API 레벨을 대상으로 하고, iOS 빌드는 App Store의 요구에 맞춰 가장 최신 Xcode를 씁니다.</p>
+</section>
+
+<section id="examples">
+  <h2>예제</h2>
+  <p>프로젝트 없이 CapForge Studio를 열면 준비된 예제를 고를 수 있습니다. <b>프로젝트</b> &gt; <b>프로젝트 가져오기</b>나 파일을 프로젝트 목록으로 끌어 놓아 <code>.aia</code> 파일을 가져올 수도 있습니다.</p>
+</section>
+
+<section id="tutorials">
+  <h2>튜토리얼</h2>
+  <h3>클릭 카운터</h3>
+  <ol>
+    <li>버튼과 레이블을 놓으세요. 블록에서 값이 0인 전역 변수 <code>count</code>를 만드세요.</li>
+    <li><code>언제 Button1.클릭</code> 안에서 <code>count</code>를 <code>count + 1</code>로 지정하세요.</li>
+    <li>이어서 <code>Label1.텍스트</code>를 <code>count</code>로 지정하세요.</li>
+  </ol>
+  <h3>평균 계산기</h3>
+  <ol>
+    <li>텍스트 상자 2개(<b>숫자만</b> 선택), 버튼, 레이블을 놓으세요.</li>
+    <li>버튼을 누르면 레이블을 <code>(TextBox1.텍스트 + TextBox2.텍스트) / 2</code>로 지정하세요.</li>
+    <li>입력 칸과 버튼에 <b>CornerRadius</b> = 16을 주면 모던한 모양이 됩니다.</li>
+  </ol>
+  <h3>할 일 목록</h3>
+  <ol>
+    <li>텍스트 상자, "추가" 버튼, 목록 뷰를 놓으세요.</li>
+    <li>전역 변수 <code>tasks</code>를 빈 리스트로 만드세요.</li>
+    <li>클릭할 때 <code>리스트에 항목 추가</code>를 쓰고 <code>ListView1.요소</code>를 <code>tasks</code>로 지정하세요.</li>
+    <li>앱을 다시 열어도 할 일이 남게 하려면 <b>TinyDB</b>를 쓰세요.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>확장 기능</h2>
+  <p><b>프로젝트</b> &gt; <b>확장 기능 편집기</b>에서 나만의 확장 기능을 씁니다. Android 부분은 Java로, 원하면 iOS 부분은 Swift로, 같은 블록으로 작성합니다. 편집기에는 두 OS에서 모두 작동하는 예제 3개(TextTools, DeviceInfo, Haptics)가 있습니다. 확장 기능은 아무것도 설치하지 않고 내 계정의 GitHub에서 컴파일됩니다.</p>
+  <ul>
+    <li>Swift 코드가 있는 확장 기능은 Android와 iOS에서 작동합니다. Swift가 없으면 Android에서만 작동합니다.</li>
+    <li>빌드하면 <code>.aix</code> 파일이 생깁니다. 팔레트(<b>확장 기능</b> &gt; <b>확장 기능 가져오기</b>)에서 가져오거나 파일을 팔레트로 끌어 놓으세요.</li>
+    <li>IPA를 빌드하면 프로젝트 확장 기능의 Swift 코드가 iOS 앱에 들어갑니다.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>참고 자료</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>컴포넌트</b>모든 컴포넌트의 속성, 이벤트, 메서드.</a>
+    <a class="card" href="reference/blocks/control.html"><b>블록</b>제어, 논리, 수학, 텍스트, 리스트, 사전, 색상, 변수.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>개념</b>리스트, 뮤테이터 등.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>공유</h2>
+  <p>앱의 <b>코드</b>를 공유하려면 <b>프로젝트</b> &gt; <b>프로젝트 내보내기</b>를 쓰세요. 만들어진 <code>.aia</code>를 다른 사람이 CapForge Studio로 가져옵니다. <b>앱</b>을 공유하려면 <code>.apk</code>(Android)를 보내거나 <code>.aab</code>를 Google Play에 게시하세요.</p>
+  <p class="muted">서명 키와 함께 내보내면 받은 사람이 내 이름으로 업데이트를 게시할 수 있습니다. 공부용이라면 키 없이 내보내세요.</p>
+</section>
+
+<section id="problems">
+  <h2>문제 해결</h2>
+  <h3>새 기능이 보이지 않아요</h3>
+  <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>(Mac은 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>)로 다시 불러오세요. 사이트는 오프라인으로도 작동하도록 사본을 저장하며, 다시 불러오면 바뀝니다.</p>
+  <h3>Companion이 연결되지 않아요</h3>
+  <ul>
+    <li>최신 <b>CapForge Companion</b>을 쓰세요. 다른 Companion의 옛 버전은 거부될 수 있습니다.</li>
+    <li>휴대폰과 컴퓨터는 기기 간 통신을 막지 않는 같은 Wi-Fi에 있어야 합니다.</li>
+    <li><b>연결</b> 메뉴의 <b>연결 초기화</b>를 누르고 다시 시도하세요.</li>
+  </ul>
+  <h3>빌드가 실패했어요</h3>
+  <ul>
+    <li>토큰에 <code>repo</code>와 <code>workflow</code> 권한이 있는지 확인하세요.</li>
+    <li>빌드 창의 "GitHub에서 빌드 보기" 링크를 열면 로그에 오류가 나옵니다.</li>
+    <li>IPA라면 <code>.mobileprovision</code> 프로필이 프로젝트 미디어에 있는지 확인하세요.</li>
+  </ul>
+  <h3>프로젝트가 사라졌어요</h3>
+  <p>프로젝트는 이 브라우저의 저장소에 있습니다. 사이트 데이터를 지우면 프로젝트도 지워집니다. <b>프로젝트</b> &gt; <b>모든 프로젝트 내보내기</b>로 자주 사본을 남기세요.</p>
+</section>
+
+<section id="community">
+  <h2>커뮤니티와 지원</h2>
+  <p>버그를 찾았거나 아이디어가 있나요? <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio GitHub</a>에 무엇을 했는지, 무엇을 기대했는지, 무슨 일이 있었는지 적어 이슈를 만들어 주세요.</p>
+  <p>소스 코드는 <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>에 공개되어 있습니다. 어떤 웹 서버에서든 나만의 사본을 실행할 수 있습니다.</p>
+</section>
+
+<section id="news">
+  <h2>새로운 기능</h2>
+  <ul>
+    <li><span class="tag">2026년 12월</span>편집기의 모든 언어로 도움말 제공, 떠 있는 창의 웹 시뮬레이터.</li>
+    <li><span class="tag">2026년 12월</span>보이는 모든 컴포넌트에 둥근 모서리, 테두리, 그림자.</li>
+    <li><span class="tag">2026년 12월</span>이미지와 문서를 화면으로 끌어 놓아 미디어로 저장.</li>
+    <li><span class="tag">2026년 12월</span>웹 시뮬레이터, 자체 도움말 센터, 새 도움말 메뉴.</li>
+    <li><span class="tag">2026년 12월</span>새 디자인의 자체 CapForge Companion.</li>
+    <li><span class="tag">2026년 12월</span>프로젝트 속성의 패키지 이름, 버전, 아이콘과 앱 해시 버튼.</li>
+    <li><span class="tag">2026년 12월</span>모던 라이트·다크 테마.</li>
+    <li><span class="tag">2026년 12월</span>Android와 iOS용 확장 기능 편집기.</li>
+  </ul>
+</section>

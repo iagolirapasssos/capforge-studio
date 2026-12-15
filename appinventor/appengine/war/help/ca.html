@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Benvingut a CapForge Studio</h2>
+    <p>Crea apps per a Android i iOS amb blocs, directament al navegador. Els teus projectes es guarden en aquest navegador i les apps es compilen a GitHub, en un compte teu.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Dissenya la pantalla</b>Arrossega components de la Paleta al telèfon del centre.</div>
+    <div class="card"><b>2. Programa amb blocs</b>Fes clic a <i>Blocs</i> i digues què fa cada component.</div>
+    <div class="card"><b>3. Prova</b>Fes servir el simulador web o el CapForge Companion en un telèfon.</div>
+    <div class="card"><b>4. Genera l'app</b>Al menú <i>Genera</i>, crea un APK, un AAB o un IPA.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Primers passos</h2>
+  <ol>
+    <li>Al menú <b>Projectes</b>, tria <b>Projecte nou</b> i posa-li un nom (només lletres, xifres i _).</li>
+    <li>Des de la <b>Paleta</b>, a l'esquerra, arrossega un <b>Botó</b> i una <b>Etiqueta</b> a la pantalla.</li>
+    <li>Selecciona el botó i canvia'n el <b>Text</b> al tauler <b>Propietats</b>, a la dreta.</li>
+    <li>Fes clic a <b>Blocs</b>, a dalt a la dreta. Fes clic a <b>Botó1</b> i arrossega el bloc <code>quan Botó1.Clic</code>.</li>
+    <li>Fes clic a <b>Etiqueta1</b>, agafa <code>posa Etiqueta1.Text a</code> i posa'l dins del bloc del clic. Afegeix un bloc de <b>Text</b> amb "Hola!".</li>
+    <li>Prova-ho al simulador (<b>Connecta</b> &gt; <b>Simulador web</b>) o en un telèfon amb el Companion.</li>
+  </ol>
+  <h3>Imatges, sons i fitxers</h3>
+  <p>Puja fitxers a <b>Mitjans</b>, sota els components, o simplement <b>arrossega imatges i documents de l'ordinador al telèfon</b> o a la llista de Mitjans.</p>
+  <h3>Aspecte dels components</h3>
+  <p>Tot component visible té <b>CornerRadius</b> (arrodoniment de les cantonades), <b>BorderWidth</b> (gruix de la vora), <b>BorderColor</b> (color de la vora) i <b>Elevation</b> (ombra). Funcionen a Android i iOS i també es poden canviar amb blocs. Per esborrar el component seleccionat, prem <kbd>Supr</kbd>.</p>
+</section>
+
+<section id="test">
+  <h2>Provar l'app</h2>
+  <h3>Simulador web</h3>
+  <p><b>Connecta</b> &gt; <b>Simulador web</b> obre una vista prèvia de l'app en una finestra flotant dins de l'editor, que pots moure, redimensionar i recarregar. Per obrir-la en una pestanya pròpia, fes servir <b>Connecta</b> &gt; <b>Simulador web en una pestanya nova</b>. Mostra la pantalla i executa els blocs més habituals: esdeveniments de botons i pantalles, text, matemàtiques, lògica, llistes, variables, procediments i avisos. Els sensors, la càmera, el Bluetooth i altres funcions del dispositiu necessiten el Companion.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Tria <b>Connecta</b> &gt; <b>Baixa el Companion</b>. Escaneja el codi QR o prem <b>Baixa l'APK</b> (Android) o <b>Baixa l'IPA</b> (iOS) i instal·la'l al telèfon.</li>
+    <li>A l'editor, tria <b>Connecta</b> &gt; <b>Companion</b>. Apareixen un codi i un codi QR.</li>
+    <li>Al telèfon, obre el Companion i escaneja el codi QR o escriu el codi. El telèfon i l'ordinador han d'estar a la mateixa xarxa.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Generar l'app (APK, AAB i IPA)</h2>
+  <ol>
+    <li>Crea un testimoni (token) de GitHub (l'enllaç és a la finestra <b>Genera amb CapForge</b>).</li>
+    <li>Al menú <b>Genera</b>, tria APK, AAB o IPA. La compilació es fa a GitHub Actions, en un repositori privat del teu compte.</li>
+    <li>Quan acabi, baixa el fitxer des de la mateixa finestra.</li>
+  </ol>
+  <p class="muted">El token només es queda en aquest navegador. La clau de signatura es queda al repositori privat: no facis públic aquest repositori.</p>
+  <h3>iOS</h3>
+  <p>Per generar un IPA necessites un compte de desenvolupador d'Apple. A <b>Configuració</b>, baixa la sol·licitud de certificat (CSR), crea el certificat i el perfil al lloc d'Apple i puja el fitxer <code>.mobileprovision</code> com a mitjà del projecte. La guia completa és a <a href="reference/other/build-ios-apps.html">Generar apps per a iOS</a>.</p>
+  <h3>Nom, paquet, versió i icona</h3>
+  <p>Obre <b>Propietats del projecte</b> (el botó de l'engranatge) &gt; <b>General</b>. Allà també hi ha el botó <b>Hash de l'app</b>, que mostra l'SHA-1 i l'SHA-256 de la clau de signatura (per a Firebase, Google Sign-In i altres).</p>
+  <h3>Requisits de les botigues</h3>
+  <p>Les apps fan servir el nivell d'API d'Android que demana Google Play, i les compilacions d'iOS fan servir l'Xcode més recent disponible, com demana l'App Store.</p>
+</section>
+
+<section id="examples">
+  <h2>Exemples</h2>
+  <p>Quan obres CapForge Studio sense projectes, tria un exemple fet. També pots importar un fitxer <code>.aia</code> amb <b>Projectes</b> &gt; <b>Importa un projecte</b>, o arrossegant el fitxer a la llista de projectes.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Tutorials</h2>
+  <h3>Comptador de clics</h3>
+  <ol>
+    <li>Afegeix un Botó i una Etiqueta. A Blocs, crea una variable global <code>comptador</code> amb valor 0.</li>
+    <li>A <code>quan Botó1.Clic</code>, posa <code>comptador</code> a <code>comptador + 1</code>.</li>
+    <li>Després, posa <code>Etiqueta1.Text</code> a <code>comptador</code>.</li>
+  </ol>
+  <h3>Calculadora de mitjana</h3>
+  <ol>
+    <li>Afegeix dos QuadresDeText (amb <b>NomésNúmeros</b> marcat), un Botó i una Etiqueta.</li>
+    <li>En fer clic al botó, posa l'etiqueta a <code>(QuadreDeText1.Text + QuadreDeText2.Text) / 2</code>.</li>
+    <li>Fes servir <b>CornerRadius</b> = 16 als camps i al botó per a un aspecte modern.</li>
+  </ol>
+  <h3>Llista de tasques</h3>
+  <ol>
+    <li>Afegeix un QuadreDeText, un Botó "Afegeix" i un VisorDeLlista.</li>
+    <li>Crea la variable global <code>tasques</code> com a llista buida.</li>
+    <li>En fer clic, fes servir <code>afegeix elements a la llista</code> i posa <code>VisorDeLlista1.Elements</code> a <code>tasques</code>.</li>
+    <li>Per guardar les tasques entre usos de l'app, fes servir un <b>TinyDB</b>.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Extensions</h2>
+  <p>A <b>Projectes</b> &gt; <b>Editor d'extensions</b> escrius les teves pròpies extensions: la part d'Android en Java i, si vols, la part d'iOS en Swift, amb els mateixos blocs. L'editor porta tres exemples (TextTools, DeviceInfo i Haptics) que funcionen als dos sistemes. Les extensions es compilen a GitHub, al teu compte, sense instal·lar cap programa.</p>
+  <ul>
+    <li>Una extensió amb codi Swift funciona a Android i iOS. Sense Swift, només funciona a Android.</li>
+    <li>La compilació genera un fitxer <code>.aix</code>. Importa'l des de la Paleta (<b>Extensió</b> &gt; <b>Importa una extensió</b>) o arrossega el fitxer a la Paleta.</li>
+    <li>Quan generes un IPA, el codi Swift de les extensions del projecte entra a l'app d'iOS.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Referència</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Components</b>Tots els components, amb propietats, esdeveniments i mètodes.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blocs</b>Control, lògica, matemàtiques, text, llistes, diccionaris, colors i variables.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Conceptes</b>Llistes, mutadors i més.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Compartir</h2>
+  <p>Per compartir el <b>codi</b> de l'app, fes servir <b>Projectes</b> &gt; <b>Exporta el projecte</b>: així es crea un <code>.aia</code> que una altra persona importa a CapForge Studio. Per compartir l'<b>app</b>, envia l'<code>.apk</code> (Android) o publica l'<code>.aab</code> a Google Play.</p>
+  <p class="muted">Si exportes amb la clau de signatura, qui la rebi podrà publicar actualitzacions en nom teu. Exporta sense la clau quan sigui només per estudiar.</p>
+</section>
+
+<section id="problems">
+  <h2>Resolució de problemes</h2>
+  <h3>El lloc no mostra les novetats</h3>
+  <p>Recarrega amb <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd> (al Mac, <kbd>Cmd</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd>). El lloc funciona sense connexió i en guarda una còpia, que es canvia en recarregar.</p>
+  <h3>El Companion no es connecta</h3>
+  <ul>
+    <li>Fes servir el <b>CapForge Companion</b> més recent; les versions antigues d'altres Companions poden ser rebutjades.</li>
+    <li>El telèfon i l'ordinador han d'estar a la mateixa xarxa Wi-Fi, sense bloqueig entre dispositius.</li>
+    <li>A <b>Connecta</b>, fes servir <b>Reinicia la connexió</b> i torna-ho a provar.</li>
+  </ul>
+  <h3>La compilació ha fallat</h3>
+  <ul>
+    <li>Comprova que el token tingui els permisos <code>repo</code> i <code>workflow</code>.</li>
+    <li>Obre l'enllaç "Mostra la compilació a GitHub" a la finestra de compilació: l'error és al registre.</li>
+    <li>Per a un IPA, comprova que el perfil <code>.mobileprovision</code> sigui als mitjans del projecte.</li>
+  </ul>
+  <h3>He perdut els meus projectes</h3>
+  <p>Els projectes es guarden a l'emmagatzematge d'aquest navegador. Esborrar les dades del lloc els elimina. Exporta'n còpies sovint amb <b>Projectes</b> &gt; <b>Exporta tots els projectes</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Comunitat i suport</h2>
+  <p>Has trobat un error o tens una idea? Obre una incidència al <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">GitHub de CapForge Studio</a>, explicant què has fet, què esperaves i què ha passat.</p>
+  <p>El codi font és obert, a <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Pots executar la teva pròpia còpia en qualsevol servidor web.</p>
+</section>
+
+<section id="news">
+  <h2>Novetats</h2>
+  <ul>
+    <li><span class="tag">des 2026</span>Ajuda en tots els idiomes de l'editor i simulador web en finestra flotant.</li>
+    <li><span class="tag">des 2026</span>Cantonades arrodonides, vores i ombres a tots els components visibles.</li>
+    <li><span class="tag">des 2026</span>Arrossega imatges i documents a la pantalla per guardar-los com a mitjans.</li>
+    <li><span class="tag">des 2026</span>Simulador web, centre d'ajuda propi i nou menú Ajuda.</li>
+    <li><span class="tag">des 2026</span>CapForge Companion propi, amb un aspecte nou.</li>
+    <li><span class="tag">des 2026</span>Nom del paquet, versió i icona a Propietats del projecte, i botó Hash de l'app.</li>
+    <li><span class="tag">des 2026</span>Temes Modern clar i fosc.</li>
+    <li><span class="tag">des 2026</span>Editor d'extensions per a Android i iOS.</li>
+  </ul>
+</section>

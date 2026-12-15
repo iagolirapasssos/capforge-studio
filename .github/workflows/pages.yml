@@ -6,7 +6,7 @@ name: Publish the web editor on GitHub Pages
 
 on:
   push:
-    branches: [capforge-build]
+    branches: [master]
   workflow_dispatch:
 
 permissions:

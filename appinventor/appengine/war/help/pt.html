@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Bem-vindo ao CapForge Studio</h2>
+    <p>Crie apps para Android e iOS juntando blocos, direto no navegador. Seus projetos ficam guardados neste navegador, e os apps são compilados no GitHub, numa conta sua.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Desenhe a tela</b>Arraste componentes da Paleta para o celular no meio da tela.</div>
+    <div class="card"><b>2. Programe com blocos</b>Clique em <i>Blocos</i> e diga o que cada componente faz.</div>
+    <div class="card"><b>3. Teste</b>Use o simulador no navegador ou o CapForge Companion no celular.</div>
+    <div class="card"><b>4. Gere o app</b>No menu <i>Compilar</i>, gere o APK, o AAB ou o IPA.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Guia de início</h2>
+  <ol>
+    <li>No menu <b>Projetos</b>, escolha <b>Novo projeto</b> e dê um nome (só letras, números e _).</li>
+    <li>Na <b>Paleta</b>, à esquerda, arraste um <b>Botão</b> e uma <b>Legenda</b> para a tela.</li>
+    <li>Selecione o botão e mude o <b>Texto</b> no painel <b>Propriedades</b>, à direita.</li>
+    <li>Clique em <b>Blocos</b>, no alto à direita. Clique em <b>Botão1</b> e arraste o bloco <code>quando Botão1.Clique</code>.</li>
+    <li>Clique em <b>Legenda1</b>, pegue <code>ajustar Legenda1.Texto para</code> e encaixe dentro do bloco do clique. Encaixe um bloco de texto de <b>Texto</b> com "Olá!".</li>
+    <li>Teste no simulador (menu <b>Conectar</b> &gt; <b>Simulador web</b>) ou no celular com o Companion.</li>
+  </ol>
+  <h3>Imagens, sons e arquivos</h3>
+  <p>Envie arquivos em <b>Mídia</b>, abaixo dos componentes, ou simplesmente <b>arraste imagens e documentos do seu computador para a tela do celular</b> ou para a lista de Mídia.</p>
+  <h3>Aparência dos componentes</h3>
+  <p>Todo componente visível tem <b>ArredondamentoDosCantos</b>, <b>LarguraDaBorda</b>, <b>CorDaBorda</b> e <b>Sombra</b> nas propriedades. Eles funcionam no Android e no iOS e também podem ser mudados pelos blocos. Para apagar o componente selecionado, aperte <kbd>Delete</kbd>.</p>
+</section>
+
+<section id="test">
+  <h2>Testar o app</h2>
+  <h3>Simulador web</h3>
+  <p>Em <b>Conectar</b> &gt; <b>Simulador web</b>, o CapForge Studio abre uma prévia do app numa janela flutuante dentro do editor, que você pode mover, redimensionar e recarregar. Para abrir numa aba própria, use <b>Conectar</b> &gt; <b>Simulador web em nova aba</b>. Ela mostra a tela e roda os blocos mais comuns: eventos de botões e telas, textos, matemática, lógica, listas, variáveis, procedimentos e avisos. Sensores, câmera, Bluetooth e outros recursos do aparelho precisam do Companion.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Escolha <b>Conectar</b> &gt; <b>Baixar o Companion</b>. Leia o QR code ou toque em <b>Baixar o APK</b> (Android) ou <b>Baixar o IPA</b> (iOS) e instale no celular.</li>
+    <li>No editor, escolha <b>Conectar</b> &gt; <b>Companion</b>. Aparece um código e um QR code.</li>
+    <li>No celular, abra o Companion e leia o QR code ou digite o código. O celular e o computador precisam estar na mesma rede.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Gerar o app (APK, AAB e IPA)</h2>
+  <ol>
+    <li>Crie um token do GitHub (o link está na janela <b>Compilar com CapForge</b>).</li>
+    <li>No menu <b>Compilar</b>, escolha APK, AAB ou IPA. A compilação roda no GitHub Actions, num repositório privado da sua conta.</li>
+    <li>Quando terminar, baixe o arquivo pela própria janela.</li>
+  </ol>
+  <p class="muted">O token fica só neste navegador. A chave de assinatura fica no repositório privado: não torne esse repositório público.</p>
+  <h3>iOS</h3>
+  <p>Para gerar um IPA você precisa de uma conta de desenvolvedor Apple. Em <b>Configurações</b>, baixe a solicitação de certificado (CSR), crie o certificado e o perfil no site da Apple e envie o arquivo <code>.mobileprovision</code> como mídia do projeto. O guia completo está em <a href="reference/other/build-ios-apps.html">Gerar apps para iOS</a>.</p>
+  <h3>Nome, pacote, versão e ícone</h3>
+  <p>Abra <b>Propriedades do Projeto</b> (o botão de engrenagem) &gt; <b>Geral</b>. Ali também fica o botão <b>Hash do app</b>, que mostra o SHA-1 e o SHA-256 da chave de assinatura (para Firebase, Google Sign-In e outros).</p>
+  <h3>Exigências das lojas</h3>
+  <p>Os apps usam o nível de API do Android que a Google Play exige, e os builds de iOS usam o Xcode mais novo disponível, como a App Store pede.</p>
+</section>
+
+<section id="examples">
+  <h2>Exemplos</h2>
+  <p>Ao abrir o CapForge Studio sem projetos, escolha um exemplo pronto. Também dá para importar um arquivo <code>.aia</code> em <b>Projetos</b> &gt; <b>Importar projeto</b>, ou arrastando o arquivo para a lista de projetos.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Tutoriais</h2>
+  <h3>Contador de cliques</h3>
+  <ol>
+    <li>Coloque um Botão e uma Legenda. Em Blocos, crie uma variável global <code>contador</code> com valor 0.</li>
+    <li>No <code>quando Botão1.Clique</code>, ajuste <code>contador</code> para <code>contador + 1</code>.</li>
+    <li>Depois, ajuste <code>Legenda1.Texto</code> para <code>contador</code>.</li>
+  </ol>
+  <h3>Calculadora de média</h3>
+  <ol>
+    <li>Coloque duas CaixaDeTexto (com <b>SomenteNúmeros</b> marcado), um Botão e uma Legenda.</li>
+    <li>No clique do botão, ajuste a legenda para <code>(CaixaDeTexto1.Texto + CaixaDeTexto2.Texto) / 2</code>.</li>
+    <li>Use <b>ArredondamentoDosCantos</b> = 16 nos campos e no botão para um visual moderno.</li>
+  </ol>
+  <h3>Lista de tarefas</h3>
+  <ol>
+    <li>Coloque uma CaixaDeTexto, um Botão "Adicionar" e uma VisualizadorDeLista.</li>
+    <li>Crie a variável global <code>tarefas</code> como lista vazia.</li>
+    <li>No clique, use <code>adicionar itens à lista</code> e ajuste <code>VisualizadorDeLista1.Elementos</code> para <code>tarefas</code>.</li>
+    <li>Para guardar as tarefas entre aberturas do app, use um <b>TinyDB</b>.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Extensões</h2>
+  <p>Em <b>Projetos</b> &gt; <b>Editor de extensões</b> você escreve extensões próprias: a parte Android em Java e, opcionalmente, a parte iOS em Swift, com os mesmos blocos. O editor traz três exemplos prontos (TextTools, DeviceInfo e Haptics) que funcionam nos dois sistemas. As extensões são compiladas no GitHub, na sua conta, sem instalar nenhum programa.</p>
+  <ul>
+    <li>Uma extensão com código Swift funciona no Android e no iOS. Sem Swift, ela funciona só no Android.</li>
+    <li>A compilação gera um arquivo <code>.aix</code>. Importe-o pela Paleta (<b>Extensão</b> &gt; <b>Importar extensão</b>) ou arraste o arquivo para a Paleta.</li>
+    <li>Ao gerar um IPA, o código Swift das extensões do projeto entra no app iOS.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Referência</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Componentes</b>Todos os componentes, com propriedades, eventos e métodos.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blocos</b>Controle, lógica, matemática, texto, listas, dicionários, cores e variáveis.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Conceitos</b>Listas, mutadores e mais.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Compartilhar</h2>
+  <p>Para compartilhar o <b>código</b> do app, use <b>Projetos</b> &gt; <b>Exportar projeto</b>: isso gera um <code>.aia</code> que outra pessoa importa no CapForge Studio. Para compartilhar o <b>app</b>, envie o <code>.apk</code> (Android) ou publique o <code>.aab</code> na Google Play.</p>
+  <p class="muted">Ao exportar com a chave de assinatura, quem recebe pode publicar atualizações em seu nome. Exporte sem a chave quando for só para estudo.</p>
+</section>
+
+<section id="problems">
+  <h2>Solução de problemas</h2>
+  <h3>O site não mostra as novidades</h3>
+  <p>Recarregue com <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (no Mac, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). O site funciona offline e guarda uma cópia, que é trocada no recarregamento.</p>
+  <h3>O Companion não conecta</h3>
+  <ul>
+    <li>Use o <b>CapForge Companion</b> mais recente; versões antigas de outros Companions podem ser recusadas.</li>
+    <li>Celular e computador precisam estar na mesma rede Wi-Fi, sem bloqueio entre aparelhos.</li>
+    <li>Em <b>Conectar</b>, use <b>Reiniciar conexão</b> e tente de novo.</li>
+  </ul>
+  <h3>A compilação falhou</h3>
+  <ul>
+    <li>Confira se o token tem as permissões <code>repo</code> e <code>workflow</code>.</li>
+    <li>Abra o link "Ver a compilação no GitHub" na janela de compilação: o erro aparece no log.</li>
+    <li>Para IPA, confira se o perfil <code>.mobileprovision</code> está na mídia do projeto.</li>
+  </ul>
+  <h3>Perdi meus projetos</h3>
+  <p>Os projetos ficam no armazenamento deste navegador. Limpar os dados do site apaga os projetos. Exporte cópias com frequência em <b>Projetos</b> &gt; <b>Exportar todos os projetos</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Comunidade e suporte</h2>
+  <p>Encontrou um erro ou tem uma ideia? Abra um chamado no <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">GitHub do CapForge Studio</a>, contando o que você fez, o que esperava e o que aconteceu.</p>
+  <p>O código-fonte é aberto e está em <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Você pode rodar a sua própria cópia em qualquer servidor web.</p>
+</section>
+
+<section id="news">
+  <h2>Novidades</h2>
+  <ul>
+    <li><span class="tag">dez 2026</span>Ajuda em todos os idiomas do editor e simulador web em janela flutuante.</li>
+    <li><span class="tag">dez 2026</span>Cantos arredondados, borda e sombra em todos os componentes visíveis.</li>
+    <li><span class="tag">dez 2026</span>Arraste imagens e documentos para a tela para salvar na mídia.</li>
+    <li><span class="tag">dez 2026</span>Simulador no navegador, central de ajuda própria e novo menu Ajuda.</li>
+    <li><span class="tag">dez 2026</span>CapForge Companion próprio, com visual novo.</li>
+    <li><span class="tag">dez 2026</span>Nome do pacote, versão e ícone em Propriedades do Projeto, e botão Hash do app.</li>
+    <li><span class="tag">dez 2026</span>Visual Moderno claro e escuro.</li>
+    <li><span class="tag">dez 2026</span>Editor de extensões para Android e iOS.</li>
+  </ul>
+</section>

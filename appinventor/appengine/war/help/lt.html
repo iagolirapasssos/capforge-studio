@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Sveiki atvykę į CapForge Studio</h2>
+    <p>Kurkite Android ir iOS programėles iš blokų tiesiai naršyklėje. Jūsų projektai saugomi šioje naršyklėje, o programėlės sukuriamos GitHub, jūsų paskyroje.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Sukurkite ekraną</b>Tempkite komponentus iš Paletės į telefoną viduryje.</div>
+    <div class="card"><b>2. Programuokite blokais</b>Spustelėkite <i>Blokai</i> ir nurodykite, ką daro kiekvienas komponentas.</div>
+    <div class="card"><b>3. Išbandykite</b>Naudokite žiniatinklio simuliatorių arba CapForge Companion telefone.</div>
+    <div class="card"><b>4. Sukurkite programėlę</b>Meniu <i>Kurti</i> sukurkite APK, AAB arba IPA.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Pradžia</h2>
+  <ol>
+    <li>Meniu <b>Projektai</b> pasirinkite <b>Naujas projektas</b> ir suteikite jam pavadinimą (tik raidės, skaitmenys ir _).</li>
+    <li>Iš <b>Paletės</b> kairėje nutempkite į ekraną <b>Mygtuką</b> ir <b>Etiketę</b>.</li>
+    <li>Pažymėkite mygtuką ir pakeiskite jo <b>Tekstą</b> skydelyje <b>Savybės</b> dešinėje.</li>
+    <li>Spustelėkite <b>Blokai</b> viršuje dešinėje. Spustelėkite <b>Mygtukas1</b> ir ištempkite bloką <code>kai Mygtukas1.Paspaudimas</code>.</li>
+    <li>Spustelėkite <b>Etiketė1</b>, paimkite <code>nustatyti Etiketė1.Tekstas į</code> ir įdėkite jį į paspaudimo bloką. Prijunkite <b>Teksto</b> bloką su „Labas!".</li>
+    <li>Išbandykite simuliatoriuje (<b>Prisijungti</b> &gt; <b>Žiniatinklio simuliatorius</b>) arba telefone su Companion.</li>
+  </ol>
+  <h3>Paveikslėliai, garsai ir failai</h3>
+  <p>Įkelkite failus skiltyje <b>Medija</b> po komponentais arba tiesiog <b>nutempkite paveikslėlius ir dokumentus iš kompiuterio ant telefono</b> ar ant Medijos sąrašo.</p>
+  <h3>Komponentų išvaizda</h3>
+  <p>Kiekvienas matomas komponentas turi <b>CornerRadius</b> (kampų suapvalinimas), <b>BorderWidth</b> (rėmelio storis), <b>BorderColor</b> (rėmelio spalva) ir <b>Elevation</b> (šešėlis). Jie veikia Android ir iOS sistemose ir gali būti keičiami blokais. Norėdami ištrinti pažymėtą komponentą, paspauskite <kbd>Delete</kbd>.</p>
+</section>
+
+<section id="test">
+  <h2>Programėlės išbandymas</h2>
+  <h3>Žiniatinklio simuliatorius</h3>
+  <p><b>Prisijungti</b> &gt; <b>Žiniatinklio simuliatorius</b> atveria programėlės peržiūrą slankiajame lange redaktoriuje: jį galite perkelti, keisti dydį ir įkelti iš naujo. Norėdami atverti atskirame skirtuke, naudokite <b>Prisijungti</b> &gt; <b>Žiniatinklio simuliatorius naujame skirtuke</b>. Jis rodo ekraną ir vykdo dažniausius blokus: mygtukų ir ekranų įvykius, tekstą, matematiką, logiką, sąrašus, kintamuosius, procedūras ir pranešimus. Jutikliams, kamerai, Bluetooth ir kitoms įrenginio funkcijoms reikia Companion.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Pasirinkite <b>Prisijungti</b> &gt; <b>Atsisiųsti Companion</b>. Nuskaitykite QR kodą arba paspauskite <b>Atsisiųsti APK</b> (Android) ar <b>Atsisiųsti IPA</b> (iOS) ir įdiekite jį telefone.</li>
+    <li>Redaktoriuje pasirinkite <b>Prisijungti</b> &gt; <b>Companion</b>. Atsiras kodas ir QR kodas.</li>
+    <li>Telefone atverkite Companion ir nuskaitykite QR kodą arba įveskite kodą. Telefonas ir kompiuteris turi būti tame pačiame tinkle.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Programėlės kūrimas (APK, AAB ir IPA)</h2>
+  <ol>
+    <li>Sukurkite GitHub raktą (token) (nuoroda yra lange <b>Kurti su CapForge</b>).</li>
+    <li>Meniu <b>Kurti</b> pasirinkite APK, AAB arba IPA. Kūrimas vyksta GitHub Actions, privačioje jūsų paskyros saugykloje.</li>
+    <li>Kai baigsis, atsisiųskite failą tame pačiame lange.</li>
+  </ol>
+  <p class="muted">Raktas lieka tik šioje naršyklėje. Pasirašymo raktas lieka privačioje saugykloje: nedarykite tos saugyklos viešos.</p>
+  <h3>iOS</h3>
+  <p>IPA kūrimui reikia Apple kūrėjo paskyros. Skiltyje <b>Nustatymai</b> atsisiųskite sertifikato užklausą (CSR), sukurkite sertifikatą ir profilį Apple svetainėje ir įkelkite <code>.mobileprovision</code> failą kaip projekto mediją. Visas vadovas: <a href="reference/other/build-ios-apps.html">iOS programėlių kūrimas</a>.</p>
+  <h3>Pavadinimas, paketas, versija ir piktograma</h3>
+  <p>Atverkite <b>Projekto savybės</b> (krumpliaračio mygtukas) &gt; <b>Bendra</b>. Ten yra ir mygtukas <b>Programėlės maiša</b>, rodantis pasirašymo rakto SHA-1 ir SHA-256 (Firebase, Google Sign-In ir kt.).</p>
+  <h3>Parduotuvių reikalavimai</h3>
+  <p>Programėlės taikomos į Android API lygį, kurio reikalauja Google Play, o iOS kūrimui naudojamas naujausias prieinamas Xcode, kaip reikalauja App Store.</p>
+</section>
+
+<section id="examples">
+  <h2>Pavyzdžiai</h2>
+  <p>Atvėrę CapForge Studio be projektų, pasirinkite paruoštą pavyzdį. Taip pat galite importuoti <code>.aia</code> failą per <b>Projektai</b> &gt; <b>Importuoti projektą</b> arba nutempę failą ant projektų sąrašo.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Pamokos</h2>
+  <h3>Paspaudimų skaitiklis</h3>
+  <ol>
+    <li>Pridėkite Mygtuką ir Etiketę. Blokuose sukurkite globalųjį kintamąjį <code>skaitiklis</code>, kurio reikšmė 0.</li>
+    <li>Bloke <code>kai Mygtukas1.Paspaudimas</code> nustatykite <code>skaitiklis</code> į <code>skaitiklis + 1</code>.</li>
+    <li>Tada nustatykite <code>Etiketė1.Tekstas</code> į <code>skaitiklis</code>.</li>
+  </ol>
+  <h3>Vidurkio skaičiuoklė</h3>
+  <ol>
+    <li>Pridėkite du Teksto laukus (su pažymėtu <b>Tik skaičiai</b>), Mygtuką ir Etiketę.</li>
+    <li>Paspaudus mygtuką, nustatykite etiketę į <code>(TekstoLaukas1.Tekstas + TekstoLaukas2.Tekstas) / 2</code>.</li>
+    <li>Moderniai išvaizdai laukams ir mygtukui nustatykite <b>CornerRadius</b> = 16.</li>
+  </ol>
+  <h3>Užduočių sąrašas</h3>
+  <ol>
+    <li>Pridėkite Teksto lauką, mygtuką „Pridėti" ir Sąrašo rodinį.</li>
+    <li>Sukurkite globalųjį kintamąjį <code>uzduotys</code> kaip tuščią sąrašą.</li>
+    <li>Paspaudus naudokite <code>pridėti elementus į sąrašą</code> ir nustatykite <code>SąrašoRodinys1.Elementai</code> į <code>uzduotys</code>.</li>
+    <li>Kad užduotys išliktų tarp programėlės paleidimų, naudokite <b>TinyDB</b>.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Plėtiniai</h2>
+  <p>Skiltyje <b>Projektai</b> &gt; <b>Plėtinių redaktorius</b> rašote savo plėtinius: Android dalį Java kalba ir, jei norite, iOS dalį Swift kalba, su tais pačiais blokais. Redaktoriuje yra trys pavyzdžiai (TextTools, DeviceInfo ir Haptics), veikiantys abiejose sistemose. Plėtiniai kompiliuojami GitHub, jūsų paskyroje, nieko nediegiant.</p>
+  <ul>
+    <li>Plėtinys su Swift kodu veikia Android ir iOS. Be Swift jis veikia tik Android.</li>
+    <li>Kūrimas sukuria <code>.aix</code> failą. Importuokite jį iš Paletės (<b>Plėtinys</b> &gt; <b>Importuoti plėtinį</b>) arba nutempkite failą ant Paletės.</li>
+    <li>Kuriant IPA, projekto plėtinių Swift kodas patenka į iOS programėlę.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Žinynas</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Komponentai</b>Visi komponentai su savybėmis, įvykiais ir metodais.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blokai</b>Valdymas, logika, matematika, tekstas, sąrašai, žodynai, spalvos ir kintamieji.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Sąvokos</b>Sąrašai, mutatoriai ir kt.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Dalijimasis</h2>
+  <p>Norėdami pasidalyti programėlės <b>kodu</b>, naudokite <b>Projektai</b> &gt; <b>Eksportuoti projektą</b>: bus sukurtas <code>.aia</code> failas, kurį kitas žmogus importuos į CapForge Studio. Norėdami pasidalyti <b>programėle</b>, nusiųskite <code>.apk</code> (Android) arba paskelbkite <code>.aab</code> Google Play.</p>
+  <p class="muted">Jei eksportuojate su pasirašymo raktu, gavėjas galės skelbti atnaujinimus jūsų vardu. Eksportuokite be rakto, kai tai tik mokymuisi.</p>
+</section>
+
+<section id="problems">
+  <h2>Problemų sprendimas</h2>
+  <h3>Svetainė nerodo naujienų</h3>
+  <p>Įkelkite iš naujo su <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> („Mac" kompiuteryje <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). Svetainė veikia neprisijungus ir laiko kopiją, kuri pakeičiama įkeliant iš naujo.</p>
+  <h3>Companion neprisijungia</h3>
+  <ul>
+    <li>Naudokite naujausią <b>CapForge Companion</b>; senos kitų Companion versijos gali būti atmestos.</li>
+    <li>Telefonas ir kompiuteris turi būti tame pačiame Wi-Fi tinkle, be blokavimo tarp įrenginių.</li>
+    <li>Meniu <b>Prisijungti</b> naudokite <b>Atkurti ryšį</b> ir bandykite dar kartą.</li>
+  </ul>
+  <h3>Kūrimas nepavyko</h3>
+  <ul>
+    <li>Patikrinkite, ar raktas turi <code>repo</code> ir <code>workflow</code> teises.</li>
+    <li>Kūrimo lange atverkite nuorodą „Žiūrėti kūrimą GitHub": klaida yra žurnale.</li>
+    <li>Kuriant IPA, patikrinkite, ar <code>.mobileprovision</code> profilis yra projekto medijoje.</li>
+  </ul>
+  <h3>Dingo mano projektai</h3>
+  <p>Projektai saugomi šios naršyklės saugykloje. Išvalius svetainės duomenis, jie ištrinami. Dažnai eksportuokite kopijas per <b>Projektai</b> &gt; <b>Eksportuoti visus projektus</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Bendruomenė ir pagalba</h2>
+  <p>Radote klaidą ar turite idėją? Sukurkite pranešimą <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio GitHub</a> puslapyje ir parašykite, ką darėte, ko tikėjotės ir kas nutiko.</p>
+  <p>Išeities kodas atviras: <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Savo kopiją galite paleisti bet kuriame žiniatinklio serveryje.</p>
+</section>
+
+<section id="news">
+  <h2>Naujienos</h2>
+  <ul>
+    <li><span class="tag">2026 gr.</span>Pagalba visomis redaktoriaus kalbomis ir simuliatorius slankiajame lange.</li>
+    <li><span class="tag">2026 gr.</span>Suapvalinti kampai, rėmeliai ir šešėliai visuose matomuose komponentuose.</li>
+    <li><span class="tag">2026 gr.</span>Tempkite paveikslėlius ir dokumentus ant ekrano, kad išsaugotumėte juos kaip mediją.</li>
+    <li><span class="tag">2026 gr.</span>Žiniatinklio simuliatorius, savas pagalbos centras ir naujas Pagalbos meniu.</li>
+    <li><span class="tag">2026 gr.</span>Savas CapForge Companion nauja išvaizda.</li>
+    <li><span class="tag">2026 gr.</span>Paketo pavadinimas, versija ir piktograma Projekto savybėse bei mygtukas Programėlės maiša.</li>
+    <li><span class="tag">2026 gr.</span>Modernios šviesi ir tamsi temos.</li>
+    <li><span class="tag">2026 gr.</span>Plėtinių redaktorius Android ir iOS.</li>
+  </ul>
+</section>

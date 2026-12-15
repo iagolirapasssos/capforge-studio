@@ -67,6 +67,9 @@
       <ai:DropDownItem name="Simulator" caption="{messages.simulatorMenuItem}">
         <yaactions:SimulatorAction/>
       </ai:DropDownItem>
+      <ai:DropDownItem name="SimulatorTab" caption="{messages.simulatorTabMenuItem}">
+        <yaactions:SimulatorAction newTab="true"/>
+      </ai:DropDownItem>
       <ai:DropDownItem name="DownloadCompanion" caption="{messages.companionDownloadMenuItem}">
         <actions:CompanionDownloadAction/>
       </ai:DropDownItem>

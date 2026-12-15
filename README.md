@@ -26,6 +26,7 @@
 - [Security checklist](#security-checklist)
 - [Setting up the build pipeline (CapForge)](#setting-up-the-build-pipeline-capforge)
 - [Companion app](#companion-app)
+- [Keeping up with store SDK requirements](#keeping-up-with-store-sdk-requirements)
 - [Repository layout](#repository-layout)
 - [Contributing](#contributing)
 - [Credits and license](#credits-and-license)
@@ -75,7 +76,7 @@ The signing key (`android.keystore`) is kept in the private build repository. Ne
 Requirements: JDK 11 or newer (17 recommended), Apache Ant 1.10, Python 3, Git and about 4 GB of RAM.
 
 ```bash
-git clone --recurse-submodules -b capforge-build https://github.com/iagolirapasssos/capforge-studio.git
+git clone --recurse-submodules https://github.com/iagolirapasssos/capforge-studio.git
 cd capforge-studio/appinventor
 ant MakeAuthKey                         # one time; creates a local key the build expects
 cd appengine
@@ -216,7 +217,7 @@ Put TLS in front of the container (a reverse proxy or a load balancer), and use 
 
 ### Example: GitHub Pages, Netlify, Cloudflare Pages
 
-- **GitHub Pages:** fork the repository, then go to Settings > Pages and set Source to **GitHub Actions**. The `pages.yml` workflow builds and publishes the site on every push to `capforge-build`. Turn on **Enforce HTTPS**.
+- **GitHub Pages:** fork the repository, then go to Settings > Pages and set Source to **GitHub Actions**. The `pages.yml` workflow builds and publishes the site on every push to `master`. Turn on **Enforce HTTPS**.
 - **Netlify / Cloudflare Pages:** use the build command from [Building from source](#building-from-source) with publish directory `_site`, or upload the folder that `build-site.sh` wrote. Add the headers above in `_headers`.
 
 ### Content Security Policy
@@ -271,7 +272,7 @@ Builds run in [CapForge](https://github.com/iagolirapasssos/capforge). On the fi
 
 The workflow and the build server it downloads are set in `appinventor/appengine/war/static/js/capforge/appinventor-workflow.js` (`AI_WORKFLOW_YAML` and `AI_BUILDSERVER_URL`). To run builds from your own infrastructure, fork CapForge, review its workflows, publish your own `BuildServer.tar.gz` release, change those two values to point to your fork, and rebuild the site.
 
-The build server image is produced by the `appinventor-buildserver.yml` workflow from this repository's `capforge-build` branch, and the iOS player by `appinventor-ios-player.yml`.
+The build server image is produced by the `appinventor-buildserver.yml` workflow from this repository's `master` branch, and the iOS player by `appinventor-ios-player.yml`.
 
 iOS builds need an Apple Developer account. In the Build with CapForge dialog, generate the CSR, upload it to the Apple Developer portal to get the certificate, create a provisioning profile for the app's bundle ID, and add both to the dialog. Details are in [README.ios.md](README.ios.md).
 
@@ -280,6 +281,14 @@ iOS builds need an Apple Developer account. In the Build with CapForge dialog, g
 The **CapForge Companion** is built by the `companion.yml` workflow and published in the `companion` release. To sign it with your own key, add the repository secret `COMPANION_KEYSTORE_BASE64` (a base64-encoded keystore). Without it, the workflow uses a throwaway key, and users have to uninstall the old Companion before they install a new one.
 
 The editor and the Companion meet through a **rendezvous server** and talk over WebRTC. By default this is the public MIT server (`rendezvous.appinventor.mit.edu`) and its TURN relay. For a private or production deployment, run your own: the server is open source at [mit-cml/rendezvous](https://github.com/mit-cml/rendezvous). Then change `rendezvous2` and `iceservers` in `appinventor/blocklyeditor/src/replmgr.js`, and the matching values in the Companion, and rebuild both.
+
+## Keeping up with store SDK requirements
+
+Google Play and the App Store raise their minimum SDKs every year.
+
+- **Android:** apps target the API level in `TARGET_SDK_VERSION` (`appinventor/components/src/com/google/appinventor/components/common/YaVersion.java`), now 36, which meets Google Play's requirement from 31 August 2026.
+- **iOS:** every iOS build (the Companion, the iOS player and app builds in CapForge) selects the newest stable Xcode on GitHub's macOS runners, so apps are built with the newest iOS SDK that the App Store asks for.
+- **Weekly check:** the `sdk-watch.yml` workflow runs every Monday. It opens an issue when Google releases a newer Android platform or a new major Xcode reaches the runners, with the steps to update.
 
 ## Repository layout
 
@@ -295,7 +304,7 @@ The editor and the Companion meet through a **rendezvous server** and talk over 
 
 ## Contributing
 
-The main branch is `capforge-build`. Open pull requests against it. Every push there publishes the site with `pages.yml` and, when the Companion changes, rebuilds it with `companion.yml`.
+The main branch is `master`. Open pull requests against it. Every push there publishes the site with `pages.yml` and, when the Companion changes, rebuilds it with `companion.yml`.
 
 Please run the client build (`ant -Dlocal.services=true YaClientApp`) before sending a pull request, and never commit tokens, keystores or certificates.
 

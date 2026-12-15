@@ -31,6 +31,9 @@ locales=$(cd "$OUT/ode" && ls messages*."$postfix".js | sed -e "s/^messages_\{0,
 sed -e "s|@BLOCKLY@|$blockly|g" -e "s|@POSTFIX@|$postfix|g" -e "s|@LOCALES@|$locales|g" \
   "$HERE/index.html" > "$OUT/index.html"
 cp "$APPENGINE/war/ai-local-sw.js" "$OUT/ai-local-sw.js"
+# Help pages are plain files; copy them straight from the source tree.
+cp "$APPENGINE/war/help.html" "$OUT/help.html"
+rm -rf "$OUT/help" && cp -r "$APPENGINE/war/help" "$OUT/help"
 python3 "$HERE/brand-docs.py" "$OUT"
 touch "$OUT/.nojekyll"
 echo "Static App Inventor written to $OUT ($(du -sh "$OUT" | cut -f1))"

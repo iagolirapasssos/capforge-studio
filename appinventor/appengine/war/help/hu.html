@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Üdvözöl a CapForge Studio</h2>
+    <p>Készíts Android és iOS alkalmazásokat blokkokból, közvetlenül a böngészőben. A projektjeid ebben a böngészőben maradnak, az alkalmazások pedig a GitHubon készülnek, a saját fiókodban.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Tervezd meg a képernyőt</b>Húzz komponenseket a Palettáról a középen lévő telefonra.</div>
+    <div class="card"><b>2. Programozz blokkokkal</b>Kattints a <i>Blokkok</i> gombra, és add meg, mit csinál az egyes komponens.</div>
+    <div class="card"><b>3. Teszteld</b>Használd a webes szimulátort vagy a CapForge Companiont egy telefonon.</div>
+    <div class="card"><b>4. Készítsd el az alkalmazást</b>Az <i>Építés</i> menüben készíts APK-t, AAB-t vagy IPA-t.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Első lépések</h2>
+  <ol>
+    <li>A <b>Projektek</b> menüben válaszd az <b>Új projekt</b> lehetőséget, és adj neki nevet (csak betűk, számok és _).</li>
+    <li>A bal oldali <b>Palettáról</b> húzz egy <b>Gombot</b> és egy <b>Címkét</b> a képernyőre.</li>
+    <li>Jelöld ki a gombot, és módosítsd a <b>Szöveg</b> értékét a jobb oldali <b>Tulajdonságok</b> panelen.</li>
+    <li>Kattints jobb fent a <b>Blokkok</b> gombra. Kattints a <b>Gomb1</b> elemre, és húzd ki a <code>amikor Gomb1.Kattintás</code> blokkot.</li>
+    <li>Kattints a <b>Címke1</b> elemre, vedd a <code>Címke1.Szöveg beállítása erre</code> blokkot, és tedd a kattintás blokkba. Csatolj hozzá egy <b>Szöveg</b> blokkot „Szia!" tartalommal.</li>
+    <li>Próbáld ki a szimulátorban (<b>Csatlakozás</b> &gt; <b>Webes szimulátor</b>) vagy telefonon a Companionnel.</li>
+  </ol>
+  <h3>Képek, hangok és fájlok</h3>
+  <p>Tölts fel fájlokat a <b>Média</b> részben a komponensek alatt, vagy egyszerűen <b>húzz képeket és dokumentumokat a számítógépről a telefonra</b> vagy a Média listára.</p>
+  <h3>A komponensek megjelenése</h3>
+  <p>Minden látható komponensnek van <b>CornerRadius</b> (lekerekített sarkok), <b>BorderWidth</b> (szegélyvastagság), <b>BorderColor</b> (szegélyszín) és <b>Elevation</b> (árnyék) tulajdonsága. Androidon és iOS-en is működnek, és blokkokkal is módosíthatók. A kijelölt komponens törléséhez nyomd meg a <kbd>Delete</kbd> billentyűt.</p>
+</section>
+
+<section id="test">
+  <h2>Az alkalmazás tesztelése</h2>
+  <h3>Webes szimulátor</h3>
+  <p>A <b>Csatlakozás</b> &gt; <b>Webes szimulátor</b> a szerkesztőn belül, egy lebegő ablakban mutatja az alkalmazás előnézetét, amelyet mozgathatsz, átméretezhetsz és újratölthetsz. Ha külön lapon szeretnéd megnyitni, használd a <b>Csatlakozás</b> &gt; <b>Webes szimulátor új lapon</b> lehetőséget. Megjeleníti a képernyőt, és futtatja a leggyakoribb blokkokat: gomb- és képernyőeseményeket, szöveget, matematikát, logikát, listákat, változókat, eljárásokat és értesítéseket. Az érzékelőkhöz, a kamerához, a Bluetoothhoz és más eszközfunkciókhoz a Companion kell.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Válaszd a <b>Csatlakozás</b> &gt; <b>Companion letöltése</b> lehetőséget. Olvasd be a QR-kódot, vagy nyomd meg az <b>APK letöltése</b> (Android) vagy az <b>IPA letöltése</b> (iOS) gombot, és telepítsd a telefonra.</li>
+    <li>A szerkesztőben válaszd a <b>Csatlakozás</b> &gt; <b>Companion</b> lehetőséget. Megjelenik egy kód és egy QR-kód.</li>
+    <li>A telefonon nyisd meg a Companiont, és olvasd be a QR-kódot vagy írd be a kódot. A telefonnak és a számítógépnek ugyanazon a hálózaton kell lennie.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Az alkalmazás elkészítése (APK, AAB és IPA)</h2>
+  <ol>
+    <li>Hozz létre egy GitHub-tokent (a link az <b>Építés CapForge-dzsal</b> ablakban van).</li>
+    <li>Az <b>Építés</b> menüben válaszd az APK, AAB vagy IPA lehetőséget. Az építés a GitHub Actionsben fut, a fiókod egy privát tárolójában.</li>
+    <li>Ha elkészült, töltsd le a fájlt ugyanabban az ablakban.</li>
+  </ol>
+  <p class="muted">A token csak ebben a böngészőben marad. Az aláírókulcs a privát tárolóban marad: ne tedd nyilvánossá ezt a tárolót.</p>
+  <h3>iOS</h3>
+  <p>IPA készítéséhez Apple fejlesztői fiók kell. A <b>Beállításokban</b> töltsd le a tanúsítványkérelmet (CSR), hozd létre a tanúsítványt és a profilt az Apple oldalán, majd töltsd fel a <code>.mobileprovision</code> fájlt a projekt médiájaként. A teljes útmutató: <a href="reference/other/build-ios-apps.html">iOS-alkalmazások készítése</a>.</p>
+  <h3>Név, csomag, verzió és ikon</h3>
+  <p>Nyisd meg a <b>Projekt tulajdonságai</b> (fogaskerék gomb) &gt; <b>Általános</b> részt. Ott van az <b>Alkalmazás hash</b> gomb is, amely megmutatja az aláírókulcs SHA-1 és SHA-256 értékét (Firebase-hez, Google Sign-Inhez és máshoz).</p>
+  <h3>Az áruházak követelményei</h3>
+  <p>Az alkalmazások a Google Play által kért Android API-szintet célozzák, az iOS-építések pedig a legújabb elérhető Xcode-ot használják, ahogy az App Store kéri.</p>
+</section>
+
+<section id="examples">
+  <h2>Példák</h2>
+  <p>Ha projektek nélkül nyitod meg a CapForge Studiót, válassz egy kész példát. Importálhatsz <code>.aia</code> fájlt is a <b>Projektek</b> &gt; <b>Projekt importálása</b> menüponttal, vagy a fájlt a projektlistára húzva.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Oktatóanyagok</h2>
+  <h3>Kattintásszámláló</h3>
+  <ol>
+    <li>Adj hozzá egy Gombot és egy Címkét. A Blokkokban hozz létre egy <code>szamlalo</code> globális változót 0 értékkel.</li>
+    <li>Az <code>amikor Gomb1.Kattintás</code> blokkban állítsd a <code>szamlalo</code> értékét <code>szamlalo + 1</code> értékre.</li>
+    <li>Ezután állítsd a <code>Címke1.Szöveg</code> értékét a <code>szamlalo</code> értékére.</li>
+  </ol>
+  <h3>Átlagszámító</h3>
+  <ol>
+    <li>Adj hozzá két Szövegdobozt (bekapcsolt <b>Csak számok</b> beállítással), egy Gombot és egy Címkét.</li>
+    <li>A gombra kattintáskor állítsd a címkét erre: <code>(Szövegdoboz1.Szöveg + Szövegdoboz2.Szöveg) / 2</code>.</li>
+    <li>Modern megjelenéshez állítsd a mezők és a gomb <b>CornerRadius</b> értékét 16-ra.</li>
+  </ol>
+  <h3>Teendőlista</h3>
+  <ol>
+    <li>Adj hozzá egy Szövegdobozt, egy „Hozzáadás" Gombot és egy Listanézetet.</li>
+    <li>Hozd létre a <code>feladatok</code> globális változót üres listaként.</li>
+    <li>Kattintáskor használd az <code>elemek hozzáadása a listához</code> blokkot, és állítsd a <code>Listanézet1.Elemek</code> értékét a <code>feladatok</code> listára.</li>
+    <li>Ha meg akarod őrizni a feladatokat az alkalmazás következő megnyitásáig, használj <b>TinyDB</b>-t.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Bővítmények</h2>
+  <p>A <b>Projektek</b> &gt; <b>Bővítményszerkesztő</b> részben saját bővítményeket írhatsz: az Android-részt Javában, és ha szeretnéd, az iOS-részt Swiftben, ugyanazokkal a blokkokkal. A szerkesztőben három példa van (TextTools, DeviceInfo és Haptics), amelyek mindkét rendszeren működnek. A bővítmények a GitHubon, a fiókodban fordulnak le, semmit sem kell telepíteni.</p>
+  <ul>
+    <li>A Swift-kódot tartalmazó bővítmény Androidon és iOS-en is működik. Swift nélkül csak Androidon.</li>
+    <li>Az építés egy <code>.aix</code> fájlt hoz létre. Importáld a Palettáról (<b>Bővítmény</b> &gt; <b>Bővítmény importálása</b>), vagy húzd a fájlt a Palettára.</li>
+    <li>IPA készítésekor a projekt bővítményeinek Swift-kódja bekerül az iOS-alkalmazásba.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Referencia</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Komponensek</b>Minden komponens a tulajdonságaival, eseményeivel és metódusaival.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blokkok</b>Vezérlés, logika, matematika, szöveg, listák, szótárak, színek és változók.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Fogalmak</b>Listák, mutátorok és más.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Megosztás</h2>
+  <p>Az alkalmazás <b>kódjának</b> megosztásához használd a <b>Projektek</b> &gt; <b>Projekt exportálása</b> lehetőséget: így egy <code>.aia</code> fájl készül, amelyet más importálhat a CapForge Studióba. Az <b>alkalmazás</b> megosztásához küldd el az <code>.apk</code> fájlt (Android), vagy tedd közzé az <code>.aab</code> fájlt a Google Playen.</p>
+  <p class="muted">Ha az aláírókulccsal együtt exportálsz, a címzett a nevedben adhat ki frissítéseket. Ha csak tanulásra kell, kulcs nélkül exportálj.</p>
+</section>
+
+<section id="problems">
+  <h2>Hibaelhárítás</h2>
+  <h3>Az oldal nem mutatja az újdonságokat</h3>
+  <p>Töltsd újra a <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> billentyűkkel (Macen <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). Az oldal offline is működik, és tárol egy másolatot, amelyet az újratöltés lecserél.</p>
+  <h3>A Companion nem csatlakozik</h3>
+  <ul>
+    <li>A legújabb <b>CapForge Companiont</b> használd; más Companionök régi verzióit elutasíthatja.</li>
+    <li>A telefonnak és a számítógépnek ugyanazon a Wi-Fi hálózaton kell lennie, az eszközök közötti tiltás nélkül.</li>
+    <li>A <b>Csatlakozás</b> menüben használd a <b>Kapcsolat alaphelyzetbe állítása</b> lehetőséget, és próbáld újra.</li>
+  </ul>
+  <h3>Az építés nem sikerült</h3>
+  <ul>
+    <li>Ellenőrizd, hogy a token rendelkezik-e <code>repo</code> és <code>workflow</code> jogosultsággal.</li>
+    <li>Nyisd meg az építési ablakban az „Építés megtekintése a GitHubon" linket: a hiba a naplóban van.</li>
+    <li>IPA esetén ellenőrizd, hogy a <code>.mobileprovision</code> profil benne van-e a projekt médiájában.</li>
+  </ul>
+  <h3>Eltűntek a projektjeim</h3>
+  <p>A projektek ennek a böngészőnek a tárhelyén vannak. Ha törlöd az oldal adatait, elvesznek. Gyakran exportálj másolatot a <b>Projektek</b> &gt; <b>Összes projekt exportálása</b> menüponttal.</p>
+</section>
+
+<section id="community">
+  <h2>Közösség és támogatás</h2>
+  <p>Hibát találtál, vagy van egy ötleted? Nyiss egy jegyet a <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio GitHub-oldalán</a>, és írd le, mit csináltál, mit vártál és mi történt.</p>
+  <p>A forráskód nyílt: <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Saját példányt bármely webszerveren futtathatsz.</p>
+</section>
+
+<section id="news">
+  <h2>Újdonságok</h2>
+  <ul>
+    <li><span class="tag">2026. dec.</span>Súgó a szerkesztő minden nyelvén, és webes szimulátor lebegő ablakban.</li>
+    <li><span class="tag">2026. dec.</span>Lekerekített sarkok, szegélyek és árnyékok minden látható komponensen.</li>
+    <li><span class="tag">2026. dec.</span>Húzz képeket és dokumentumokat a képernyőre, hogy médiaként mentsd őket.</li>
+    <li><span class="tag">2026. dec.</span>Webes szimulátor, saját súgóközpont és új Súgó menü.</li>
+    <li><span class="tag">2026. dec.</span>Saját CapForge Companion, új megjelenéssel.</li>
+    <li><span class="tag">2026. dec.</span>Csomagnév, verzió és ikon a Projekt tulajdonságaiban, és az Alkalmazás hash gomb.</li>
+    <li><span class="tag">2026. dec.</span>Modern világos és sötét téma.</li>
+    <li><span class="tag">2026. dec.</span>Bővítményszerkesztő Androidra és iOS-re.</li>
+  </ul>
+</section>

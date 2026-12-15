@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>CapForge Studio'ya hoş geldiniz</h2>
+    <p>Android ve iOS uygulamalarını bloklarla, doğrudan tarayıcıda yapın. Projeleriniz bu tarayıcıda saklanır, uygulamalar ise GitHub'da, kendi hesabınızda derlenir.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Ekranı tasarlayın</b>Paletten bileşenleri ortadaki telefona sürükleyin.</div>
+    <div class="card"><b>2. Bloklarla programlayın</b><i>Bloklar</i>'a tıklayın ve her bileşenin ne yapacağını belirleyin.</div>
+    <div class="card"><b>3. Test edin</b>Web simülatörünü veya telefonda CapForge Companion'ı kullanın.</div>
+    <div class="card"><b>4. Uygulamayı oluşturun</b><i>Derle</i> menüsünden APK, AAB veya IPA oluşturun.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Başlarken</h2>
+  <ol>
+    <li><b>Projeler</b> menüsünde <b>Yeni proje</b>'yi seçin ve bir ad verin (yalnızca harf, rakam ve _).</li>
+    <li>Soldaki <b>Palet</b>'ten ekrana bir <b>Düğme</b> ve bir <b>Etiket</b> sürükleyin.</li>
+    <li>Düğmeyi seçin ve sağdaki <b>Özellikler</b> panelinde <b>Metin</b>'ini değiştirin.</li>
+    <li>Sağ üstteki <b>Bloklar</b>'a tıklayın. <b>Düğme1</b>'e tıklayın ve <code>Düğme1.Tıklandığında</code> bloğunu sürükleyin.</li>
+    <li><b>Etiket1</b>'e tıklayın, <code>Etiket1.Metin değerini ayarla</code> bloğunu alıp tıklama bloğunun içine koyun. "Merhaba!" yazan bir <b>Metin</b> bloğu ekleyin.</li>
+    <li>Simülatörde (<b>Bağlan</b> &gt; <b>Web simülatörü</b>) veya Companion ile telefonda test edin.</li>
+  </ol>
+  <h3>Resimler, sesler ve dosyalar</h3>
+  <p>Dosyaları bileşenlerin altındaki <b>Medya</b> bölümüne yükleyin ya da <b>resimleri ve belgeleri bilgisayarınızdan telefonun üzerine</b> veya Medya listesine sürükleyin.</p>
+  <h3>Bileşenlerin görünümü</h3>
+  <p>Her görünür bileşenin <b>CornerRadius</b> (köşe yuvarlama), <b>BorderWidth</b> (kenarlık kalınlığı), <b>BorderColor</b> (kenarlık rengi) ve <b>Elevation</b> (gölge) özellikleri vardır. Android ve iOS'ta çalışırlar ve bloklarla da değiştirilebilirler. Seçili bileşeni silmek için <kbd>Delete</kbd> tuşuna basın.</p>
+</section>
+
+<section id="test">
+  <h2>Uygulamayı test etme</h2>
+  <h3>Web simülatörü</h3>
+  <p><b>Bağlan</b> &gt; <b>Web simülatörü</b>, uygulamanın önizlemesini düzenleyicinin içinde yüzen bir pencerede açar; pencereyi taşıyabilir, boyutlandırabilir ve yenileyebilirsiniz. Ayrı bir sekmede açmak için <b>Bağlan</b> &gt; <b>Yeni sekmede web simülatörü</b>'nü kullanın. Ekranı gösterir ve en yaygın blokları çalıştırır: düğme ve ekran olayları, metin, matematik, mantık, listeler, değişkenler, prosedürler ve uyarılar. Sensörler, kamera, Bluetooth ve diğer cihaz özellikleri için Companion gerekir.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li><b>Bağlan</b> &gt; <b>Companion'ı indir</b>'i seçin. QR kodunu okutun ya da <b>APK'yı indir</b> (Android) veya <b>IPA'yı indir</b> (iOS) düğmesine basıp telefona kurun.</li>
+    <li>Düzenleyicide <b>Bağlan</b> &gt; <b>Companion</b>'ı seçin. Bir kod ve bir QR kodu görünür.</li>
+    <li>Telefonda Companion'ı açın ve QR kodunu okutun ya da kodu yazın. Telefon ve bilgisayar aynı ağda olmalıdır.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Uygulamayı oluşturma (APK, AAB ve IPA)</h2>
+  <ol>
+    <li>Bir GitHub belirteci (token) oluşturun (bağlantı <b>CapForge ile derle</b> penceresindedir).</li>
+    <li><b>Derle</b> menüsünde APK, AAB veya IPA'yı seçin. Derleme, hesabınızdaki özel bir depoda, GitHub Actions'ta çalışır.</li>
+    <li>Bittiğinde dosyayı aynı pencereden indirin.</li>
+  </ol>
+  <p class="muted">Belirteç yalnızca bu tarayıcıda kalır. İmzalama anahtarı özel depoda kalır: o depoyu herkese açık yapmayın.</p>
+  <h3>iOS</h3>
+  <p>IPA oluşturmak için bir Apple geliştirici hesabı gerekir. <b>Ayarlar</b>'da sertifika imzalama isteğini (CSR) indirin, Apple'ın sitesinde sertifikayı ve profili oluşturun ve <code>.mobileprovision</code> dosyasını proje medyası olarak yükleyin. Tam kılavuz: <a href="reference/other/build-ios-apps.html">iOS uygulamaları oluşturma</a>.</p>
+  <h3>Ad, paket, sürüm ve simge</h3>
+  <p><b>Proje Özellikleri</b>'ni (dişli düğmesi) &gt; <b>Genel</b>'i açın. Orada imzalama anahtarının SHA-1 ve SHA-256 değerlerini gösteren <b>Uygulama hash'i</b> düğmesi de bulunur (Firebase, Google Sign-In ve diğerleri için).</p>
+  <h3>Mağaza gereksinimleri</h3>
+  <p>Uygulamalar Google Play'in istediği Android API düzeyini hedefler, iOS derlemeleri ise App Store'un istediği gibi mevcut en yeni Xcode'u kullanır.</p>
+</section>
+
+<section id="examples">
+  <h2>Örnekler</h2>
+  <p>CapForge Studio'yu projesiz açtığınızda hazır bir örnek seçin. Ayrıca <b>Projeler</b> &gt; <b>Proje içe aktar</b> ile ya da dosyayı proje listesine sürükleyerek bir <code>.aia</code> dosyasını içe aktarabilirsiniz.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Eğitimler</h2>
+  <h3>Tıklama sayacı</h3>
+  <ol>
+    <li>Bir Düğme ve bir Etiket ekleyin. Bloklar'da değeri 0 olan <code>sayac</code> adlı global bir değişken oluşturun.</li>
+    <li><code>Düğme1.Tıklandığında</code> içinde <code>sayac</code> değerini <code>sayac + 1</code> yapın.</li>
+    <li>Sonra <code>Etiket1.Metin</code> değerini <code>sayac</code> yapın.</li>
+  </ol>
+  <h3>Ortalama hesaplayıcı</h3>
+  <ol>
+    <li>İki Metin Kutusu (<b>Yalnızca Sayılar</b> işaretli), bir Düğme ve bir Etiket ekleyin.</li>
+    <li>Düğmeye tıklanınca etiketi <code>(MetinKutusu1.Metin + MetinKutusu2.Metin) / 2</code> yapın.</li>
+    <li>Modern bir görünüm için alanlarda ve düğmede <b>CornerRadius</b> = 16 kullanın.</li>
+  </ol>
+  <h3>Yapılacaklar listesi</h3>
+  <ol>
+    <li>Bir Metin Kutusu, bir "Ekle" Düğmesi ve bir Liste Görünümü ekleyin.</li>
+    <li><code>gorevler</code> adlı global değişkeni boş liste olarak oluşturun.</li>
+    <li>Tıklamada <code>listeye öğe ekle</code> bloğunu kullanın ve <code>ListeGörünümü1.Öğeler</code> değerini <code>gorevler</code> yapın.</li>
+    <li>Görevleri uygulama açılışları arasında saklamak için bir <b>TinyDB</b> kullanın.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Uzantılar</h2>
+  <p><b>Projeler</b> &gt; <b>Uzantı düzenleyicisi</b>'nde kendi uzantılarınızı yazarsınız: Android kısmını Java'da ve isterseniz iOS kısmını Swift'te, aynı bloklarla. Düzenleyicide iki sistemde de çalışan üç örnek vardır (TextTools, DeviceInfo ve Haptics). Uzantılar hiçbir şey kurmadan, hesabınızda, GitHub'da derlenir.</p>
+  <ul>
+    <li>Swift kodu olan bir uzantı Android'de ve iOS'ta çalışır. Swift olmadan yalnızca Android'de çalışır.</li>
+    <li>Derleme bir <code>.aix</code> dosyası oluşturur. Paletten içe aktarın (<b>Uzantı</b> &gt; <b>Uzantı içe aktar</b>) veya dosyayı Palete sürükleyin.</li>
+    <li>IPA oluşturduğunuzda projedeki uzantıların Swift kodu iOS uygulamasına eklenir.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Başvuru</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Bileşenler</b>Tüm bileşenler, özellikleri, olayları ve yöntemleriyle.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Bloklar</b>Kontrol, mantık, matematik, metin, listeler, sözlükler, renkler ve değişkenler.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Kavramlar</b>Listeler, mutatörler ve daha fazlası.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Paylaşma</h2>
+  <p>Uygulamanın <b>kodunu</b> paylaşmak için <b>Projeler</b> &gt; <b>Projeyi dışa aktar</b>'ı kullanın: bu, başkasının CapForge Studio'ya aktaracağı bir <code>.aia</code> oluşturur. <b>Uygulamayı</b> paylaşmak için <code>.apk</code> dosyasını gönderin (Android) veya <code>.aab</code> dosyasını Google Play'de yayınlayın.</p>
+  <p class="muted">İmzalama anahtarıyla dışa aktarırsanız, alan kişi sizin adınıza güncelleme yayınlayabilir. Yalnızca öğrenmek içinse anahtarsız dışa aktarın.</p>
+</section>
+
+<section id="problems">
+  <h2>Sorun giderme</h2>
+  <h3>Site yenilikleri göstermiyor</h3>
+  <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> ile yeniden yükleyin (Mac'te <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). Site çevrimdışı çalışır ve yeniden yüklemede değiştirilen bir kopya saklar.</p>
+  <h3>Companion bağlanmıyor</h3>
+  <ul>
+    <li>En yeni <b>CapForge Companion</b>'ı kullanın; diğer Companion'ların eski sürümleri reddedilebilir.</li>
+    <li>Telefon ve bilgisayar, cihazlar arası engelleme olmadan aynı Wi-Fi ağında olmalıdır.</li>
+    <li><b>Bağlan</b> menüsünde <b>Bağlantıyı sıfırla</b>'yı kullanıp tekrar deneyin.</li>
+  </ul>
+  <h3>Derleme başarısız oldu</h3>
+  <ul>
+    <li>Belirtecin <code>repo</code> ve <code>workflow</code> izinlerine sahip olduğunu kontrol edin.</li>
+    <li>Derleme penceresindeki "Derlemeyi GitHub'da gör" bağlantısını açın: hata günlükte görünür.</li>
+    <li>IPA için <code>.mobileprovision</code> profilinin proje medyasında olduğunu kontrol edin.</li>
+  </ul>
+  <h3>Projelerim kayboldu</h3>
+  <p>Projeler bu tarayıcının depolama alanında saklanır. Sitenin verilerini silmek onları da siler. <b>Projeler</b> &gt; <b>Tüm projeleri dışa aktar</b> ile sık sık kopya alın.</p>
+</section>
+
+<section id="community">
+  <h2>Topluluk ve destek</h2>
+  <p>Bir hata mı buldunuz ya da bir fikriniz mi var? <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio'nun GitHub sayfasında</a> ne yaptığınızı, ne beklediğinizi ve ne olduğunu anlatan bir kayıt açın.</p>
+  <p>Kaynak kodu açıktır: <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Kendi kopyanızı herhangi bir web sunucusunda çalıştırabilirsiniz.</p>
+</section>
+
+<section id="news">
+  <h2>Yenilikler</h2>
+  <ul>
+    <li><span class="tag">Ara 2026</span>Düzenleyicinin tüm dillerinde yardım ve yüzen pencerede web simülatörü.</li>
+    <li><span class="tag">Ara 2026</span>Tüm görünür bileşenlerde yuvarlak köşeler, kenarlıklar ve gölgeler.</li>
+    <li><span class="tag">Ara 2026</span>Resimleri ve belgeleri ekrana sürükleyerek medya olarak kaydedin.</li>
+    <li><span class="tag">Ara 2026</span>Web simülatörü, kendi yardım merkezimiz ve yeni Yardım menüsü.</li>
+    <li><span class="tag">Ara 2026</span>Yeni görünümlü kendi CapForge Companion'ımız.</li>
+    <li><span class="tag">Ara 2026</span>Proje Özellikleri'nde paket adı, sürüm ve simge, ayrıca Uygulama hash'i düğmesi.</li>
+    <li><span class="tag">Ara 2026</span>Modern açık ve koyu temalar.</li>
+    <li><span class="tag">Ara 2026</span>Android ve iOS için uzantı düzenleyicisi.</li>
+  </ul>
+</section>

@@ -624,6 +624,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Menu item that opens the web simulator")
   String simulatorMenuItem();
 
+  @DefaultMessage("Web simulator in a new tab")
+  @Description("Menu item that opens the web simulator in a new browser tab")
+  String simulatorTabMenuItem();
+
   @DefaultMessage("Donate")
   @Description("Button in the top bar that opens the donation page")
   String donateButton();
@@ -884,7 +888,7 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Introduction of the Companion download dialog")
   String companionDownloadIntro();
 
-  @DefaultMessage("Android (APK)")
+  @DefaultMessage("Download the APK")
   @Description("Link to the Android Companion")
   String companionDownloadAndroid();
 
@@ -892,7 +896,7 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Hint under the QR code of the Android Companion")
   String companionDownloadAndroidHint();
 
-  @DefaultMessage("iOS (IPA)")
+  @DefaultMessage("Download the IPA")
   @Description("Link to the iOS Companion")
   String companionDownloadIos();
 

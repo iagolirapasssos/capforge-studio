@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!-- Copyright 2026 the CapForge Studio contributors. Apache License 2.0. -->
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ajuda · CapForge Studio</title>
+<title>Help · CapForge Studio</title>
 <link rel="icon" href="favicon.ico">
 <link rel="icon" type="image/svg+xml" href="static/images/capforge-icon.svg">
 <style>
@@ -44,273 +44,105 @@
   .hero img { width:72px; height:72px; }
   .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:var(--soft);
     color:var(--accent-dark); margin-right:4px; }
-  [data-lang] { display:none; }
-  body.pt [data-lang="pt"], body.en [data-lang="en"] { display:revert; }
   @media (max-width: 760px) { .wrap { grid-template-columns:1fr; } nav { display:none; } main { padding:8px 12px 60px; } }
+  header select { font:inherit; font-size:14px; color:var(--text); background:var(--panel);
+    border:1px solid var(--line); border-radius:999px; padding:4px 10px; }
+  #content:empty::before { content:"…"; display:block; padding:40px; text-align:center; color:var(--muted); }
 </style>
 </head>
-<body class="pt">
+<body>
 <header>
   <h1><img src="static/images/capforge-icon.svg" width="30" height="30" alt=""> CapForge Studio
-    <span class="muted" style="font-weight:400;font-size:15px"><span data-lang="pt">Ajuda</span><span data-lang="en">Help</span></span></h1>
-  <button id="lang" type="button">English</button>
-  <a href="./"><span data-lang="pt">Voltar ao editor</span><span data-lang="en">Back to the editor</span></a>
+    <span class="muted" id="t-help" style="font-weight:400;font-size:15px">Help</span></h1>
+  <select id="lang" aria-label="Language"></select>
+  <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">GitHub</a>
+  <a href="./" id="t-back">Back to the editor</a>
 </header>
 <div class="wrap">
 <nav id="toc"></nav>
 <main>
-
-<!-- ===================== PORTUGUÊS ===================== -->
-<div data-lang="pt">
-<section id="welcome">
-  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
-    <div><h2>Bem-vindo ao CapForge Studio</h2>
-    <p>Crie apps para Android e iOS juntando blocos, direto no navegador. Seus projetos ficam guardados neste navegador, e os apps são compilados no GitHub, numa conta sua.</p></div></div>
-  <div class="cards">
-    <div class="card"><b>1. Desenhe a tela</b>Arraste componentes da Paleta para o celular no meio da tela.</div>
-    <div class="card"><b>2. Programe com blocos</b>Clique em <i>Blocos</i> e diga o que cada componente faz.</div>
-    <div class="card"><b>3. Teste</b>Use o simulador no navegador ou o CapForge Companion no celular.</div>
-    <div class="card"><b>4. Gere o app</b>No menu <i>Compilar</i>, gere o APK, o AAB ou o IPA.</div>
-  </div>
-</section>
-
-<section id="start">
-  <h2>Guia de início</h2>
-  <ol>
-    <li>No menu <b>Projetos</b>, escolha <b>Novo projeto</b> e dê um nome (só letras, números e _).</li>
-    <li>Na <b>Paleta</b>, à esquerda, arraste um <b>Botão</b> e uma <b>Legenda</b> para a tela.</li>
-    <li>Selecione o botão e mude o <b>Texto</b> no painel <b>Propriedades</b>, à direita.</li>
-    <li>Clique em <b>Blocos</b>, no alto à direita. Clique em <b>Botão1</b> e arraste o bloco <code>quando Botão1.Clique</code>.</li>
-    <li>Clique em <b>Legenda1</b>, pegue <code>ajustar Legenda1.Texto para</code> e encaixe dentro do bloco do clique. Encaixe um bloco de texto de <b>Texto</b> com "Olá!".</li>
-    <li>Teste no simulador (menu <b>Conectar</b> &gt; <b>Simulador web</b>) ou no celular com o Companion.</li>
-  </ol>
-  <h3>Imagens, sons e arquivos</h3>
-  <p>Envie arquivos em <b>Mídia</b>, abaixo dos componentes, ou simplesmente <b>arraste imagens e documentos do seu computador para a tela do celular</b> ou para a lista de Mídia.</p>
-  <h3>Aparência dos componentes</h3>
-  <p>Todo componente visível tem <b>ArredondamentoDosCantos</b>, <b>LarguraDaBorda</b>, <b>CorDaBorda</b> e <b>Sombra</b> nas propriedades. Eles funcionam no Android e no iOS e também podem ser mudados pelos blocos.</p>
-</section>
-
-<section id="test">
-  <h2>Testar o app</h2>
-  <h3>Simulador web</h3>
-  <p>Em <b>Conectar</b> &gt; <b>Simulador web</b>, o CapForge Studio abre uma prévia do app que roda no próprio navegador. Ela mostra a tela e roda os blocos mais comuns: eventos de botões e telas, textos, matemática, lógica, listas, variáveis, procedimentos e avisos. Sensores, câmera, Bluetooth e outros recursos do aparelho precisam do Companion.</p>
-  <h3>CapForge Companion</h3>
-  <ol>
-    <li>Baixe o CapForge Companion em <b>Conectar</b> &gt; <b>Baixar o Companion</b> e instale no celular.</li>
-    <li>No editor, escolha <b>Conectar</b> &gt; <b>Companion</b>. Aparece um código e um QR code.</li>
-    <li>No celular, abra o Companion e leia o QR code ou digite o código. O celular e o computador precisam estar na mesma rede.</li>
-  </ol>
-</section>
-
-<section id="build">
-  <h2>Gerar o app (APK, AAB e IPA)</h2>
-  <ol>
-    <li>Crie um token do GitHub (o link está na janela <b>Compilar com CapForge</b>).</li>
-    <li>No menu <b>Compilar</b>, escolha APK, AAB ou IPA. A compilação roda no GitHub Actions, num repositório privado da sua conta.</li>
-    <li>Quando terminar, baixe o arquivo pela própria janela.</li>
-  </ol>
-  <p class="muted">O token fica só neste navegador. A chave de assinatura fica no repositório privado: não torne esse repositório público.</p>
-  <h3>iOS</h3>
-  <p>Para gerar um IPA você precisa de uma conta de desenvolvedor Apple. Em <b>Configurações</b>, baixe a solicitação de certificado (CSR), crie o certificado e o perfil no site da Apple e envie o arquivo <code>.mobileprovision</code> como mídia do projeto. O guia completo está em <a href="reference/other/build-ios-apps.html">Gerar apps para iOS</a>.</p>
-  <h3>Nome, pacote, versão e ícone</h3>
-  <p>Abra <b>Propriedades do Projeto</b> (o botão de engrenagem) &gt; <b>Geral</b>. Ali também fica o botão <b>Hash do app</b>, que mostra o SHA-1 e o SHA-256 da chave de assinatura (para Firebase, Google Sign-In e outros).</p>
-</section>
-
-<section id="examples">
-  <h2>Exemplos</h2>
-  <p>Ao abrir o CapForge Studio sem projetos, escolha um exemplo pronto. Também dá para importar um arquivo <code>.aia</code> em <b>Projetos</b> &gt; <b>Importar projeto</b>, ou arrastando o arquivo para a lista de projetos.</p>
-</section>
-
-<section id="tutorials">
-  <h2>Tutoriais</h2>
-  <h3>Contador de cliques</h3>
-  <ol>
-    <li>Coloque um Botão e uma Legenda. Em Blocos, crie uma variável global <code>contador</code> com valor 0.</li>
-    <li>No <code>quando Botão1.Clique</code>, ajuste <code>contador</code> para <code>contador + 1</code>.</li>
-    <li>Depois, ajuste <code>Legenda1.Texto</code> para <code>contador</code>.</li>
-  </ol>
-  <h3>Calculadora de média</h3>
-  <ol>
-    <li>Coloque duas CaixaDeTexto (com <b>SomenteNúmeros</b> marcado), um Botão e uma Legenda.</li>
-    <li>No clique do botão, ajuste a legenda para <code>(CaixaDeTexto1.Texto + CaixaDeTexto2.Texto) / 2</code>.</li>
-    <li>Use <b>ArredondamentoDosCantos</b> = 16 nos campos e no botão para um visual moderno.</li>
-  </ol>
-  <h3>Lista de tarefas</h3>
-  <ol>
-    <li>Coloque uma CaixaDeTexto, um Botão "Adicionar" e uma VisualizadorDeLista.</li>
-    <li>Crie a variável global <code>tarefas</code> como lista vazia.</li>
-    <li>No clique, use <code>adicionar itens à lista</code> e ajuste <code>VisualizadorDeLista1.Elementos</code> para <code>tarefas</code>.</li>
-    <li>Para guardar as tarefas entre aberturas do app, use um <b>TinyDB</b>.</li>
-  </ol>
-</section>
-
-<section id="extensions">
-  <h2>Extensões</h2>
-  <p>Em <b>Projetos</b> &gt; <b>Editor de extensões</b> você escreve extensões próprias: a parte Android em Java e, opcionalmente, a parte iOS em Swift, com os mesmos blocos. O editor traz três exemplos prontos (TextTools, DeviceInfo e Haptics) que funcionam nos dois sistemas.</p>
-  <ul>
-    <li>Uma extensão com código Swift funciona no Android e no iOS. Sem Swift, ela funciona só no Android.</li>
-    <li>A compilação gera um arquivo <code>.aix</code>. Importe-o pela Paleta (<b>Extensão</b> &gt; <b>Importar extensão</b>) ou arraste o arquivo para a Paleta.</li>
-    <li>Ao gerar um IPA, o código Swift das extensões do projeto entra no app iOS.</li>
-  </ul>
-</section>
-
-<section id="reference">
-  <h2>Referência</h2>
-  <div class="cards">
-    <a class="card" href="reference/components/userinterface.html"><b>Componentes</b>Todos os componentes, com propriedades, eventos e métodos.</a>
-    <a class="card" href="reference/blocks/control.html"><b>Blocos</b>Controle, lógica, matemática, texto, listas, dicionários, cores e variáveis.</a>
-    <a class="card" href="reference/concepts/lists.html"><b>Conceitos</b>Listas, mutadores e mais.</a>
-  </div>
-</section>
-
-<section id="share">
-  <h2>Compartilhar</h2>
-  <p>Para compartilhar o <b>código</b> do app, use <b>Projetos</b> &gt; <b>Exportar projeto</b>: isso gera um <code>.aia</code> que outra pessoa importa no CapForge Studio. Para compartilhar o <b>app</b>, envie o <code>.apk</code> (Android) ou publique o <code>.aab</code> na Google Play.</p>
-  <p class="muted">Ao exportar com a chave de assinatura, quem recebe pode publicar atualizações em seu nome. Exporte sem a chave quando for só para estudo.</p>
-</section>
-
-<section id="problems">
-  <h2>Solução de problemas</h2>
-  <h3>O site não mostra as novidades</h3>
-  <p>Recarregue com <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (no Mac, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). O site funciona offline e guarda uma cópia, que é trocada no recarregamento.</p>
-  <h3>O Companion não conecta</h3>
-  <ul>
-    <li>Use o <b>CapForge Companion</b> mais recente; versões antigas de outros Companions podem ser recusadas.</li>
-    <li>Celular e computador precisam estar na mesma rede Wi-Fi, sem bloqueio entre aparelhos.</li>
-    <li>Em <b>Conectar</b>, use <b>Reiniciar conexão</b> e tente de novo.</li>
-  </ul>
-  <h3>A compilação falhou</h3>
-  <ul>
-    <li>Confira se o token tem as permissões <code>repo</code> e <code>workflow</code>.</li>
-    <li>Abra o link "Ver a compilação no GitHub" na janela de compilação: o erro aparece no log.</li>
-    <li>Para IPA, confira se o perfil <code>.mobileprovision</code> está na mídia do projeto.</li>
-  </ul>
-  <h3>Perdi meus projetos</h3>
-  <p>Os projetos ficam no armazenamento deste navegador. Limpar os dados do site apaga os projetos. Exporte cópias com frequência em <b>Projetos</b> &gt; <b>Exportar todos os projetos</b>.</p>
-</section>
-
-<section id="community">
-  <h2>Comunidade e suporte</h2>
-  <p>Encontrou um erro ou tem uma ideia? Abra um chamado no <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">GitHub do CapForge Studio</a>, contando o que você fez, o que esperava e o que aconteceu.</p>
-</section>
-
-<section id="news">
-  <h2>Novidades</h2>
-  <ul>
-    <li><span class="tag">dez 2026</span>Cantos arredondados, borda e sombra em todos os componentes visíveis.</li>
-    <li><span class="tag">dez 2026</span>Arraste imagens e documentos para a tela para salvar na mídia.</li>
-    <li><span class="tag">dez 2026</span>Simulador no navegador, central de ajuda própria e novo menu Ajuda.</li>
-    <li><span class="tag">dez 2026</span>CapForge Companion próprio, com visual novo.</li>
-    <li><span class="tag">dez 2026</span>Nome do pacote, versão e ícone em Propriedades do Projeto, e botão Hash do app.</li>
-    <li><span class="tag">dez 2026</span>Visual Moderno claro e escuro.</li>
-    <li><span class="tag">dez 2026</span>Editor de extensões para Android e iOS.</li>
-  </ul>
-</section>
-</div>
-
-<!-- ===================== ENGLISH ===================== -->
-<div data-lang="en">
-<section id="welcome-en">
-  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
-    <div><h2>Welcome to CapForge Studio</h2>
-    <p>Make Android and iOS apps with blocks, right in the browser. Your projects are kept in this browser, and apps are built on GitHub, in an account of yours.</p></div></div>
-  <div class="cards">
-    <div class="card"><b>1. Design the screen</b>Drag components from the Palette onto the phone in the middle.</div>
-    <div class="card"><b>2. Program with blocks</b>Click <i>Blocks</i> and say what each component does.</div>
-    <div class="card"><b>3. Test</b>Use the web simulator or the CapForge Companion on a phone.</div>
-    <div class="card"><b>4. Build the app</b>From the <i>Build</i> menu, make an APK, AAB or IPA.</div>
-  </div>
-</section>
-<section id="start-en">
-  <h2>Getting started</h2>
-  <ol>
-    <li>In <b>Projects</b>, choose <b>New project</b> and give it a name (letters, digits and _ only).</li>
-    <li>From the <b>Palette</b>, drag a <b>Button</b> and a <b>Label</b> onto the screen.</li>
-    <li>Select the button and change its <b>Text</b> in <b>Properties</b>.</li>
-    <li>Click <b>Blocks</b>, then <b>Button1</b>, and drag out <code>when Button1.Click</code>.</li>
-    <li>From <b>Label1</b>, take <code>set Label1.Text to</code>, put it inside the click block, and attach a text block with "Hello!".</li>
-    <li>Test in the web simulator (<b>Connect</b> &gt; <b>Web simulator</b>) or on a phone with the Companion.</li>
-  </ol>
-  <h3>Images, sounds and files</h3>
-  <p>Upload files under <b>Media</b>, or just <b>drag images and documents from your computer onto the phone preview</b> or the Media list.</p>
-  <h3>Component looks</h3>
-  <p>Every visible component has <b>CornerRadius</b>, <b>BorderWidth</b>, <b>BorderColor</b> and <b>Elevation</b>. They work on Android and iOS and can also be set from blocks.</p>
-</section>
-<section id="test-en">
-  <h2>Testing</h2>
-  <p><b>Web simulator</b> (<b>Connect</b> &gt; <b>Web simulator</b>) runs a preview in the browser: screens, button and screen events, text, math, logic, lists, variables, procedures and notifier alerts. Sensors, camera, Bluetooth and other device features need the Companion.</p>
-  <p><b>CapForge Companion</b>: download it from <b>Connect</b>, install it, choose <b>Connect</b> &gt; <b>Companion</b> in the editor, then scan the QR code or type the code on the phone. Both devices must be on the same network.</p>
-</section>
-<section id="build-en">
-  <h2>Building apps (APK, AAB and IPA)</h2>
-  <p>Create a GitHub token (the link is in the <b>Build with CapForge</b> window), then pick APK, AAB or IPA in the <b>Build</b> menu. Builds run on GitHub Actions in a private repository of yours. For iOS, see <a href="reference/other/build-ios-apps.html">Building iOS apps</a>. The package name, version, icon and the <b>App hash</b> button are in <b>Project Properties</b> &gt; <b>General</b>.</p>
-</section>
-<section id="tutorials-en">
-  <h2>Tutorials</h2>
-  <p><b>Click counter:</b> a global variable <code>counter</code>, add 1 on each click and show it in a Label. <b>Average calculator:</b> two number TextBoxes, a Button and a Label showing their average. <b>To-do list:</b> a TextBox, an "Add" Button, a ListView and a global list, saved with TinyDB.</p>
-</section>
-<section id="extensions-en">
-  <h2>Extensions</h2>
-  <p>In <b>Projects</b> &gt; <b>Extension editor</b>, write the Android side in Java and, optionally, the iOS side in Swift with the same blocks. The three examples (TextTools, DeviceInfo, Haptics) work on both. An extension without Swift works on Android only. Import the <code>.aix</code> from the Palette or drag it onto the Palette.</p>
-</section>
-<section id="reference-en">
-  <h2>Reference</h2>
-  <p><a href="reference/components/userinterface.html">Components</a> · <a href="reference/blocks/control.html">Blocks</a> · <a href="reference/concepts/lists.html">Concepts</a></p>
-</section>
-<section id="problems-en">
-  <h2>Troubleshooting</h2>
-  <ul>
-    <li><b>New features don't show:</b> reload with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</li>
-    <li><b>Companion won't connect:</b> use the latest CapForge Companion, the same Wi-Fi network, and <b>Reset connection</b>.</li>
-    <li><b>Build failed:</b> check the token's <code>repo</code> and <code>workflow</code> scopes and open the GitHub log from the build window.</li>
-    <li><b>Projects are gone:</b> they live in this browser's storage. Export copies often.</li>
-  </ul>
-</section>
-<section id="community-en">
-  <h2>Community and support</h2>
-  <p>Found a bug or have an idea? Open an issue on <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio's GitHub</a>.</p>
-</section>
-</div>
-
-<p class="muted" style="text-align:center;font-size:12px">CapForge Studio · Apache License 2.0</p>
+<div id="content"></div>
+<p class="muted" style="text-align:center;font-size:12px">CapForge Studio · Apache License 2.0 ·
+  <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a></p>
 </main>
 </div>
 <script>
 (function () {
+  // One file per language in help/, all with the same section ids.
+  var LANGS = {
+    en: ['English', 'Help', 'Back to the editor'],
+    pt: ['Português', 'Ajuda', 'Voltar ao editor'],
+    es: ['Español', 'Ayuda', 'Volver al editor'],
+    fr: ['Français', 'Aide', 'Retour à l\u2019éditeur'],
+    de: ['Deutsch', 'Hilfe', 'Zurück zum Editor'],
+    it: ['Italiano', 'Aiuto', 'Torna all\u2019editor'],
+    ca: ['Català', 'Ajuda', 'Torna a l\u2019editor'],
+    nl: ['Nederlands', 'Help', 'Terug naar de editor'],
+    sv: ['Svenska', 'Hjälp', 'Tillbaka till redigeraren'],
+    pl: ['Polski', 'Pomoc', 'Wróć do edytora'],
+    hu: ['Magyar', 'Súgó', 'Vissza a szerkesztőhöz'],
+    lt: ['Lietuvių', 'Pagalba', 'Grįžti į redaktorių'],
+    tr: ['Türkçe', 'Yardım', 'Düzenleyiciye dön'],
+    ru: ['Русский', 'Справка', 'Вернуться в редактор'],
+    uk: ['Українська', 'Довідка', 'Повернутися до редактора'],
+    hy: ['Հայերեն', 'Օգնություն', 'Վերադառնալ խմբագրիչ'],
+    ja: ['日本語', 'ヘルプ', 'エディタに戻る'],
+    ko: ['한국어', '도움말', '편집기로 돌아가기'],
+    zh_CN: ['简体中文', '帮助', '返回编辑器'],
+    zh_TW: ['繁體中文', '說明', '返回編輯器']
+  };
+  function pick(loc) {
+    loc = String(loc || '').replace('-', '_').toLowerCase();
+    if (loc.indexOf('zh') === 0) return /tw|hk|hant/.test(loc) ? 'zh_TW' : 'zh_CN';
+    var two = loc.slice(0, 2);
+    return LANGS[two] ? two : null;
+  }
   var params = new URLSearchParams(location.search);
   var saved = null;
   try { saved = localStorage.getItem('capforge.help.lang'); } catch (e) {}
-  var loc = (params.get('locale') || saved || navigator.language || 'pt').toLowerCase();
-  var lang = loc.indexOf('pt') === 0 ? 'pt' : 'en';
-  var btn = document.getElementById('lang');
+  var lang = pick(params.get('locale')) || pick(saved) || pick(navigator.language) || 'en';
+  var sel = document.getElementById('lang');
   var toc = document.getElementById('toc');
-  function apply() {
-    document.body.className = lang;
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
-    document.title = (lang === 'pt' ? 'Ajuda' : 'Help') + ' · CapForge Studio';
-    btn.textContent = lang === 'pt' ? 'English' : 'Português';
-    toc.textContent = '';
-    var box = document.querySelector('[data-lang="' + lang + '"]');
-    box.querySelectorAll('section').forEach(function (s) {
-      var h = s.querySelector('h2');
-      if (!h) return;
-      var a = document.createElement('a');
-      a.href = '#' + s.id;
-      a.textContent = h.textContent;
-      toc.appendChild(a);
-    });
-    // Links from the editor use the Portuguese ids; map them to the English sections.
-    var id = location.hash.slice(1);
-    if (id && lang === 'en' && document.getElementById(id + '-en')) {
-      document.getElementById(id + '-en').scrollIntoView();
-    }
-  }
-  btn.addEventListener('click', function () {
-    lang = lang === 'pt' ? 'en' : 'pt';
-    try { localStorage.setItem('capforge.help.lang', lang); } catch (e) {}
-    apply();
+  var content = document.getElementById('content');
+  Object.keys(LANGS).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = LANGS[k][0];
+    sel.appendChild(o);
   });
-  apply();
+  function load(first) {
+    var t = LANGS[lang];
+    sel.value = lang;
+    document.documentElement.lang = lang.replace('_', '-');
+    document.title = t[1] + ' · CapForge Studio';
+    document.getElementById('t-help').textContent = t[1];
+    document.getElementById('t-back').textContent = t[2];
+    fetch('help/' + lang + '.html').then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (html) {
+      content.innerHTML = html;
+      toc.textContent = '';
+      content.querySelectorAll('section').forEach(function (s) {
+        var h = s.querySelector('h2');
+        if (!h) return;
+        var a = document.createElement('a');
+        a.href = '#' + s.id;
+        a.textContent = h.textContent;
+        toc.appendChild(a);
+      });
+      var id = location.hash.slice(1);
+      var target = id && document.getElementById(id);
+      if (target && first) target.scrollIntoView();
+    }).catch(function () {
+      if (lang !== 'en') { lang = 'en'; load(first); }
+    });
+  }
+  sel.addEventListener('change', function () {
+    lang = sel.value;
+    try { localStorage.setItem('capforge.help.lang', lang); } catch (e) {}
+    load(false);
+  });
+  load(true);
 })();
 </script>
 </body>

@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Welkom bij CapForge Studio</h2>
+    <p>Maak Android- en iOS-apps met blokken, rechtstreeks in de browser. Je projecten worden in deze browser bewaard en de apps worden op GitHub gebouwd, in een account van jezelf.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Ontwerp het scherm</b>Sleep componenten uit het Palet naar de telefoon in het midden.</div>
+    <div class="card"><b>2. Programmeer met blokken</b>Klik op <i>Blokken</i> en bepaal wat elk component doet.</div>
+    <div class="card"><b>3. Test</b>Gebruik de websimulator of de CapForge Companion op een telefoon.</div>
+    <div class="card"><b>4. Bouw de app</b>Maak in het menu <i>Bouwen</i> een APK, AAB of IPA.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Aan de slag</h2>
+  <ol>
+    <li>Kies in het menu <b>Projecten</b> voor <b>Nieuw project</b> en geef het een naam (alleen letters, cijfers en _).</li>
+    <li>Sleep uit het <b>Palet</b> links een <b>Knop</b> en een <b>Label</b> naar het scherm.</li>
+    <li>Selecteer de knop en wijzig de <b>Tekst</b> in het paneel <b>Eigenschappen</b> rechts.</li>
+    <li>Klik rechtsboven op <b>Blokken</b>. Klik op <b>Knop1</b> en sleep het blok <code>wanneer Knop1.Klik</code> naar buiten.</li>
+    <li>Klik op <b>Label1</b>, neem <code>stel Label1.Tekst in op</code> en zet het in het klikblok. Voeg een <b>Tekst</b>-blok toe met "Hallo!".</li>
+    <li>Test het in de simulator (<b>Verbinden</b> &gt; <b>Websimulator</b>) of op een telefoon met de Companion.</li>
+  </ol>
+  <h3>Afbeeldingen, geluiden en bestanden</h3>
+  <p>Upload bestanden onder <b>Media</b>, onder de componenten, of <b>sleep afbeeldingen en documenten van je computer naar de telefoon</b> of naar de Media-lijst.</p>
+  <h3>Uiterlijk van componenten</h3>
+  <p>Elk zichtbaar component heeft <b>CornerRadius</b> (afgeronde hoeken), <b>BorderWidth</b> (randdikte), <b>BorderColor</b> (randkleur) en <b>Elevation</b> (schaduw). Ze werken op Android en iOS en kunnen ook met blokken worden gewijzigd. Druk op <kbd>Delete</kbd> om het geselecteerde component te verwijderen.</p>
+</section>
+
+<section id="test">
+  <h2>De app testen</h2>
+  <h3>Websimulator</h3>
+  <p><b>Verbinden</b> &gt; <b>Websimulator</b> opent een voorbeeld van de app in een zwevend venster in de editor, dat je kunt verplaatsen, vergroten en herladen. Om het in een eigen tabblad te openen, gebruik je <b>Verbinden</b> &gt; <b>Websimulator in een nieuw tabblad</b>. Hij toont het scherm en voert de meest gebruikte blokken uit: knop- en schermgebeurtenissen, tekst, wiskunde, logica, lijsten, variabelen, procedures en meldingen. Sensoren, camera, Bluetooth en andere apparaatfuncties hebben de Companion nodig.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Kies <b>Verbinden</b> &gt; <b>Companion downloaden</b>. Scan de QR-code of tik op <b>APK downloaden</b> (Android) of <b>IPA downloaden</b> (iOS) en installeer hem op de telefoon.</li>
+    <li>Kies in de editor <b>Verbinden</b> &gt; <b>Companion</b>. Er verschijnen een code en een QR-code.</li>
+    <li>Open op de telefoon de Companion en scan de QR-code of typ de code. Telefoon en computer moeten op hetzelfde netwerk zitten.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>De app bouwen (APK, AAB en IPA)</h2>
+  <ol>
+    <li>Maak een GitHub-token aan (de link staat in het venster <b>Bouwen met CapForge</b>).</li>
+    <li>Kies in het menu <b>Bouwen</b> voor APK, AAB of IPA. De build draait op GitHub Actions, in een privérepository van je account.</li>
+    <li>Als hij klaar is, download je het bestand in hetzelfde venster.</li>
+  </ol>
+  <p class="muted">Het token blijft alleen in deze browser. De ondertekeningssleutel blijft in de privérepository: maak die repository niet openbaar.</p>
+  <h3>iOS</h3>
+  <p>Voor een IPA heb je een Apple-ontwikkelaarsaccount nodig. Download in <b>Instellingen</b> de certificaataanvraag (CSR), maak het certificaat en het profiel aan op de site van Apple en upload het bestand <code>.mobileprovision</code> als projectmedia. De volledige handleiding staat in <a href="reference/other/build-ios-apps.html">iOS-apps bouwen</a>.</p>
+  <h3>Naam, pakket, versie en pictogram</h3>
+  <p>Open <b>Projecteigenschappen</b> (de tandwielknop) &gt; <b>Algemeen</b>. Daar staat ook de knop <b>App-hash</b>, die de SHA-1 en SHA-256 van de ondertekeningssleutel toont (voor Firebase, Google Sign-In en andere).</p>
+  <h3>Eisen van de stores</h3>
+  <p>De apps richten zich op het Android-API-niveau dat Google Play vraagt, en iOS-builds gebruiken de nieuwste beschikbare Xcode, zoals de App Store vraagt.</p>
+</section>
+
+<section id="examples">
+  <h2>Voorbeelden</h2>
+  <p>Als je CapForge Studio zonder projecten opent, kies je een kant-en-klaar voorbeeld. Je kunt ook een <code>.aia</code>-bestand importeren via <b>Projecten</b> &gt; <b>Project importeren</b>, of door het bestand naar de projectlijst te slepen.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Handleidingen</h2>
+  <h3>Klikteller</h3>
+  <ol>
+    <li>Voeg een Knop en een Label toe. Maak in Blokken een globale variabele <code>teller</code> met waarde 0.</li>
+    <li>Stel in <code>wanneer Knop1.Klik</code> <code>teller</code> in op <code>teller + 1</code>.</li>
+    <li>Stel daarna <code>Label1.Tekst</code> in op <code>teller</code>.</li>
+  </ol>
+  <h3>Gemiddelde berekenen</h3>
+  <ol>
+    <li>Voeg twee Tekstvakken toe (met <b>Alleen getallen</b> aangevinkt), een Knop en een Label.</li>
+    <li>Stel bij een klik op de knop het label in op <code>(Tekstvak1.Tekst + Tekstvak2.Tekst) / 2</code>.</li>
+    <li>Gebruik <b>CornerRadius</b> = 16 voor de velden en de knop voor een modern uiterlijk.</li>
+  </ol>
+  <h3>Takenlijst</h3>
+  <ol>
+    <li>Voeg een Tekstvak, een knop "Toevoegen" en een Lijstweergave toe.</li>
+    <li>Maak de globale variabele <code>taken</code> als lege lijst.</li>
+    <li>Gebruik bij een klik <code>items aan lijst toevoegen</code> en stel <code>Lijstweergave1.Elementen</code> in op <code>taken</code>.</li>
+    <li>Gebruik een <b>TinyDB</b> om de taken te bewaren tussen het openen van de app.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Extensies</h2>
+  <p>In <b>Projecten</b> &gt; <b>Extensie-editor</b> schrijf je je eigen extensies: het Android-deel in Java en, als je wilt, het iOS-deel in Swift, met dezelfde blokken. De editor heeft drie voorbeelden (TextTools, DeviceInfo en Haptics) die op beide systemen werken. Extensies worden op GitHub gecompileerd, in je account, zonder iets te installeren.</p>
+  <ul>
+    <li>Een extensie met Swift-code werkt op Android en iOS. Zonder Swift werkt ze alleen op Android.</li>
+    <li>De build maakt een <code>.aix</code>-bestand. Importeer het via het Palet (<b>Extensie</b> &gt; <b>Extensie importeren</b>) of sleep het bestand naar het Palet.</li>
+    <li>Als je een IPA bouwt, komt de Swift-code van de extensies van het project in de iOS-app.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Naslag</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Componenten</b>Alle componenten, met eigenschappen, gebeurtenissen en methoden.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blokken</b>Besturing, logica, wiskunde, tekst, lijsten, woordenboeken, kleuren en variabelen.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Concepten</b>Lijsten, mutators en meer.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Delen</h2>
+  <p>Om de <b>code</b> van de app te delen, gebruik je <b>Projecten</b> &gt; <b>Project exporteren</b>: zo maak je een <code>.aia</code> die iemand anders in CapForge Studio importeert. Om de <b>app</b> te delen, stuur je de <code>.apk</code> (Android) of publiceer je de <code>.aab</code> op Google Play.</p>
+  <p class="muted">Als je exporteert met de ondertekeningssleutel, kan de ontvanger updates in jouw naam publiceren. Exporteer zonder sleutel als het alleen om te leren is.</p>
+</section>
+
+<section id="problems">
+  <h2>Problemen oplossen</h2>
+  <h3>De site toont geen nieuwe functies</h3>
+  <p>Herlaad met <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (op een Mac <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). De site werkt offline en bewaart een kopie, die bij het herladen wordt vervangen.</p>
+  <h3>De Companion maakt geen verbinding</h3>
+  <ul>
+    <li>Gebruik de nieuwste <b>CapForge Companion</b>; oude versies van andere Companions kunnen worden geweigerd.</li>
+    <li>Telefoon en computer moeten op hetzelfde wifi-netwerk zitten, zonder blokkade tussen apparaten.</li>
+    <li>Gebruik in <b>Verbinden</b> de optie <b>Verbinding resetten</b> en probeer het opnieuw.</li>
+  </ul>
+  <h3>De build is mislukt</h3>
+  <ul>
+    <li>Controleer of het token de rechten <code>repo</code> en <code>workflow</code> heeft.</li>
+    <li>Open de link "Build op GitHub bekijken" in het buildvenster: de fout staat in het logboek.</li>
+    <li>Controleer bij een IPA of het profiel <code>.mobileprovision</code> in de projectmedia staat.</li>
+  </ul>
+  <h3>Mijn projecten zijn weg</h3>
+  <p>Projecten staan in de opslag van deze browser. Als je de sitegegevens wist, zijn ze weg. Exporteer vaak kopieën via <b>Projecten</b> &gt; <b>Alle projecten exporteren</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Community en ondersteuning</h2>
+  <p>Een fout gevonden of een idee? Open een issue op de <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">GitHub van CapForge Studio</a> en vertel wat je deed, wat je verwachtte en wat er gebeurde.</p>
+  <p>De broncode is open, op <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Je kunt je eigen kopie op elke webserver draaien.</p>
+</section>
+
+<section id="news">
+  <h2>Nieuw</h2>
+  <ul>
+    <li><span class="tag">dec 2026</span>Help in alle talen van de editor en een websimulator in een zwevend venster.</li>
+    <li><span class="tag">dec 2026</span>Afgeronde hoeken, randen en schaduwen voor alle zichtbare componenten.</li>
+    <li><span class="tag">dec 2026</span>Sleep afbeeldingen en documenten naar het scherm om ze als media te bewaren.</li>
+    <li><span class="tag">dec 2026</span>Websimulator, eigen helpcentrum en een nieuw Help-menu.</li>
+    <li><span class="tag">dec 2026</span>Eigen CapForge Companion, met een nieuw uiterlijk.</li>
+    <li><span class="tag">dec 2026</span>Pakketnaam, versie en pictogram in Projecteigenschappen, en de knop App-hash.</li>
+    <li><span class="tag">dec 2026</span>Moderne lichte en donkere thema's.</li>
+    <li><span class="tag">dec 2026</span>Extensie-editor voor Android en iOS.</li>
+  </ul>
+</section>

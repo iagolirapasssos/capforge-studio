@@ -86,9 +86,19 @@ textarea.tb { resize: vertical; min-height: 70px; }
 .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .dialog button { border: 0; background: none; color: #3b6cf6; font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .dialog input { width: 100%; margin-bottom: 14px; }
+/* Embedded in the editor's floating window */
+body.embed header.bar img, body.embed header.bar h1, body.embed header.bar .proj { display: none; }
+body.embed header.bar { padding: 6px 10px; gap: 8px; }
+body.embed main { padding: 10px; gap: 10px; }
+body.embed .phone { width: 100%; max-width: 380px; height: calc(100vh - 70px); max-height: none; min-height: 0; border-radius: 30px; padding: 10px; box-shadow: none; }
+body.embed .screen { border-radius: 22px; }
+body.embed .side { display: none; }
+body.embed.showlog .side { display: block; width: 100%; }
 </style>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed-pending');</script>
 </head>
 <body>
+<script>if (document.documentElement.classList.contains('embed-pending')) document.body.classList.add('embed');</script>
 <header class="bar">
   <img src="static/images/capforge-icon.svg" alt="">
   <h1 id="title">Simulador web</h1>

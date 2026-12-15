@@ -506,7 +506,7 @@ export class CapForge {
     const run = await this._dispatch(AI_EXT_WORKFLOW_FILE, {
       build_id: buildId,
       appinventor_sources: options.appinventorSources || 'iagolirapasssos/capforge-studio',
-      appinventor_ref: options.appinventorRef || 'capforge-build',
+      appinventor_ref: options.appinventorRef || 'master',
       output_branch: options.outputBranch || 'capforge-output',
     });
     return this._follow(run, buildId, '', say);

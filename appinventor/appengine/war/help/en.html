@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Welcome to CapForge Studio</h2>
+    <p>Make Android and iOS apps with blocks, right in the browser. Your projects are kept in this browser, and apps are built on GitHub, in an account of yours.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Design the screen</b>Drag components from the Palette onto the phone in the middle.</div>
+    <div class="card"><b>2. Program with blocks</b>Click <i>Blocks</i> and say what each component does.</div>
+    <div class="card"><b>3. Test</b>Use the web simulator or the CapForge Companion on a phone.</div>
+    <div class="card"><b>4. Build the app</b>From the <i>Build</i> menu, make an APK, AAB or IPA.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Getting started</h2>
+  <ol>
+    <li>In the <b>Projects</b> menu, choose <b>New project</b> and give it a name (letters, digits and _ only).</li>
+    <li>From the <b>Palette</b> on the left, drag a <b>Button</b> and a <b>Label</b> onto the screen.</li>
+    <li>Select the button and change its <b>Text</b> in the <b>Properties</b> panel on the right.</li>
+    <li>Click <b>Blocks</b> at the top right. Click <b>Button1</b> and drag out the <code>when Button1.Click</code> block.</li>
+    <li>Click <b>Label1</b>, take <code>set Label1.Text to</code> and put it inside the click block. Attach a text block from <b>Text</b> with "Hello!".</li>
+    <li>Test it in the simulator (<b>Connect</b> &gt; <b>Web simulator</b>) or on a phone with the Companion.</li>
+  </ol>
+  <h3>Images, sounds and files</h3>
+  <p>Upload files under <b>Media</b>, below the components, or just <b>drag images and documents from your computer onto the phone</b> or onto the Media list.</p>
+  <h3>Component looks</h3>
+  <p>Every visible component has <b>CornerRadius</b>, <b>BorderWidth</b>, <b>BorderColor</b> and <b>Elevation</b> in its properties. They work on Android and iOS and can also be changed from blocks. To delete the selected component, press <kbd>Delete</kbd>.</p>
+</section>
+
+<section id="test">
+  <h2>Testing your app</h2>
+  <h3>Web simulator</h3>
+  <p><b>Connect</b> &gt; <b>Web simulator</b> opens a preview of the app in a floating window inside the editor. You can move it, resize it and reload it. To open it in its own tab, use <b>Connect</b> &gt; <b>Web simulator in a new tab</b>. It shows the screen and runs the most common blocks: button and screen events, text, math, logic, lists, variables, procedures and alerts. Sensors, the camera, Bluetooth and other device features need the Companion.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Choose <b>Connect</b> &gt; <b>Download the Companion</b>. Scan the QR code or press <b>Download the APK</b> (Android) or <b>Download the IPA</b> (iOS), and install it on the phone.</li>
+    <li>In the editor, choose <b>Connect</b> &gt; <b>Companion</b>. A code and a QR code appear.</li>
+    <li>On the phone, open the Companion and scan the QR code or type the code. The phone and the computer must be on the same network.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Building the app (APK, AAB and IPA)</h2>
+  <ol>
+    <li>Create a GitHub token (the link is in the <b>Build with CapForge</b> window).</li>
+    <li>In the <b>Build</b> menu, choose APK, AAB or IPA. The build runs on GitHub Actions, in a private repository in your account.</li>
+    <li>When it finishes, download the file from the same window.</li>
+  </ol>
+  <p class="muted">The token stays in this browser only. The signing key stays in the private repository: don't make that repository public.</p>
+  <h3>iOS</h3>
+  <p>To make an IPA you need an Apple Developer account. In <b>Settings</b>, download the certificate signing request (CSR), create the certificate and the profile on Apple's site, and upload the <code>.mobileprovision</code> file as project media. The full guide is in <a href="reference/other/build-ios-apps.html">Building iOS apps</a>.</p>
+  <h3>Name, package, version and icon</h3>
+  <p>Open <b>Project Properties</b> (the gear button) &gt; <b>General</b>. The <b>App hash</b> button there shows the SHA-1 and SHA-256 of the signing key (for Firebase, Google Sign-In and others).</p>
+  <h3>Store requirements</h3>
+  <p>Apps target the Android API level that Google Play asks for, and iOS builds use the newest Xcode available, as the App Store asks.</p>
+</section>
+
+<section id="examples">
+  <h2>Examples</h2>
+  <p>When you open CapForge Studio with no projects, pick a ready-made example. You can also import an <code>.aia</code> file with <b>Projects</b> &gt; <b>Import project</b>, or by dragging the file onto the project list.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Tutorials</h2>
+  <h3>Click counter</h3>
+  <ol>
+    <li>Add a Button and a Label. In Blocks, create a global variable <code>counter</code> set to 0.</li>
+    <li>In <code>when Button1.Click</code>, set <code>counter</code> to <code>counter + 1</code>.</li>
+    <li>Then set <code>Label1.Text</code> to <code>counter</code>.</li>
+  </ol>
+  <h3>Average calculator</h3>
+  <ol>
+    <li>Add two TextBoxes (with <b>NumbersOnly</b> checked), a Button and a Label.</li>
+    <li>When the button is clicked, set the label to <code>(TextBox1.Text + TextBox2.Text) / 2</code>.</li>
+    <li>Use <b>CornerRadius</b> = 16 on the fields and the button for a modern look.</li>
+  </ol>
+  <h3>To-do list</h3>
+  <ol>
+    <li>Add a TextBox, an "Add" Button and a ListView.</li>
+    <li>Create the global variable <code>tasks</code> as an empty list.</li>
+    <li>On click, use <code>add items to list</code> and set <code>ListView1.Elements</code> to <code>tasks</code>.</li>
+    <li>To keep the tasks between app launches, use a <b>TinyDB</b>.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Extensions</h2>
+  <p>In <b>Projects</b> &gt; <b>Extension editor</b> you write your own extensions: the Android side in Java and, optionally, the iOS side in Swift, with the same blocks. The editor comes with three examples (TextTools, DeviceInfo and Haptics) that work on both systems. Extensions are compiled on GitHub, in your account, with no software to install.</p>
+  <ul>
+    <li>An extension with Swift code works on Android and iOS. Without Swift, it works on Android only.</li>
+    <li>The build makes an <code>.aix</code> file. Import it from the Palette (<b>Extension</b> &gt; <b>Import extension</b>) or drag the file onto the Palette.</li>
+    <li>When you build an IPA, the Swift code of the project's extensions goes into the iOS app.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Reference</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Components</b>Every component, with its properties, events and methods.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Blocks</b>Control, logic, math, text, lists, dictionaries, colors and variables.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Concepts</b>Lists, mutators and more.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Sharing</h2>
+  <p>To share the app's <b>code</b>, use <b>Projects</b> &gt; <b>Export project</b>: this makes an <code>.aia</code> that someone else imports into CapForge Studio. To share the <b>app</b>, send the <code>.apk</code> (Android) or publish the <code>.aab</code> on Google Play.</p>
+  <p class="muted">If you export with the signing key, whoever receives it can publish updates in your name. Export without the key when it's only for study.</p>
+</section>
+
+<section id="problems">
+  <h2>Troubleshooting</h2>
+  <h3>The site doesn't show what's new</h3>
+  <p>Reload with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (on a Mac, <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>). The site works offline and keeps a copy, which is replaced when you reload.</p>
+  <h3>The Companion won't connect</h3>
+  <ul>
+    <li>Use the latest <b>CapForge Companion</b>; old versions of other Companions may be refused.</li>
+    <li>The phone and the computer must be on the same Wi-Fi network, with nothing blocking traffic between devices.</li>
+    <li>In <b>Connect</b>, use <b>Reset connection</b> and try again.</li>
+  </ul>
+  <h3>The build failed</h3>
+  <ul>
+    <li>Check that the token has the <code>repo</code> and <code>workflow</code> permissions.</li>
+    <li>Open the "View the build on GitHub" link in the build window: the error is in the log.</li>
+    <li>For an IPA, check that the <code>.mobileprovision</code> profile is in the project media.</li>
+  </ul>
+  <h3>My projects are gone</h3>
+  <p>Projects are kept in this browser's storage. Clearing the site's data deletes them. Export copies often with <b>Projects</b> &gt; <b>Export all projects</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Community and support</h2>
+  <p>Found a bug or have an idea? Open an issue on <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio's GitHub</a>, saying what you did, what you expected and what happened.</p>
+  <p>The source code is open at <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. You can run your own copy on any web server.</p>
+</section>
+
+<section id="news">
+  <h2>What's new</h2>
+  <ul>
+    <li><span class="tag">Dec 2026</span>Help in every editor language, and a floating web simulator.</li>
+    <li><span class="tag">Dec 2026</span>Rounded corners, borders and shadows on every visible component.</li>
+    <li><span class="tag">Dec 2026</span>Drag images and documents onto the screen to save them as media.</li>
+    <li><span class="tag">Dec 2026</span>Web simulator, our own help center and a new Help menu.</li>
+    <li><span class="tag">Dec 2026</span>Our own CapForge Companion, with a new look.</li>
+    <li><span class="tag">Dec 2026</span>Package name, version and icon in Project Properties, and the App hash button.</li>
+    <li><span class="tag">Dec 2026</span>Modern light and dark themes.</li>
+    <li><span class="tag">Dec 2026</span>Extension editor for Android and iOS.</li>
+  </ul>
+</section>

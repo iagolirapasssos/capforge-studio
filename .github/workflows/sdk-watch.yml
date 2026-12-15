@@ -1,0 +1,75 @@
+# Checks every week whether the Android target SDK and the Xcode used for iOS
+# builds still meet what Google Play and the App Store require, and opens an
+# issue when an update is needed.
+#
+# Android: compares TARGET_SDK_VERSION in YaVersion.java with the newest stable
+# platform in Google's SDK repository.
+# iOS: reports the newest Xcode on GitHub's macOS runners. The iOS workflows
+# always select it, so a new major Xcode only needs a test build.
+
+name: SDK watch
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compare the target SDK with Google's newest platform
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ours=$(grep -oE 'TARGET_SDK_VERSION *= *[0-9]+' \
+            appinventor/components/src/com/google/appinventor/components/common/YaVersion.java | grep -oE '[0-9]+$')
+          newest=$(curl -fsSL https://dl.google.com/android/repository/repository2-3.xml \
+            | grep -oE 'path="platforms;android-[0-9]+"' | grep -oE '[0-9]+' | sort -n | tail -1)
+          echo "Target SDK: $ours. Newest stable Android platform: $newest."
+          if [ "$newest" -gt "$ours" ]; then
+            title="Android SDK $newest is available (target SDK is $ours)"
+            if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+              gh issue create --title "$title" --body "Google released Android platform $newest.
+
+          Google Play asks new apps and updates to target a recent API level each year (see https://developer.android.com/google/play/requirements/target-sdk).
+
+          To update CapForge Studio:
+          1. Add \`appinventor/lib/android/android-$newest\` (android.jar) to the repository.
+          2. Set TARGET_SDK_VERSION to $newest in YaVersion.java and bump the build server version.
+          3. Push to master, then run the CapForge workflows **appinventor-buildserver.yml** and **appinventor-ios-player.yml**.
+          4. Build a test app and check it on a device."
+            fi
+          fi
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - name: Report the newest Xcode on GitHub runners
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          x=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -viE 'beta|_rc' | sort -V | tail -1)
+          ver=$(basename "$x" .app | sed 's/Xcode_//')
+          sdk=$(DEVELOPER_DIR="$x/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version)
+          echo "Newest Xcode: $ver (iOS SDK $sdk)"
+          major=${ver%%.*}
+          title="Xcode $major is now on GitHub runners"
+          if ! gh issue list -R "$REPO" --state all --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+            gh issue create -R "$REPO" --title "$title" --body "GitHub's macOS runners now have Xcode $ver (iOS SDK $sdk).
+
+          The App Store asks for apps built with the newest iOS SDK (see https://developer.apple.com/news/upcoming-requirements/). The iOS workflows already pick the newest Xcode, so the next builds use it.
+
+          To check it:
+          1. Run **appinventor-ios-player.yml** in iagolirapasssos/capforge and the **Companion** workflow here.
+          2. Fix any Swift error the new Xcode reports.
+          3. Build a test app as an IPA and install it on a device."
+          fi

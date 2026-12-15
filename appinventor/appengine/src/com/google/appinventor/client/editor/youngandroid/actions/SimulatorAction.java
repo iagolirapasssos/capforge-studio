@@ -18,6 +18,13 @@ import com.google.gwt.user.client.Command;
  * is pointed at the simulator once every open editor has been saved.
  */
 public class SimulatorAction implements Command {
+  private boolean newTab = false;
+
+  /** When true, the simulator opens in a new tab instead of the floating window. */
+  public void setNewTab(boolean newTab) {
+    this.newTab = newTab;
+  }
+
   @Override
   public void execute() {
     final Ode ode = Ode.getInstance();
@@ -38,6 +45,15 @@ public class SimulatorAction implements Command {
     final String url = "simulator.html?project=" + projectId
         + "&screen=" + URL.encodeQueryString(screen)
         + "&locale=" + URL.encodeQueryString(LocaleInfo.getCurrentLocale().getLocaleName());
+    if (!newTab && hasFloat()) {
+      ode.getEditorManager().saveDirtyEditors(new Command() {
+        @Override
+        public void execute() {
+          openFloat(url);
+        }
+      });
+      return;
+    }
     final JavaScriptObject tab = openBlank();
     ode.getEditorManager().saveDirtyEditors(new Command() {
       @Override
@@ -46,6 +62,14 @@ public class SimulatorAction implements Command {
       }
     });
   }
+
+  private static native boolean hasFloat()/*-{
+    return !!$wnd.CapForgeSimFloat;
+  }-*/;
+
+  private static native void openFloat(String url)/*-{
+    $wnd.CapForgeSimFloat.open(url);
+  }-*/;
 
   private static native JavaScriptObject openBlank()/*-{
     return $wnd.open('', '_blank');

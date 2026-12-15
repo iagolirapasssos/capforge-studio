@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>CapForge Studio へようこそ</h2>
+    <p>ブロックを組み合わせて、ブラウザーだけで Android と iOS のアプリを作れます。プロジェクトはこのブラウザーに保存され、アプリはあなたの GitHub アカウントでビルドされます。</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. 画面をデザイン</b>パレットからコンポーネントを中央のスマートフォンにドラッグします。</div>
+    <div class="card"><b>2. ブロックでプログラム</b><i>ブロック</i>をクリックし、各コンポーネントの動きを決めます。</div>
+    <div class="card"><b>3. テスト</b>Web シミュレーターか、スマートフォンの CapForge Companion を使います。</div>
+    <div class="card"><b>4. アプリをビルド</b><i>ビルド</i>メニューから APK、AAB、IPA を作ります。</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>はじめに</h2>
+  <ol>
+    <li><b>プロジェクト</b>メニューで<b>新しいプロジェクト</b>を選び、名前を付けます（英字、数字、_ のみ）。</li>
+    <li>左の<b>パレット</b>から<b>ボタン</b>と<b>ラベル</b>を画面にドラッグします。</li>
+    <li>ボタンを選び、右の<b>プロパティ</b>パネルで<b>テキスト</b>を変えます。</li>
+    <li>右上の<b>ブロック</b>をクリックします。<b>Button1</b> をクリックし、<code>いつ Button1.クリック</code> ブロックを取り出します。</li>
+    <li><b>Label1</b> をクリックし、<code>設定 Label1.テキスト</code> をクリックのブロックの中に入れます。<b>テキスト</b>から「こんにちは！」のブロックをつなげます。</li>
+    <li>シミュレーター（<b>接続</b> &gt; <b>Web シミュレーター</b>）か、Companion を入れたスマートフォンで試します。</li>
+  </ol>
+  <h3>画像、音、ファイル</h3>
+  <p>コンポーネントの下の<b>メディア</b>からファイルをアップロードするか、<b>パソコンから画像や文書をスマートフォンの画面</b>やメディア一覧にドラッグします。</p>
+  <h3>コンポーネントの見た目</h3>
+  <p>表示されるコンポーネントにはすべて <b>CornerRadius</b>（角の丸み）、<b>BorderWidth</b>（枠線の太さ）、<b>BorderColor</b>（枠線の色）、<b>Elevation</b>（影）があります。Android と iOS の両方で動き、ブロックからも変えられます。選んだコンポーネントは <kbd>Delete</kbd> キーで削除できます。</p>
+</section>
+
+<section id="test">
+  <h2>アプリのテスト</h2>
+  <h3>Web シミュレーター</h3>
+  <p><b>接続</b> &gt; <b>Web シミュレーター</b>を選ぶと、エディターの中のフローティングウィンドウにアプリのプレビューが開きます。移動、サイズ変更、再読み込みができます。別のタブで開くには<b>接続</b> &gt; <b>新しいタブで Web シミュレーター</b>を使います。画面を表示し、よく使うブロック（ボタンと画面のイベント、テキスト、数学、論理、リスト、変数、手続き、通知）を実行します。センサー、カメラ、Bluetooth などの端末機能には Companion が必要です。</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li><b>接続</b> &gt; <b>Companion をダウンロード</b>を選びます。QR コードを読み取るか、<b>APK をダウンロード</b>（Android）または <b>IPA をダウンロード</b>（iOS）を押して、スマートフォンにインストールします。</li>
+    <li>エディターで<b>接続</b> &gt; <b>Companion</b> を選ぶと、コードと QR コードが表示されます。</li>
+    <li>スマートフォンで Companion を開き、QR コードを読み取るかコードを入力します。スマートフォンとパソコンは同じネットワークにつないでください。</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>アプリのビルド（APK、AAB、IPA）</h2>
+  <ol>
+    <li>GitHub のトークンを作ります（リンクは<b>CapForge でビルド</b>ウィンドウにあります）。</li>
+    <li><b>ビルド</b>メニューで APK、AAB、IPA のどれかを選びます。ビルドはあなたのアカウントの非公開リポジトリで GitHub Actions が行います。</li>
+    <li>終わったら、同じウィンドウからファイルをダウンロードします。</li>
+  </ol>
+  <p class="muted">トークンはこのブラウザーにだけ保存されます。署名鍵は非公開リポジトリに保存されるので、そのリポジトリを公開しないでください。</p>
+  <h3>iOS</h3>
+  <p>IPA を作るには Apple Developer アカウントが必要です。<b>設定</b>で証明書署名要求（CSR）をダウンロードし、Apple のサイトで証明書とプロファイルを作り、<code>.mobileprovision</code> ファイルをプロジェクトのメディアとしてアップロードします。詳しくは <a href="reference/other/build-ios-apps.html">iOS アプリのビルド</a>をご覧ください。</p>
+  <h3>名前、パッケージ、バージョン、アイコン</h3>
+  <p><b>プロジェクトのプロパティ</b>（歯車のボタン）&gt; <b>一般</b>を開きます。署名鍵の SHA-1 と SHA-256 を表示する<b>アプリのハッシュ</b>ボタンもここにあります（Firebase や Google Sign-In などで使います）。</p>
+  <h3>ストアの要件</h3>
+  <p>アプリは Google Play が求める Android API レベルを対象にし、iOS のビルドは App Store の求めに合わせて最新の Xcode を使います。</p>
+</section>
+
+<section id="examples">
+  <h2>サンプル</h2>
+  <p>プロジェクトがない状態で CapForge Studio を開くと、用意されたサンプルを選べます。<b>プロジェクト</b> &gt; <b>プロジェクトをインポート</b>や、ファイルをプロジェクト一覧にドラッグして <code>.aia</code> ファイルを読み込むこともできます。</p>
+</section>
+
+<section id="tutorials">
+  <h2>チュートリアル</h2>
+  <h3>クリックカウンター</h3>
+  <ol>
+    <li>ボタンとラベルを置きます。ブロックで値 0 のグローバル変数 <code>count</code> を作ります。</li>
+    <li><code>いつ Button1.クリック</code> の中で <code>count</code> を <code>count + 1</code> にします。</li>
+    <li>続けて <code>Label1.テキスト</code> を <code>count</code> にします。</li>
+  </ol>
+  <h3>平均計算</h3>
+  <ol>
+    <li>テキストボックスを 2 つ（<b>数字のみ</b>をオン）、ボタン、ラベルを置きます。</li>
+    <li>ボタンがクリックされたら、ラベルを <code>(TextBox1.テキスト + TextBox2.テキスト) / 2</code> にします。</li>
+    <li>入力欄とボタンに <b>CornerRadius</b> = 16 を設定すると、モダンな見た目になります。</li>
+  </ol>
+  <h3>ToDo リスト</h3>
+  <ol>
+    <li>テキストボックス、「追加」ボタン、リストビューを置きます。</li>
+    <li>グローバル変数 <code>tasks</code> を空のリストとして作ります。</li>
+    <li>クリック時に <code>リストに項目を追加</code> を使い、<code>ListView1.要素</code> を <code>tasks</code> にします。</li>
+    <li>アプリを閉じてもタスクを残すには <b>TinyDB</b> を使います。</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>拡張機能</h2>
+  <p><b>プロジェクト</b> &gt; <b>拡張機能エディター</b>で自分の拡張機能を書けます。Android 部分は Java で、必要なら iOS 部分は Swift で、同じブロックとして書きます。エディターには両方の OS で動く 3 つのサンプル（TextTools、DeviceInfo、Haptics）があります。拡張機能は何もインストールせずに、あなたのアカウントの GitHub でコンパイルされます。</p>
+  <ul>
+    <li>Swift コードのある拡張機能は Android と iOS で動きます。Swift がなければ Android だけで動きます。</li>
+    <li>ビルドすると <code>.aix</code> ファイルができます。パレット（<b>拡張機能</b> &gt; <b>拡張機能をインポート</b>）から読み込むか、ファイルをパレットにドラッグします。</li>
+    <li>IPA をビルドすると、プロジェクトの拡張機能の Swift コードが iOS アプリに入ります。</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>リファレンス</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>コンポーネント</b>すべてのコンポーネントのプロパティ、イベント、メソッド。</a>
+    <a class="card" href="reference/blocks/control.html"><b>ブロック</b>制御、論理、数学、テキスト、リスト、辞書、色、変数。</a>
+    <a class="card" href="reference/concepts/lists.html"><b>概念</b>リスト、ミューテーターなど。</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>共有</h2>
+  <p>アプリの<b>コード</b>を共有するには<b>プロジェクト</b> &gt; <b>プロジェクトをエクスポート</b>を使います。できた <code>.aia</code> を、相手が CapForge Studio に読み込みます。<b>アプリ</b>を共有するには <code>.apk</code>（Android）を送るか、<code>.aab</code> を Google Play で公開します。</p>
+  <p class="muted">署名鍵ごとエクスポートすると、受け取った人があなたの名前で更新を公開できます。学習用なら鍵なしでエクスポートしてください。</p>
+</section>
+
+<section id="problems">
+  <h2>トラブルシューティング</h2>
+  <h3>新しい機能が表示されない</h3>
+  <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（Mac では <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>）で再読み込みします。サイトはオフラインでも動くようにコピーを保存しており、再読み込みで置き換わります。</p>
+  <h3>Companion が接続できない</h3>
+  <ul>
+    <li>最新の <b>CapForge Companion</b> を使ってください。ほかの Companion の古い版は拒否されることがあります。</li>
+    <li>スマートフォンとパソコンは、端末間の通信を遮断していない同じ Wi-Fi に接続してください。</li>
+    <li><b>接続</b>メニューの<b>接続をリセット</b>を使い、もう一度試します。</li>
+  </ul>
+  <h3>ビルドに失敗した</h3>
+  <ul>
+    <li>トークンに <code>repo</code> と <code>workflow</code> の権限があるか確認します。</li>
+    <li>ビルドウィンドウの「GitHub でビルドを見る」リンクを開くと、ログにエラーが表示されます。</li>
+    <li>IPA の場合は、<code>.mobileprovision</code> プロファイルがプロジェクトのメディアにあるか確認します。</li>
+  </ul>
+  <h3>プロジェクトが消えた</h3>
+  <p>プロジェクトはこのブラウザーのストレージに保存されています。サイトのデータを消すとプロジェクトも消えます。<b>プロジェクト</b> &gt; <b>すべてのプロジェクトをエクスポート</b>でこまめにコピーを残してください。</p>
+</section>
+
+<section id="community">
+  <h2>コミュニティとサポート</h2>
+  <p>バグを見つけたり、アイデアがあるときは、<a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio の GitHub</a> で、何をしたか、何を期待したか、何が起きたかを書いて issue を作ってください。</p>
+  <p>ソースコードは <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a> で公開しています。どの Web サーバーでも自分のコピーを動かせます。</p>
+</section>
+
+<section id="news">
+  <h2>新機能</h2>
+  <ul>
+    <li><span class="tag">2026年12月</span>エディターの全言語でヘルプを表示し、Web シミュレーターをフローティングウィンドウで開けるようになりました。</li>
+    <li><span class="tag">2026年12月</span>表示されるすべてのコンポーネントに角の丸み、枠線、影を追加。</li>
+    <li><span class="tag">2026年12月</span>画像や文書を画面にドラッグしてメディアとして保存。</li>
+    <li><span class="tag">2026年12月</span>Web シミュレーター、独自のヘルプセンター、新しいヘルプメニュー。</li>
+    <li><span class="tag">2026年12月</span>新しいデザインの独自 CapForge Companion。</li>
+    <li><span class="tag">2026年12月</span>プロジェクトのプロパティでパッケージ名、バージョン、アイコンを設定し、アプリのハッシュボタンを追加。</li>
+    <li><span class="tag">2026年12月</span>モダンなライトテーマとダークテーマ。</li>
+    <li><span class="tag">2026年12月</span>Android と iOS 用の拡張機能エディター。</li>
+  </ul>
+</section>

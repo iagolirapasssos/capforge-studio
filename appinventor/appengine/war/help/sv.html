@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>Välkommen till CapForge Studio</h2>
+    <p>Skapa appar för Android och iOS med block, direkt i webbläsaren. Dina projekt sparas i den här webbläsaren och apparna byggs på GitHub, i ett eget konto.</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. Designa skärmen</b>Dra komponenter från Paletten till telefonen i mitten.</div>
+    <div class="card"><b>2. Programmera med block</b>Klicka på <i>Block</i> och bestäm vad varje komponent gör.</div>
+    <div class="card"><b>3. Testa</b>Använd webbsimulatorn eller CapForge Companion på en telefon.</div>
+    <div class="card"><b>4. Bygg appen</b>Skapa en APK, AAB eller IPA i menyn <i>Bygg</i>.</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Kom igång</h2>
+  <ol>
+    <li>Välj <b>Nytt projekt</b> i menyn <b>Projekt</b> och ge det ett namn (bara bokstäver, siffror och _).</li>
+    <li>Dra en <b>Knapp</b> och en <b>Etikett</b> från <b>Paletten</b> till vänster till skärmen.</li>
+    <li>Markera knappen och ändra dess <b>Text</b> i panelen <b>Egenskaper</b> till höger.</li>
+    <li>Klicka på <b>Block</b> uppe till höger. Klicka på <b>Knapp1</b> och dra ut blocket <code>när Knapp1.Klick</code>.</li>
+    <li>Klicka på <b>Etikett1</b>, ta <code>sätt Etikett1.Text till</code> och lägg det i klickblocket. Fäst ett <b>Text</b>-block med "Hej!".</li>
+    <li>Testa i simulatorn (<b>Anslut</b> &gt; <b>Webbsimulator</b>) eller på en telefon med Companion.</li>
+  </ol>
+  <h3>Bilder, ljud och filer</h3>
+  <p>Ladda upp filer under <b>Media</b>, under komponenterna, eller <b>dra bilder och dokument från datorn till telefonen</b> eller till Media-listan.</p>
+  <h3>Komponenternas utseende</h3>
+  <p>Varje synlig komponent har <b>CornerRadius</b> (rundade hörn), <b>BorderWidth</b> (kantbredd), <b>BorderColor</b> (kantfärg) och <b>Elevation</b> (skugga). De fungerar på Android och iOS och kan också ändras med block. Tryck på <kbd>Delete</kbd> för att ta bort den markerade komponenten.</p>
+</section>
+
+<section id="test">
+  <h2>Testa appen</h2>
+  <h3>Webbsimulator</h3>
+  <p><b>Anslut</b> &gt; <b>Webbsimulator</b> öppnar en förhandsvisning av appen i ett flytande fönster i redigeraren, som du kan flytta, ändra storlek på och ladda om. För att öppna den i en egen flik, använd <b>Anslut</b> &gt; <b>Webbsimulator i en ny flik</b>. Den visar skärmen och kör de vanligaste blocken: knapp- och skärmhändelser, text, matematik, logik, listor, variabler, procedurer och meddelanden. Sensorer, kamera, Bluetooth och andra enhetsfunktioner kräver Companion.</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>Välj <b>Anslut</b> &gt; <b>Ladda ner Companion</b>. Skanna QR-koden eller tryck på <b>Ladda ner APK</b> (Android) eller <b>Ladda ner IPA</b> (iOS) och installera den på telefonen.</li>
+    <li>Välj <b>Anslut</b> &gt; <b>Companion</b> i redigeraren. En kod och en QR-kod visas.</li>
+    <li>Öppna Companion på telefonen och skanna QR-koden eller skriv koden. Telefonen och datorn måste vara på samma nätverk.</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>Bygga appen (APK, AAB och IPA)</h2>
+  <ol>
+    <li>Skapa en GitHub-token (länken finns i fönstret <b>Bygg med CapForge</b>).</li>
+    <li>Välj APK, AAB eller IPA i menyn <b>Bygg</b>. Bygget körs på GitHub Actions, i ett privat förråd i ditt konto.</li>
+    <li>När det är klart laddar du ner filen i samma fönster.</li>
+  </ol>
+  <p class="muted">Token stannar bara i den här webbläsaren. Signeringsnyckeln stannar i det privata förrådet: gör inte det förrådet offentligt.</p>
+  <h3>iOS</h3>
+  <p>För att skapa en IPA behöver du ett Apple-utvecklarkonto. Ladda ner certifikatbegäran (CSR) under <b>Inställningar</b>, skapa certifikatet och profilen på Apples webbplats och ladda upp filen <code>.mobileprovision</code> som projektmedia. Hela guiden finns i <a href="reference/other/build-ios-apps.html">Bygga iOS-appar</a>.</p>
+  <h3>Namn, paket, version och ikon</h3>
+  <p>Öppna <b>Projektegenskaper</b> (kugghjulsknappen) &gt; <b>Allmänt</b>. Där finns också knappen <b>App-hash</b>, som visar SHA-1 och SHA-256 för signeringsnyckeln (för Firebase, Google Sign-In med flera).</p>
+  <h3>Butikernas krav</h3>
+  <p>Apparna siktar på den Android-API-nivå som Google Play kräver, och iOS-byggen använder den senaste Xcode som finns, som App Store kräver.</p>
+</section>
+
+<section id="examples">
+  <h2>Exempel</h2>
+  <p>När du öppnar CapForge Studio utan projekt kan du välja ett färdigt exempel. Du kan också importera en <code>.aia</code>-fil med <b>Projekt</b> &gt; <b>Importera projekt</b>, eller genom att dra filen till projektlistan.</p>
+</section>
+
+<section id="tutorials">
+  <h2>Guider</h2>
+  <h3>Klickräknare</h3>
+  <ol>
+    <li>Lägg till en Knapp och en Etikett. Skapa i Block en global variabel <code>raknare</code> med värdet 0.</li>
+    <li>I <code>när Knapp1.Klick</code>, sätt <code>raknare</code> till <code>raknare + 1</code>.</li>
+    <li>Sätt sedan <code>Etikett1.Text</code> till <code>raknare</code>.</li>
+  </ol>
+  <h3>Medelvärdesräknare</h3>
+  <ol>
+    <li>Lägg till två Textrutor (med <b>Endast siffror</b> markerat), en Knapp och en Etikett.</li>
+    <li>När knappen klickas, sätt etiketten till <code>(Textruta1.Text + Textruta2.Text) / 2</code>.</li>
+    <li>Använd <b>CornerRadius</b> = 16 på fälten och knappen för ett modernt utseende.</li>
+  </ol>
+  <h3>Att göra-lista</h3>
+  <ol>
+    <li>Lägg till en Textruta, en knapp "Lägg till" och en Listvy.</li>
+    <li>Skapa den globala variabeln <code>uppgifter</code> som en tom lista.</li>
+    <li>Vid klick, använd <code>lägg till objekt i lista</code> och sätt <code>Listvy1.Element</code> till <code>uppgifter</code>.</li>
+    <li>Använd en <b>TinyDB</b> för att spara uppgifterna mellan gångerna appen öppnas.</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>Tillägg</h2>
+  <p>I <b>Projekt</b> &gt; <b>Tilläggsredigerare</b> skriver du egna tillägg: Android-delen i Java och, om du vill, iOS-delen i Swift, med samma block. Redigeraren har tre exempel (TextTools, DeviceInfo och Haptics) som fungerar på båda systemen. Tilläggen kompileras på GitHub, i ditt konto, utan att du installerar något.</p>
+  <ul>
+    <li>Ett tillägg med Swift-kod fungerar på Android och iOS. Utan Swift fungerar det bara på Android.</li>
+    <li>Bygget skapar en <code>.aix</code>-fil. Importera den från Paletten (<b>Tillägg</b> &gt; <b>Importera tillägg</b>) eller dra filen till Paletten.</li>
+    <li>När du bygger en IPA följer Swift-koden från projektets tillägg med i iOS-appen.</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>Referens</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>Komponenter</b>Alla komponenter, med egenskaper, händelser och metoder.</a>
+    <a class="card" href="reference/blocks/control.html"><b>Block</b>Kontroll, logik, matematik, text, listor, ordlistor, färger och variabler.</a>
+    <a class="card" href="reference/concepts/lists.html"><b>Begrepp</b>Listor, mutatorer och mer.</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Dela</h2>
+  <p>För att dela appens <b>kod</b>, använd <b>Projekt</b> &gt; <b>Exportera projekt</b>: det skapar en <code>.aia</code> som någon annan importerar i CapForge Studio. För att dela <b>appen</b>, skicka <code>.apk</code>-filen (Android) eller publicera <code>.aab</code>-filen på Google Play.</p>
+  <p class="muted">Om du exporterar med signeringsnyckeln kan mottagaren publicera uppdateringar i ditt namn. Exportera utan nyckel när det bara är för att lära sig.</p>
+</section>
+
+<section id="problems">
+  <h2>Felsökning</h2>
+  <h3>Webbplatsen visar inte nyheterna</h3>
+  <p>Ladda om med <kbd>Ctrl</kbd>+<kbd>Skift</kbd>+<kbd>R</kbd> (på Mac <kbd>Cmd</kbd>+<kbd>Skift</kbd>+<kbd>R</kbd>). Webbplatsen fungerar offline och sparar en kopia, som byts ut när du laddar om.</p>
+  <h3>Companion ansluter inte</h3>
+  <ul>
+    <li>Använd den senaste <b>CapForge Companion</b>; gamla versioner av andra Companions kan nekas.</li>
+    <li>Telefonen och datorn måste vara på samma wifi-nätverk, utan blockering mellan enheter.</li>
+    <li>Använd <b>Återställ anslutning</b> under <b>Anslut</b> och försök igen.</li>
+  </ul>
+  <h3>Bygget misslyckades</h3>
+  <ul>
+    <li>Kontrollera att token har behörigheterna <code>repo</code> och <code>workflow</code>.</li>
+    <li>Öppna länken "Visa bygget på GitHub" i byggfönstret: felet står i loggen.</li>
+    <li>För en IPA, kontrollera att profilen <code>.mobileprovision</code> finns i projektets media.</li>
+  </ul>
+  <h3>Mina projekt är borta</h3>
+  <p>Projekten sparas i den här webbläsarens lagring. Om du rensar webbplatsens data försvinner de. Exportera kopior ofta med <b>Projekt</b> &gt; <b>Exportera alla projekt</b>.</p>
+</section>
+
+<section id="community">
+  <h2>Gemenskap och support</h2>
+  <p>Hittat ett fel eller har en idé? Skapa ett ärende på <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studios GitHub</a> och berätta vad du gjorde, vad du väntade dig och vad som hände.</p>
+  <p>Källkoden är öppen, på <a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>. Du kan köra en egen kopia på vilken webbserver som helst.</p>
+</section>
+
+<section id="news">
+  <h2>Nyheter</h2>
+  <ul>
+    <li><span class="tag">dec 2026</span>Hjälp på alla redigerarens språk och webbsimulator i flytande fönster.</li>
+    <li><span class="tag">dec 2026</span>Rundade hörn, kanter och skuggor på alla synliga komponenter.</li>
+    <li><span class="tag">dec 2026</span>Dra bilder och dokument till skärmen för att spara dem som media.</li>
+    <li><span class="tag">dec 2026</span>Webbsimulator, eget hjälpcenter och ny Hjälp-meny.</li>
+    <li><span class="tag">dec 2026</span>Egen CapForge Companion, med nytt utseende.</li>
+    <li><span class="tag">dec 2026</span>Paketnamn, version och ikon i Projektegenskaper, och knappen App-hash.</li>
+    <li><span class="tag">dec 2026</span>Moderna ljusa och mörka teman.</li>
+    <li><span class="tag">dec 2026</span>Tilläggsredigerare för Android och iOS.</li>
+  </ul>
+</section>

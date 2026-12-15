@@ -1,0 +1,148 @@
+<section id="welcome">
+  <div class="hero"><img src="static/images/capforge-icon.svg" alt="">
+    <div><h2>歡迎使用 CapForge Studio</h2>
+    <p>直接在瀏覽器裡用積木塊製作 Android 和 iOS 應用。你的專案儲存在這個瀏覽器中，應用在你自己的 GitHub 帳號裡編譯。</p></div></div>
+  <div class="cards">
+    <div class="card"><b>1. 設計介面</b>把元件從元件面板拖到中間的手機上。</div>
+    <div class="card"><b>2. 用積木塊程式設計</b>點選<i>邏輯設計</i>，設定每個元件要做什麼。</div>
+    <div class="card"><b>3. 測試</b>使用網頁模擬器，或在手機上使用 CapForge Companion。</div>
+    <div class="card"><b>4. 生成應用</b>在<i>編譯</i>選單中生成 APK、AAB 或 IPA。</div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>入門</h2>
+  <ol>
+    <li>在<b>專案</b>選單中選擇<b>新建專案</b>，並起一個名字（只能用字母、數字和 _）。</li>
+    <li>從左側的<b>元件面板</b>中，把一個<b>按鈕</b>和一個<b>標籤</b>拖到螢幕上。</li>
+    <li>選中按鈕，在右側<b>屬性</b>面板中修改它的<b>文字</b>。</li>
+    <li>點選右上角的<b>邏輯設計</b>。點選 <b>按鈕1</b>，拖出 <code>當 按鈕1.被點選</code> 積木塊。</li>
+    <li>點選 <b>標籤1</b>，拿出 <code>設 標籤1.文字 為</code>，放進點選積木塊裡。再接上一個<b>文字</b>積木塊，內容為“你好！”。</li>
+    <li>在模擬器中（<b>連線</b> &gt; <b>網頁模擬器</b>）或在裝有 Companion 的手機上測試。</li>
+  </ol>
+  <h3>圖片、聲音和檔案</h3>
+  <p>在元件下方的<b>素材</b>中上傳檔案，或者直接<b>把電腦上的圖片和文件拖到手機畫面上</b>或素材列表中。</p>
+  <h3>元件外觀</h3>
+  <p>每個可見元件都有 <b>CornerRadius</b>（圓角）、<b>BorderWidth</b>（邊框寬度）、<b>BorderColor</b>（邊框顏色）和 <b>Elevation</b>（陰影）屬性。它們在 Android 和 iOS 上都有效，也可以用積木塊修改。按 <kbd>Delete</kbd> 鍵可刪除選中的元件。</p>
+</section>
+
+<section id="test">
+  <h2>測試應用</h2>
+  <h3>網頁模擬器</h3>
+  <p><b>連線</b> &gt; <b>網頁模擬器</b>會在編輯器內的浮動視窗中開啟應用預覽，可以移動、調整大小和重新載入。若要在單獨的標籤頁中開啟，請使用<b>連線</b> &gt; <b>在新標籤頁中開啟網頁模擬器</b>。它會顯示介面並執行最常用的積木塊：按鈕和螢幕事件、文字、數學、邏輯、列表、變數、過程和提示。感測器、相機、藍芽等裝置功能需要使用 Companion。</p>
+  <h3>CapForge Companion</h3>
+  <ol>
+    <li>選擇<b>連線</b> &gt; <b>下載 Companion</b>。掃描二維碼，或點選<b>下載 APK</b>（Android）或<b>下載 IPA</b>（iOS），然後安裝到手機上。</li>
+    <li>在編輯器中選擇<b>連線</b> &gt; <b>Companion</b>，會出現一個程式碼和一個二維碼。</li>
+    <li>在手機上開啟 Companion，掃描二維碼或輸入程式碼。手機和電腦必須連線同一個網路。</li>
+  </ol>
+</section>
+
+<section id="build">
+  <h2>生成應用（APK、AAB 和 IPA）</h2>
+  <ol>
+    <li>建立一個 GitHub 令牌（連結在<b>用 CapForge 編譯</b>視窗中）。</li>
+    <li>在<b>編譯</b>選單中選擇 APK、AAB 或 IPA。編譯在 GitHub Actions 上、你帳號的私有倉庫中進行。</li>
+    <li>完成後，在同一個視窗中下載檔案。</li>
+  </ol>
+  <p class="muted">令牌只儲存在這個瀏覽器中。簽名金鑰儲存在私有倉庫中：請不要把該倉庫設為公開。</p>
+  <h3>iOS</h3>
+  <p>生成 IPA 需要 Apple 開發者帳號。在<b>設定</b>中下載證書籤名請求（CSR），在 Apple 網站上建立證書和描述檔案，再把 <code>.mobileprovision</code> 檔案作為專案素材上傳。完整指南見 <a href="reference/other/build-ios-apps.html">生成 iOS 應用</a>。</p>
+  <h3>名稱、包名、版本和圖示</h3>
+  <p>開啟<b>專案屬性</b>（齒輪按鈕）&gt; <b>常規</b>。這裡還有<b>應用雜湊</b>按鈕，可顯示簽名金鑰的 SHA-1 和 SHA-256（用於 Firebase、Google 登入等）。</p>
+  <h3>應用商店要求</h3>
+  <p>應用的目標 Android API 級別符合 Google Play 的要求，iOS 編譯使用可用的最新 Xcode，符合 App Store 的要求。</p>
+</section>
+
+<section id="examples">
+  <h2>示例</h2>
+  <p>在沒有專案時開啟 CapForge Studio，可以選擇一個現成的示例。也可以透過<b>專案</b> &gt; <b>匯入專案</b>，或把檔案拖到專案列表中來匯入 <code>.aia</code> 檔案。</p>
+</section>
+
+<section id="tutorials">
+  <h2>教程</h2>
+  <h3>點選計數器</h3>
+  <ol>
+    <li>新增一個按鈕和一個標籤。在邏輯設計中建立全域性變數 <code>count</code>，初始值為 0。</li>
+    <li>在 <code>當 按鈕1.被點選</code> 中，把 <code>count</code> 設為 <code>count + 1</code>。</li>
+    <li>然後把 <code>標籤1.文字</code> 設為 <code>count</code>。</li>
+  </ol>
+  <h3>平均數計算器</h3>
+  <ol>
+    <li>新增兩個文字輸入框（勾選<b>僅限數字</b>）、一個按鈕和一個標籤。</li>
+    <li>點選按鈕時，把標籤設為 <code>(文字輸入框1.文字 + 文字輸入框2.文字) / 2</code>。</li>
+    <li>給輸入框和按鈕設定 <b>CornerRadius</b> = 16，外觀更現代。</li>
+  </ol>
+  <h3>待辦清單</h3>
+  <ol>
+    <li>新增一個文字輸入框、一個“新增”按鈕和一個列表顯示框。</li>
+    <li>建立全域性變數 <code>tasks</code>，值為空列表。</li>
+    <li>點選時使用 <code>向列表新增項</code>，並把 <code>列表顯示框1.元素</code> 設為 <code>tasks</code>。</li>
+    <li>如需在關閉應用後保留待辦事項，請使用 <b>TinyDB</b>。</li>
+  </ol>
+</section>
+
+<section id="extensions">
+  <h2>擴充套件</h2>
+  <p>在<b>專案</b> &gt; <b>擴充套件編輯器</b>中編寫你自己的擴充套件：Android 部分用 Java，需要的話 iOS 部分用 Swift，使用同樣的積木塊。編輯器帶有三個在兩個系統上都能執行的示例（TextTools、DeviceInfo 和 Haptics）。擴充套件在你帳號的 GitHub 上編譯，無需安裝任何軟體。</p>
+  <ul>
+    <li>含有 Swift 程式碼的擴充套件可在 Android 和 iOS 上執行。沒有 Swift 時只能在 Android 上執行。</li>
+    <li>編譯會生成一個 <code>.aix</code> 檔案。從元件面板匯入（<b>擴充套件</b> &gt; <b>匯入擴充套件</b>），或把檔案拖到元件面板上。</li>
+    <li>生成 IPA 時，專案中擴充套件的 Swift 程式碼會打包進 iOS 應用。</li>
+  </ul>
+</section>
+
+<section id="reference">
+  <h2>參考</h2>
+  <div class="cards">
+    <a class="card" href="reference/components/userinterface.html"><b>元件</b>所有元件及其屬性、事件和方法。</a>
+    <a class="card" href="reference/blocks/control.html"><b>積木塊</b>控制、邏輯、數學、文字、列表、字典、顏色和變數。</a>
+    <a class="card" href="reference/concepts/lists.html"><b>概念</b>列表、變形器等。</a>
+  </div>
+</section>
+
+<section id="share">
+  <h2>分享</h2>
+  <p>要分享應用的<b>程式碼</b>，請使用<b>專案</b> &gt; <b>匯出專案</b>：會生成一個 <code>.aia</code> 檔案，別人可以把它匯入 CapForge Studio。要分享<b>應用</b>，請傳送 <code>.apk</code>（Android），或在 Google Play 上釋出 <code>.aab</code>。</p>
+  <p class="muted">如果連同簽名金鑰一起匯出，接收者就能以你的名義釋出更新。僅用於學習時，請不帶金鑰匯出。</p>
+</section>
+
+<section id="problems">
+  <h2>故障排除</h2>
+  <h3>網站不顯示新功能</h3>
+  <p>按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>（Mac 上按 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>）重新載入。網站可離線使用並儲存一份副本，重新載入時會更新。</p>
+  <h3>Companion 無法連線</h3>
+  <ul>
+    <li>請使用最新的 <b>CapForge Companion</b>；其他 Companion 的舊版本可能會被拒絕。</li>
+    <li>手機和電腦必須連線同一個 Wi-Fi，且網路不阻止裝置之間通訊。</li>
+    <li>在<b>連線</b>選單中使用<b>重置連線</b>，然後重試。</li>
+  </ul>
+  <h3>編譯失敗</h3>
+  <ul>
+    <li>檢查令牌是否有 <code>repo</code> 和 <code>workflow</code> 許可權。</li>
+    <li>開啟編譯視窗中的“在 GitHub 上檢視編譯”連結，錯誤會顯示在日誌中。</li>
+    <li>對於 IPA，檢查 <code>.mobileprovision</code> 描述檔案是否在專案素材中。</li>
+  </ul>
+  <h3>專案不見了</h3>
+  <p>專案儲存在這個瀏覽器的儲存中。清除網站資料會刪除專案。請經常透過<b>專案</b> &gt; <b>匯出所有專案</b>備份。</p>
+</section>
+
+<section id="community">
+  <h2>社群與支援</h2>
+  <p>發現錯誤或有新想法？請在 <a href="https://github.com/iagolirapasssos/capforge-studio/issues" target="_blank" rel="noopener">CapForge Studio 的 GitHub</a> 上提交 issue，說明你做了什麼、期望什麼、實際發生了什麼。</p>
+  <p>原始碼已開源：<a href="https://github.com/iagolirapasssos/capforge-studio" target="_blank" rel="noopener">github.com/iagolirapasssos/capforge-studio</a>。你可以在任何網頁伺服器上執行自己的副本。</p>
+</section>
+
+<section id="news">
+  <h2>新功能</h2>
+  <ul>
+    <li><span class="tag">2026年12月</span>幫助支援編輯器的所有語言，網頁模擬器可在浮動視窗中開啟。</li>
+    <li><span class="tag">2026年12月</span>所有可見元件支援圓角、邊框和陰影。</li>
+    <li><span class="tag">2026年12月</span>把圖片和文件拖到螢幕上即可儲存為素材。</li>
+    <li><span class="tag">2026年12月</span>網頁模擬器、自有幫助中心和新的幫助選單。</li>
+    <li><span class="tag">2026年12月</span>全新外觀的自有 CapForge Companion。</li>
+    <li><span class="tag">2026年12月</span>專案屬性中可設定包名、版本和圖示，並新增應用雜湊按鈕。</li>
+    <li><span class="tag">2026年12月</span>現代淺色和深色主題。</li>
+    <li><span class="tag">2026年12月</span>適用於 Android 和 iOS 的擴充套件編輯器。</li>
+  </ul>
+</section>

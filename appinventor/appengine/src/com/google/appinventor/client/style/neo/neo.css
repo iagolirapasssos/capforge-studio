@@ -2167,3 +2167,18 @@ a.ode-DonateButton:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(255, 95, 109, 0.45);
 }
+
+/* Companion download dialog */
+.cf-dl-intro { margin: 0 0 12px; }
+.cf-dl-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+.cf-dl-card { flex: 1 1 220px; display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+  padding: 14px; border-radius: 14px; border: 1px solid rgba(127,127,127,.25); background: rgba(127,127,127,.06); }
+.cf-dl-title { font-weight: 700; font-size: 15px; }
+.cf-dl-qr { align-self: center; background: #fff; padding: 8px; border-radius: 10px; line-height: 0; }
+.cf-dl-qr img { width: 150px; height: 150px; }
+.cf-dl-card small { opacity: .8; line-height: 1.4; }
+a.cf-dl-btn { margin-top: auto; display: block; text-align: center; padding: 10px 14px; border-radius: 10px;
+  background: #3b6cf6; color: #fff !important; font-weight: 600; text-decoration: none !important; }
+a.cf-dl-btn:hover { filter: brightness(1.08); }
+a.cf-dl-btn-alt { background: #1f2937; }
+.cf-dl-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
