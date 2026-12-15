@@ -2002,7 +2002,7 @@ public class Form extends AppInventorCompatActivity
   @SimpleProperty(userVisible = false,
     description = "An integer value which must be incremented each time a new Android "
                   +  "Application Package File (APK) is created for the Google Play Store.",
-    category = PropertyCategory.PUBLISHING)
+    category = PropertyCategory.GENERAL)
   public void VersionCode(int vCode) {
     // We don't actually need to do anything.
   }
@@ -2018,7 +2018,7 @@ public class Form extends AppInventorCompatActivity
   @SimpleProperty(userVisible = false,
     description = "A string which can be changed to allow Google Play "
                   + "Store users to distinguish between different versions of the App.",
-    category = PropertyCategory.PUBLISHING)
+    category = PropertyCategory.GENERAL)
   public void VersionName(String vName) {
     // We don't actually need to do anything.
   }
@@ -2230,6 +2230,23 @@ public class Form extends AppInventorCompatActivity
     category = PropertyCategory.GENERAL)
   public void AppName(String aName) {
     // We don't actually need to do anything.
+  }
+
+  /**
+   * The package name of the app, such as `com.example.myapp`, which identifies it on the device
+   * and in app stores. If blank, the build uses the package App Inventor makes from the project
+   * name. Changing it makes a new app that installs next to the old one.
+   *
+   * @param packageName the package name of the app
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
+    defaultValue = "")
+  @SimpleProperty(userVisible = false,
+    description = "The package name of the app, such as com.example.myapp. If blank, the build "
+                  + "uses the package made from the project name.",
+    category = PropertyCategory.GENERAL)
+  public void PackageName(String packageName) {
+    // Used only when the app is built.
   }
 
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_COLOR,

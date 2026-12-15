@@ -4,11 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Extension editor</title>
+<title>Extension editor · CapForge Studio</title>
 <link rel="icon" href="favicon.ico">
+<link rel="icon" type="image/svg+xml" href="static/images/capforge-icon.svg">
 <style>
-  :root { --bg:#f5f6f8; --panel:#fff; --text:#1f2328; --muted:#5f6670; --line:#d9dde3; --accent:#7cb342;
-    --accent-dark:#558b2f; --code:#fbfbfc; --err:#c62828; --warn:#a86400; --ok:#2e7d32; }
+  :root { --bg:#f5f6f8; --panel:#fff; --text:#1f2328; --muted:#5f6670; --line:#d9dde3; --accent:#4F46E5;
+    --accent-dark:#3730A3; --code:#fbfbfc; --err:#c62828; --warn:#a86400; --ok:#2e7d32; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#16181c; --panel:#1f2228; --text:#e7e9ec; --muted:#a0a7b1; --line:#343943; --code:#191b20;
       --err:#ef6b6b; --warn:#e0a84a; --ok:#7bc67f; }
@@ -30,7 +31,7 @@
   aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:14px 4px 6px; }
   aside ul { list-style:none; margin:0; padding:0; }
   aside li { display:flex; align-items:stretch; border-radius:8px; margin:2px 0; }
-  aside li.on { background:rgba(124,179,66,.16); }
+  aside li.on { background:rgba(79,70,229,.12); }
   aside li.empty { color:var(--muted); padding:6px 8px; font-size:13px; }
   aside button.open { flex:1; text-align:left; border:0; background:none; padding:6px 8px; display:flex;
     flex-direction:column; min-width:0; }
@@ -81,8 +82,8 @@
 </head>
 <body>
 <header>
-  <h1><img src="static/images/logo.png" alt="" height="28" onerror="this.remove()"><span data-t="ext_title">Extension editor</span></h1>
-  <a id="back" href="./" data-t="ext_back">Back to App Inventor</a>
+  <h1><img src="static/images/capforge-icon.svg" alt="" height="28"><span data-t="ext_title">Extension editor</span></h1>
+  <a id="back" href="./" data-t="ext_back">Back to CapForge Studio</a>
   <button id="token" type="button" data-t="ext_token">GitHub token</button>
 </header>
 <main>

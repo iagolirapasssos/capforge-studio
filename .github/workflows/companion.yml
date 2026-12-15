@@ -1,4 +1,4 @@
-# Builds the App Inventor Companion for Android (APK) and iOS (unsigned IPA) from
+# Builds the CapForge Companion for Android (APK) and iOS (unsigned IPA) from
 # this repository and publishes both in the release "companion", where the
 # editor's Connect > Download the Companion menu links to them.
 #
@@ -54,7 +54,7 @@ jobs:
             echo "::warning::No COMPANION_KEYSTORE_BASE64 secret, so this Companion is signed with a new key."
             keytool -genkeypair -keystore android.keystore -storepass android -keypass android \
               -alias AndroidKey -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=App Inventor Companion, O=CapForge, C=BR" -noprompt
+              -dname "CN=CapForge Companion, O=CapForge, C=BR" -noprompt
           fi
           zip -qrD "$RUNNER_TEMP/aiplayapp.zip" src youngandroidproject assets android.keystore
           rm android.keystore

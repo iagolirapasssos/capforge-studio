@@ -1520,18 +1520,8 @@ public class Ode implements EntryPoint {
    * @return true if the user has opted to use the new UI, false otherwise
    */
   public static boolean getUserNewLayout() {
-    String override = Window.Location.getParameter("ui");
-    if (override != null && override.contains("classic")) {
-      return false;
-    } else if (override != null && (override.contains("neo") || override.contains("nova"))) {
-      return true;
-    }
-    String value = userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
-            .getPropertyValue(SettingsConstants.USER_NEW_LAYOUT);
-    if (value == null) {        // Default to NEO
-      return true;
-    }
-    return Boolean.parseBoolean(value);
+    // CapForge Studio only has the Modern look (light or dark), which uses the Neo layout.
+    return true;
   }
 
   /**
@@ -1552,17 +1542,8 @@ public class Ode implements EntryPoint {
    * @return true if the Modern theme should be used, false otherwise
    */
   public static boolean getUserModernTheme() {
-    String override = Window.Location.getParameter("ui");
-    if (override != null) {
-      if (override.contains("nova")) {
-        return true;
-      } else if (override.contains("neo") || override.contains("classic")) {
-        return false;
-      }
-    }
-    String value = userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
-            .getPropertyValue(SettingsConstants.USER_MODERN_THEME);
-    return value != null && Boolean.parseBoolean(value);
+    // CapForge Studio only has the Modern look (light or dark).
+    return true;
   }
 
   /**
@@ -1910,17 +1891,9 @@ public class Ode implements EntryPoint {
       }
       return null;
     });
-    if (getShowUIPicker() && Ode.getUserNewLayout()) {
-      TutorialPopup popup = new TutorialPopup(MESSAGES.neoWelcomeMessage(), () -> {
-        setUserNewLayout(false);
-        saveUserDesignSettings();
-      });
+    if (getShowUIPicker()) {
       setShowUIPicker(false);
       userSettings.saveSettings(null);
-      Scheduler.get().scheduleFixedDelay(() -> {
-        popup.show(getTopToolbar().getSettingsDropDown().getElement());
-        return false;
-      }, 375);
     }
   }
 

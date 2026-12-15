@@ -1,4 +1,5 @@
 <!-- Copyright © 2018 Massachusetts Institute of Technology
+     Copyright © 2026 CapForge Studio contributors
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -15,7 +16,23 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Welcome to MIT App Inventor</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Welcome to CapForge Companion</title>
+        <style>
+          body { margin: 0; font-family: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+                 background: linear-gradient(160deg, #EEF2FF 0%, #FFF7ED 100%); color: #1F2937; }
+          .wrap { max-width: 520px; margin: 0 auto; padding: 32px 22px; }
+          .logo { width: 88px; height: 88px; border-radius: 22px; display: block; margin: 8px auto 16px;
+                  box-shadow: 0 10px 30px rgba(79,70,229,.35); }
+          h1 { text-align: center; font-size: 26px; margin: 0 0 6px; }
+          .sub { text-align: center; color: #F97316; font-weight: 700; letter-spacing: 2px; font-size: 12px; margin-bottom: 24px; }
+          .card { background: #fff; border-radius: 18px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(31,41,55,.08); margin-bottom: 16px; line-height: 1.5; }
+          .card b { color: #4F46E5; }
+          button { width: 100%; border: 0; border-radius: 999px; padding: 15px 18px; font-size: 17px; font-weight: 600;
+                   color: #fff; background: linear-gradient(90deg, #4F46E5, #F97316); margin-top: 8px; }
+          label { display: flex; align-items: center; gap: 10px; color: #4B5563; font-size: 14px; }
+          input[type=checkbox] { width: 20px; height: 20px; accent-color: #4F46E5; }
+        </style>
         <script type="text/javascript">
          var permissions = ['android.permission.WRITE_EXTERNAL_STORAGE'];
          function permresult(permission, result) {
@@ -42,12 +59,14 @@
                  var again = document.getElementById("again");
                  var checkbox = document.getElementById("checkbox");
                  var inhibit = localStorage.getItem("inhibit");
-                 again.style.display = "inline";
+                 again.style.display = "block";
                  if (inhibit == "true") {
                      checkbox.checked = true;
+                     if (hasallpermissions()) {
+                         setTimeout(done, 2000);
+                     }
                  }
              }
-             getmotd();
          }
          function getpermission() {
              for (var i = 0; i < permissions.length; i++) {
@@ -60,92 +79,33 @@
          }
          function done() {
              var checkbox = document.getElementById("checkbox");
-             if (checkbox.checked) {
-                 localStorage.setItem("inhibit", "true");
-                 localStorage.setItem("generation", localStorage.getItem("sgen"));
-             } else {
-                 localStorage.setItem("inhibit", "false");
-             }
+             localStorage.setItem("inhibit", checkbox.checked ? "true" : "false");
              Android.finished();
          }
-         function getmotd() {
-             var xhr = new XMLHttpRequest();
-             xhr.open("GET", "http://templates.appinventor.mit.edu/mit/m.json");
-             xhr.onreadystatechange = function() {
-                 if (this.readyState == 4 && this.status == 200) {
-                     var json = JSON.parse(this.response);
-                     var ele = document.getElementById("version");
-                     var version = Android.getVersion();
-                     var vmessage = json[version];
-                     if (!vmessage) {
-                         vmessage = json.message;
-                     }
-                     if (vmessage) {
-                         ele.innerHTML = vmessage;
-                     }
-                     var motd = json.motd;
-                     if (motd) {
-                         ele = document.getElementById("motd");
-                         ele.innerHTML = motd;
-                     }
-                     if (localStorage) {
-                         var generation = localStorage.getItem("generation");
-                         if (!generation) {
-                             generation = "0";
-                         }
-                         var sgen = json.generation;
-                         var inhibit = localStorage.getItem("inhibit");
-                         if (sgen && generation) {
-                             sgen = parseInt(sgen);
-                             generation = parseInt(generation);
-                             localStorage.setItem("sgen", sgen);
-                             if (generation >= sgen && inhibit == "true") {
-                                 setTimeout(done, 2000);
-                             }
-                         }
-                     }
-                 }
-             };
-             xhr.send();
-         }
         </script>
-
     </head>
     <body onload="start();">
-        <center>
-            <h1>Welcome to MIT App Inventor!</h1>
-        </center>
-        <p>
-          This app is the MIT App Inventor Companion. It is designed
-          to be used with the MIT App Inventor online app development
-          environment. You can learn more at
-          http://appinventor.mit.edu.
-        </p>
-        <div id="version">
+      <div class="wrap">
+        <img class="logo" src="AI2Companion-Icon.png" alt="">
+        <h1>CapForge Companion</h1>
+        <div class="sub">LIVE TESTING</div>
+        <div class="card">
+          This app tests your apps live while you build them in
+          <b>CapForge Studio</b>, in your browser. It does nothing by itself.
+          Open your project there, choose <b>Connect &gt; AI Companion</b>,
+          then type the code or scan the QR code shown on the screen.
         </div>
-        <div id="motd">
+        <div id="needpermission" class="card" style="display:none;">
+          The Companion needs STORAGE permission. Press the button below to ask your
+          device to grant it.
+          <button onclick="getpermission();">Get permissions</button>
         </div>
-        <div id="needpermission" style="display:none;">
-        <p>
-            The Companion needs STORAGE permission. Press the "Get Permissions" button below to ask your device
-            to grant these permissions.
-        </p>
-        <p>&nbsp;</p>
-        <button onclick="getpermission();">Get Permissions</button>
-        </div>
-        <p>&nbsp;</p>
         <div id="cbutton">
-            <div id="again" style="display:none;">
-                <p>
-                    Not interested in seeing these messages? Check the box
-                    below, and they will only display for a few seconds,
-                    unless there are important changes.
-                </p>
-                <p>
-                    Display messages for a short time:&nbsp;<input type="checkbox" id="checkbox">
-                </p>
-            </div>
-            <button onclick="done();">Continue</button>
+          <div id="again" class="card" style="display:none;">
+            <label><input type="checkbox" id="checkbox"> Show this screen only for a moment next time</label>
+          </div>
+          <button onclick="done();">Continue</button>
         </div>
+      </div>
     </body>
 </html>

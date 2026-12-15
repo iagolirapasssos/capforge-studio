@@ -59,6 +59,7 @@ public class SettingsConstants {
   public static final String YOUNG_ANDROID_SETTINGS_USES_LOCATION = "UsesLocation";
   public static final String YOUNG_ANDROID_SETTINGS_SIZING = "Sizing";
   public static final String YOUNG_ANDROID_SETTINGS_APP_NAME = "AppName";
+  public static final String YOUNG_ANDROID_SETTINGS_PACKAGE_NAME = "PackageName";
   public static final String YOUNG_ANDROID_SETTINGS_SHOW_LISTS_AS_JSON = "ShowListsAsJson";
   public static final String YOUNG_ANDROID_SETTINGS_TUTORIAL_URL = "TutorialURL";
   public static final String YOUNG_ANDROID_SETTINGS_BLOCK_SUBSET = "BlocksToolkit";

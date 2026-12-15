@@ -8,7 +8,7 @@
 // GitHub Actions. The user's GitHub token stays in this browser (localStorage).
 
 import { CapForge } from './capforge/capforge.js';
-import { strings } from './ai-i18n.js';
+import { strings, fmt } from './ai-i18n.js';
 
 const KEY = 'capforge.settings';
 const OUTPUT_BRANCH = 'capforge-output';
@@ -83,6 +83,46 @@ function openSettings() {
   });
 }
 
+// A Java package with at least two parts, each a valid identifier.
+const PACKAGE_RE = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/;
+
+// Applies the package name set in Project Properties (packagename in project.properties):
+// moves the screens to the new package folder and renames the package in main and the
+// .yail files, which is where the build server reads it from.
+async function applyPackageName(bytes) {
+  const zip = await window.JSZip.loadAsync(bytes);
+  const propsFile = zip.file('youngandroidproject/project.properties');
+  if (!propsFile) return bytes;
+  const props = await propsFile.async('string');
+  const pm = props.match(/^packagename=(.*)$/m);
+  const pkg = pm ? pm[1].trim() : '';
+  if (!pkg) return bytes;
+  if (!PACKAGE_RE.test(pkg)) throw new Error(fmt(T.badPackage, { pkg }));
+  const mm = props.match(/^main=(.*)$/m);
+  if (!mm) return bytes;
+  const main = mm[1].trim();
+  const oldPkg = main.slice(0, main.lastIndexOf('.'));
+  if (oldPkg === pkg) return bytes;
+  const oldDir = 'src/' + oldPkg.replace(/\./g, '/') + '/';
+  const newDir = 'src/' + pkg.replace(/\./g, '/') + '/';
+  const oldRe = new RegExp(oldPkg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.', 'g');
+  const moves = [];
+  zip.forEach((path, file) => { if (!file.dir && path.startsWith(oldDir)) moves.push(path); });
+  for (const path of moves) {
+    const target = newDir + path.slice(oldDir.length);
+    if (path.endsWith('.yail')) {
+      const text = await zip.file(path).async('string');
+      zip.file(target, text.replace(oldRe, pkg + '.'), { createFolders: false });
+    } else {
+      zip.file(target, await zip.file(path).async('uint8array'), { createFolders: false });
+    }
+    zip.remove(path);
+  }
+  zip.file('youngandroidproject/project.properties',
+    props.replace(/^main=.*$/m, 'main=' + pkg + main.slice(oldPkg.length)), { createFolders: false });
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+}
+
 function slug(name) {
   return String(name || 'app').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'app';
 }
@@ -103,7 +143,7 @@ async function start(projectId, isAab, isIos) {
   const b = builds[projectId] = { state: 'running', progress: 3, message: '', outputs: null,
     format: isIos ? 'ipa' : isAab ? 'aab' : 'apk' };
   await window.AILocal.whenSaved();
-  const aia = await window.AILocal.exportProject(projectId, true);
+  const aia = await applyPackageName(await window.AILocal.exportProject(projectId, true));
   const cf = new CapForge({ token: s.token, owner: s.owner || undefined, repo: (s.prefix || 'ai-app-') + slug(name) });
   // Runs in the background; the editor polls status().
   (async () => {

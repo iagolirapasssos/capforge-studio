@@ -21,7 +21,7 @@
                                    }
      //--><!]]>
     </script>
-    <title>Building Apps for iOS with MIT App Inventor</title></head>
+    <title>Building Apps for iOS with CapForge Studio</title></head>
 <body class="mit_app_inventor"><nav class="navbar navbar-expand-xl navbar-light">
     <a class="navbar-brand" href="http://appinventor.mit.edu/">
 	<img src="/static/images/logo2.png" alt="Logo">
@@ -121,7 +121,7 @@
 </nav>
 <div class="default-page">
             <div class="header">
-	        <h1 class="font-weight-bold text-center offset-xl-2 col-xl-8">Building Apps for iOS with MIT App Inventor</h1>
+	        <h1 class="font-weight-bold text-center offset-xl-2 col-xl-8">Building Apps for iOS with CapForge Studio</h1>
             </div>
             <div class="container-fluid">
                 <article class="documentation">
@@ -131,9 +131,9 @@
 
 <p>Apple uses digital certificates to sign your apps to allow them to run on iOS devices or to upload them to App Store Connect. Certificates expire after 1 year, so you must continue to renew them over time while participating in the Apple Developer program. In order for Apple to issue you a certificate, you must first obtain a Certificate Signing Request (CSR). App Inventor can generate this request for you by selecting the “Download Certificate Request” menu item under Projects. The request will be tied to the same keystore used for signing your Android apps.</p>
 
-<p>Log into <a href="/">MIT App Inventor</a>.</p>
+<p>Open CapForge Studio. Your certificate request and its signing key stay in this browser, so use the same browser for your iOS builds.</p>
 
-<p>From the Project menu, select “Download Certificate Request”.</p>
+<p>From the Settings menu (or the Projects menu), select “Download Certificate Request” and enter the email of your Apple developer account.</p>
 
 <p><img src="images/download-csr.png" alt="Download Certiifcate Request menu item under Projects" /></p>
 
@@ -227,17 +227,17 @@
 
 <h2 id="build-app">Build App</h2>
 
-<p>Return to your project in App Inventor. Upload your provisioning profile created in the previous step to the Media section of your app.</p>
+<p>Return to your project in CapForge Studio. Upload your provisioning profile created in the previous step to the Media section of your app.</p>
 
 <p><img src="images/media-provisioning.png" alt="" /></p>
 
-<p>From the Build menu, select either <code class="language-plaintext highlighter-rouge">iOS Ad Hoc (.ipa)</code> to initiate an Ad Hoc build or <code class="language-plaintext highlighter-rouge">Upload to iOS App Store</code> to build and upload your app to the App Store. If this is your first App Store build, you will also need to provide an <a href="#asp">app-specific password</a> .</p>
+<p>From the Build menu, select <code class="language-plaintext highlighter-rouge">iOS Ad Hoc (.ipa)</code>. CapForge Studio builds the IPA with CapForge on a macOS machine of GitHub Actions, in a private repository of your GitHub account, and offers the IPA for download when it is done. The first time, it asks for a GitHub token. Uploading to the App Store from CapForge Studio is not available yet.</p>
 
 <p><strong>Note:</strong> It is possible to include two different mobile provisioning profiles in your assets to use both types of builds.</p>
 
 <p><img src="images/build-app.png" alt="" /></p>
 
-<p><strong>Ad Hoc only:</strong> When the build is complete, you will receive a QR code for scanning. On your iOS device, open the Camera app and point it at the QR code. It should show you a notification to open a link. Opening this link will initiate an installation of your app.</p>
+<p><strong>Ad Hoc only:</strong> Install the IPA on a device listed in your profile with Apple Configurator, Xcode or a service such as Diawi.</p>
 
 <p><img src="images/barcode-example.png" alt="" /></p>
 

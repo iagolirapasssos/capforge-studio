@@ -31,6 +31,7 @@ public final class LocalProperties {
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_VERSION_NAME, "versionname", "1.0"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_USES_LOCATION, "useslocation", "false"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_APP_NAME, "aname", ""},
+      {SettingsConstants.YOUNG_ANDROID_SETTINGS_PACKAGE_NAME, "packagename", ""},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_SIZING, "sizing", "Fixed"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_SHOW_LISTS_AS_JSON, "showlistsasjson", "false"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_TUTORIAL_URL, "tutorialurl", ""},

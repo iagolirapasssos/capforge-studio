@@ -24,6 +24,7 @@
       </g:FlowPanel>
 
       <g:FlowPanel styleName="ode-bottomRow">
+        <g:Button ui:field='appHash' styleName='ode-closeDialogBox'/>
         <g:Button ui:field='closeDialogBox' styleName='ode-closeDialogBox'>
           <ui:msg key="closeButton" description="Text of the button to close the dialog box"
           >Close</ui:msg>

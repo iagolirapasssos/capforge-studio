@@ -60,6 +60,9 @@ public class ProjectPropertiesDialogBox {
   Button closeDialogBox;
 
   @UiField
+  Button appHash;
+
+  @UiField
   Button topInvisible;
 
   @UiField
@@ -109,6 +112,7 @@ public class ProjectPropertiesDialogBox {
   public ProjectPropertiesDialogBox(YaProjectEditor projectEditor) {
     ProjectPropertiesDialogBoxUiBinder uibinder = GWT.create(ProjectPropertiesDialogBoxUiBinder.class);
     uibinder.createAndBindUi(this);
+    appHash.setText(MESSAGES.appHashButton());
     projectProperties.setAutoHideEnabled(false);
     projectProperties.setModal(false);
     projectProperties.setCaption(MESSAGES.projectPropertiesText());
@@ -205,6 +209,18 @@ public class ProjectPropertiesDialogBox {
       }
     }
   }
+
+  @UiHandler("appHash")
+  void handleAppHash(ClickEvent e) {
+    showAppHashes();
+  }
+
+  // Shows the SHA-1, SHA-256 and MD5 of the signing certificate (static/js/ai-ios.js).
+  private static native void showAppHashes() /*-{
+    if ($wnd.AIiOS && $wnd.AIiOS.showHashes) {
+      $wnd.AIiOS.showHashes();
+    }
+  }-*/;
 
   @UiHandler("closeDialogBox")
   void handleClose(ClickEvent e) {

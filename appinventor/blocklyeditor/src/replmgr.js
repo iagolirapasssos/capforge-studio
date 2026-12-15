@@ -1053,12 +1053,12 @@ Blockly.ReplMgr.triggerUpdate = function() {
     }
 };
 
+// The CapForge Companion has its own package; the MIT Companion is still accepted.
+Blockly.ReplMgr.CAPFORGE_COMPANION_PACKAGE = 'io.github.iagolirapasssos.capforgecompanion';
+
 Blockly.ReplMgr.acceptablePackage = function(comppack) {
-    if (comppack == top.ACCEPTABLE_COMPANION_PACKAGE) {
-        return true;
-    } else {
-        return false;
-    }
+    return comppack == top.ACCEPTABLE_COMPANION_PACKAGE ||
+        comppack == Blockly.ReplMgr.CAPFORGE_COMPANION_PACKAGE;
 };
 
 Blockly.ReplMgr.acceptableVersion = function(version) {

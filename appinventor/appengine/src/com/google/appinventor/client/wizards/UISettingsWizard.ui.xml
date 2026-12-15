@@ -19,45 +19,27 @@
       <g:HTMLPanel styleName="image-radio-group">
         <div class="image-radio">
           <label class="image-label">
-            <input type="radio" class="hidden-radio" name="UI" value="classic"
-                   ui:field="classicRadioButton" />
+            <input type="radio" class="hidden-radio" name="UI" value="light"
+                   ui:field="lightRadioButton" />
             <div>
-            <img class="light" src="static/images/ai2-classic-style.png" />
-            <img class="dark" src="static/images/ai2-classic-dark-style.png" />
+            <img src="static/images/ai2-nova-style.png" />
             </div>
             <br/>
-            <g:Label text="{messages.disableNewLayout}" />
+            <g:Label text="{messages.modernLightTheme}" />
           </label>
         </div>
         <div class="image-radio">
           <label class="image-label">
-            <input type="radio" class="hidden-radio" name="UI" value="modern"
-                   ui:field="modernRadioButton" />
+            <input type="radio" class="hidden-radio" name="UI" value="dark"
+                   ui:field="darkRadioButton" />
             <div>
-            <img class="light" src="static/images/ai2-neo-style.png" />
-            <img class="dark" src="static/images/ai2-neo-dark-style.png" />
+            <img src="static/images/ai2-nova-dark-style.png" />
             </div>
             <br/>
-            <g:Label text="{messages.enableNewLayout}" />
-          </label>
-        </div>
-        <div class="image-radio">
-          <label class="image-label">
-            <input type="radio" class="hidden-radio" name="UI" value="nova"
-                   ui:field="novaRadioButton" />
-            <div>
-            <img class="light" src="static/images/ai2-nova-style.png" />
-            <img class="dark" src="static/images/ai2-nova-dark-style.png" />
-            </div>
-            <br/>
-            <g:Label text="{messages.enableModernTheme}" />
+            <g:Label text="{messages.modernDarkTheme}" />
           </label>
         </div>
       </g:HTMLPanel>
-    </g:FlowPanel>
-    <g:FlowPanel styleName="ode-DialogRow">
-      <g:Label text="{messages.selectTheme}" />
-      <g:ListBox multipleSelect="false" ui:field="themeSelector" title="{messages.selectTheme}" />
     </g:FlowPanel>
       <g:FlowPanel styleName="buttonRow">
         <g:Button ui:field="cancelButton" text='{messages.cancelButton}' styleName="ode-ProjectListButton"/>

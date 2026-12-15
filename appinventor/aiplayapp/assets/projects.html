@@ -15,33 +15,53 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Project Selector</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>My apps</title>
+        <style>
+          body { margin: 0; font-family: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+                 background: linear-gradient(160deg, #EEF2FF 0%, #FFF7ED 100%); color: #1F2937; }
+          .wrap { max-width: 560px; margin: 0 auto; padding: 24px 18px; }
+          h1 { font-size: 24px; margin: 4px 0 18px; }
+          .row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 16px;
+                 padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 3px 12px rgba(31,41,55,.08); }
+          .name { flex: 1; font-weight: 600; word-break: break-all; }
+          button { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 15px; font-weight: 600; }
+          .run { color: #fff; background: linear-gradient(90deg, #4F46E5, #F97316); }
+          .del { color: #B91C1C; background: #FEE2E2; }
+          .empty { color: #6B7280; }
+        </style>
         <script type="text/javascript">
          function done() {
              Android.finished();
          };
           function showprojects() {
-            let projects = Android.listProjects();
-            projects = JSON.parse(projects);
-            let html = "";
+            let projects = JSON.parse(Android.listProjects());
+            let list = document.getElementById("projects");
+            list.textContent = "";
             if (projects.length == 0) {
-              html += '<p>You do not have any projects saved.</p>'
-            } else {
-              html += "<table border=1>\n";
-              for (let i=0; i < projects.length; i++) {
-                html += "<tr><td>" + projects[i] + "</td><td><button onClick=\"loadproject('" + projects[i] + "');\">Run</button></td><td>&nbsp;-&nbsp;</td><td><button onClick=\"deleteproject('" + projects[i] + "');\">Delete</button></td></tr>\n"
-              }
-              html += "</table>\n";
+              let p = document.createElement("p");
+              p.className = "empty";
+              p.textContent = "You do not have any apps saved yet.";
+              list.appendChild(p);
+              return;
             }
-            let l = document.getElementById("projects");
-            l.innerHTML = html;
-          }
-          function loadproject(project) {
-            Android.loadProject(project);
-          }
-          function deleteproject(project) {
-            Android.deleteProject(project);
-            showprojects();
+            projects.forEach(function(name) {
+              let row = document.createElement("div");
+              row.className = "row";
+              let label = document.createElement("span");
+              label.className = "name";
+              label.textContent = name;
+              let run = document.createElement("button");
+              run.className = "run";
+              run.textContent = "Run";
+              run.onclick = function() { Android.loadProject(name); };
+              let del = document.createElement("button");
+              del.className = "del";
+              del.textContent = "Delete";
+              del.onclick = function() { Android.deleteProject(name); showprojects(); };
+              row.appendChild(label); row.appendChild(run); row.appendChild(del);
+              list.appendChild(row);
+            });
           }
           document.addEventListener("DOMContentLoaded", function() {
             showprojects();
@@ -49,12 +69,9 @@
         </script>
     </head>
     <body>
-      <center>
-        <h1>Select Project to load</h1>
-      </center>
-      <p>
-        <div id="projects">
-        </div>
-      </p>
+      <div class="wrap">
+        <h1>My apps</h1>
+        <div id="projects"></div>
+      </div>
     </body>
 </html>

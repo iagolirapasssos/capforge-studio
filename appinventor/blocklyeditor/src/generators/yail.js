@@ -416,7 +416,7 @@ AI.Yail.getPropertySettersLines = function(componentJson, componentName, compone
   var type = componentDb.getType(componentJson['$Type']);
   function shouldSendProperty(prop, info) {
     return (prop.charAt(0) !== '$' && prop !== 'Uuid' &&
-      prop !== 'TutorialURL' && prop !== 'BlocksToolkit') ||
+      prop !== 'TutorialURL' && prop !== 'BlocksToolkit' && prop !== 'PackageName') ||
       (info && info['alwaysSend']);
   }
   // Gather all of the properties together

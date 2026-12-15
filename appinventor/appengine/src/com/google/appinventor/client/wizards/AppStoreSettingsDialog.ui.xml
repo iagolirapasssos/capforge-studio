@@ -16,7 +16,7 @@
         Please provide your Apple ID and App Specific Password for MIT App Inventor below. These
         values will be encrypted on the server and only read when deploying your app to App Store
         Connect.<br />
-        <g:Anchor href="/reference/other/build-ios-apps.html" target="_blank">More information</g:Anchor>
+        <g:Anchor href="reference/other/build-ios-apps.html" target="_blank">More information</g:Anchor>
       </g:HTMLPanel>
       <w:LabeledTextBox ui:field="appleIdTextbox" caption="Apple ID*:"
           styleName="settings-labeled-textbox" />

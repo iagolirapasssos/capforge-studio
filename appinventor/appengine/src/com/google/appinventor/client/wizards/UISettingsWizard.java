@@ -36,12 +36,8 @@ public class UISettingsWizard {
   @UiField protected Button cancelButton;
   @UiField protected Button topInvisible;
   @UiField protected Button bottomInvisible;
-  @UiField protected InputElement classicRadioButton;
-  @UiField protected InputElement modernRadioButton;
-  @UiField protected InputElement novaRadioButton;
-  @UiField protected ListBox themeSelector;
-  boolean userLayoutPreference;
-  boolean userModernThemePreference;
+  @UiField protected InputElement lightRadioButton;
+  @UiField protected InputElement darkRadioButton;
   boolean firstUIChoice = false;
   private HandlerRegistration resizeHandler;
 
@@ -55,19 +51,12 @@ public class UISettingsWizard {
   public UISettingsWizard(boolean intro) {
     bindUI();
     firstUIChoice = intro;
-    userLayoutPreference = Ode.getUserNewLayout();
-    userModernThemePreference = Ode.getUserModernTheme();
-    if (!intro && userLayoutPreference && userModernThemePreference) {
-      novaRadioButton.setChecked(true);
-    } else if (intro || userLayoutPreference) {
-      modernRadioButton.setChecked(true);
+    // CapForge Studio has one look, Modern, in light or dark.
+    if (Ode.getUserDarkThemeEnabled()) {
+      darkRadioButton.setChecked(true);
     } else {
-      classicRadioButton.setChecked(true);
+      lightRadioButton.setChecked(true);
     }
-    themeSelector.addItem(MESSAGES.lightMode(), "light");
-    themeSelector.addItem(MESSAGES.darkMode(), "dark");
-    themeSelector.setSelectedIndex(Ode.getUserDarkThemeEnabled() ? 1 : 0);
-    updateStyle();
     cancelButton.setVisible(!intro);
     show();
   }
@@ -84,7 +73,7 @@ public class UISettingsWizard {
 
   public void show() {
     uiDialog.center();
-    classicRadioButton.focus();
+    lightRadioButton.focus();
   }
 
   public void hide() {
@@ -94,8 +83,6 @@ public class UISettingsWizard {
 
   @UiHandler("cancelButton")
   protected void cancelAdd(ClickEvent e) {
-    Ode.setUserNewLayout(userLayoutPreference);
-    Ode.setUserModernTheme(userModernThemePreference);
     hide();
   }
 
@@ -105,9 +92,9 @@ public class UISettingsWizard {
     if (firstUIChoice) {
       Ode.setShowUIPicker(false);
     }
-    Ode.setUserNewLayout(modernRadioButton.isChecked() || novaRadioButton.isChecked());
-    Ode.setUserModernTheme(novaRadioButton.isChecked());
-    Ode.setUserDarkThemeEnabled("dark".equals(themeSelector.getSelectedValue()));
+    Ode.setUserNewLayout(true);
+    Ode.setUserModernTheme(true);
+    Ode.setUserDarkThemeEnabled(darkRadioButton.isChecked());
     Ode.saveUserDesignSettings();
     hide();
   }
@@ -119,17 +106,7 @@ public class UISettingsWizard {
 
   @UiHandler("bottomInvisible")
   protected void FocusFirst(FocusEvent event) {
-     classicRadioButton.focus();
+     lightRadioButton.focus();
   }
 
-  @UiHandler("themeSelector")
-  protected void onChange(ChangeEvent event) {
-    updateStyle();
-  }
-
-  private void updateStyle() {
-    uiDialog.removeStyleDependentName("dark");
-    uiDialog.removeStyleDependentName("light");
-    uiDialog.addStyleDependentName(themeSelector.getSelectedValue());
-  }
 }

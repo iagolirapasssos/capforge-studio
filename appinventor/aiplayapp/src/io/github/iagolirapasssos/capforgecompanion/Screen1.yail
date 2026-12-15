@@ -2,10 +2,10 @@
 $Source $Yail
 |#
 
-(define-repl-form edu.mit.appinventor.aicompanion3.Screen1 Screen1)
+(define-repl-form io.github.iagolirapasssos.capforgecompanion.Screen1 Screen1)
 (require <com.google.youngandroid.runtime>)
 
-(def (p$badversion )  (set-and-coerce-property! 'ErrorLabel 'Text "The version of App Inventor you are using is not compatible with this Companion app. " 'text))
+(def (p$badversion )  (set-and-coerce-property! 'ErrorLabel 'Text "The version of CapForge Studio you are using is not compatible with this Companion app. " 'text))
 (def (p$getRendezvousServer ) (call-component-method 'TinyDB1 'GetValue (*list-for-runtime* "rendezvousServer"  (get-var g$rendezvousServer)) '(text any)))
 (def (p$isAPK $input) (or-delayed (call-yail-primitive yail-equal? (*list-for-runtime* (call-yail-primitive string-starts-at (*list-for-runtime* (lexical-value $input) "http://") '(text text) "starts at") 1) '(any any) "=") (call-yail-primitive yail-equal? (*list-for-runtime* (call-yail-primitive string-starts-at (*list-for-runtime* (lexical-value $input) "https://") '(text text) "starts at") 1) '(any any) "=")))
 (def (p$startdirectconnect )  (let ( ($ignore "")  )   (set-lexical! $ignore (call-component-method 'PhoneStatus1 'setHmacSeedReturnCode (*list-for-runtime* "emulator"  (get-var g$rendezvousServer)) '(text text))) )(call-component-method 'PhoneStatus1 'startHTTPD (*list-for-runtime* #t) '(boolean)))
@@ -18,19 +18,19 @@ $Source $Yail
 (def (p$setRendezvousServer $value $permanent)  (set-var! g$rendezvousServer (lexical-value $value))(if (lexical-value $permanent) (begin   (call-component-method 'TinyDB1 'StoreValue (*list-for-runtime* "rendezvousServer"  (lexical-value $value)) '(text any)))))
 ;;; Screen1
 
-(do-after-form-creation (set-and-coerce-property! 'Screen1 'AccentColor #xFF128BA8 'number)
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AccentColor #xFFF97316 'number)
  (set-and-coerce-property! 'Screen1 'ActionBar #t 'boolean)
  (set-and-coerce-property! 'Screen1 'AlignHorizontal 3 'number)
  (set-and-coerce-property! 'Screen1 'BackgroundColor #x00FFFFFF 'number)
  (set-and-coerce-property! 'Screen1 'BackgroundImage "mooning.png" 'text)
  (set-and-coerce-property! 'Screen1 'Icon "AI2Companion-Icon.png" 'text)
- (set-and-coerce-property! 'Screen1 'PrimaryColor #xFFA5CF47 'number)
- (set-and-coerce-property! 'Screen1 'PrimaryColorDark #xFF516623 'number)
+ (set-and-coerce-property! 'Screen1 'PrimaryColor #xFF4F46E5 'number)
+ (set-and-coerce-property! 'Screen1 'PrimaryColorDark #xFF3730A3 'number)
  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
  (set-and-coerce-property! 'Screen1 'ShowListsAsJson #t 'boolean)
  (set-and-coerce-property! 'Screen1 'Sizing "Responsive" 'text)
  (set-and-coerce-property! 'Screen1 'Theme "AppTheme.Light.DarkActionBar" 'text)
- (set-and-coerce-property! 'Screen1 'Title "MIT App Inventor 2" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "CapForge Companion" 'text)
 )
 
 (define-event Screen1 Initialize()(set-this-form)
@@ -51,7 +51,7 @@ $Source $Yail
 (add-component SettingsPanel com.google.appinventor.components.runtime.Label settingsintro 
 (set-and-coerce-property! 'settingsintro 'HasMargins #f 'boolean)
 
-(set-and-coerce-property! 'settingsintro 'Text "App Inventor Companion Settings" 'text)
+(set-and-coerce-property! 'settingsintro 'Text "CapForge Companion Settings" 'text)
 
 )
 
@@ -399,7 +399,7 @@ $Source $Yail
 
 (set-and-coerce-property! 'SplashBox 'ReadOnly #t 'boolean)
 
-(set-and-coerce-property! 'SplashBox 'Text "This App is a helper Application for MIT App Inventor. It does not do anything by itself! Go to appinventor.mit.edu for more information." 'text)
+(set-and-coerce-property! 'SplashBox 'Text "CapForge Companion tests your apps live while you build them in CapForge Studio. It does nothing by itself: open your project in CapForge Studio and choose Connect > AI Companion." 'text)
 
 (set-and-coerce-property! 'SplashBox 'Width -2 'number)
 

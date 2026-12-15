@@ -1352,6 +1352,11 @@ Top-level component containing all other components in the program.
 {:id="Screen.OpenScreenAnimation" .text} *OpenScreenAnimation*
 : Sets the animation type for the transition of this form opening.
 
+{:id="Screen.PackageName" .text .wo .do} *PackageName*
+: The package name of the app, such as `com.example.myapp`, which identifies it on the device
+ and in app stores. If blank, the build uses the package App Inventor makes from the project
+ name. Changing it makes a new app that installs next to the old one.
+
 {:id="Screen.Platform" .text .ro .bo} *Platform*
 : Gets the name of the underlying platform running the app. Currently, this is the text
  "Android". Other platforms may be supported in the future.
