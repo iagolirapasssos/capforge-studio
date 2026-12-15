@@ -20,7 +20,10 @@
   header { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 16px;
     background:var(--panel); border-bottom:1px solid var(--line); }
   header h1 { font-size:18px; margin:0 auto 0 0; display:flex; align-items:center; gap:10px; }
-  header a#back { color:var(--accent-dark); text-decoration:none; font-size:13px; }
+  header a#back { order:-1; display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px;
+    background:var(--accent-dark); color:#fff; text-decoration:none; font-size:13px; font-weight:600; }
+  header a#back::before { content:"\2190"; font-size:15px; }
+  header a#back:hover { filter:brightness(1.08); }
   button { font:inherit; border-radius:8px; padding:6px 12px; border:1px solid var(--line);
     background:var(--panel); color:var(--text); cursor:pointer; }
   button:hover { border-color:var(--accent); }
@@ -84,6 +87,18 @@
 <header>
   <h1><img src="static/images/capforge-icon.svg" alt="" height="28"><span data-t="ext_title">Extension editor</span></h1>
   <a id="back" href="./" data-t="ext_back">Back to CapForge Studio</a>
+  <script>
+    // The editor opens in its own tab: go back to the IDE tab when there is one.
+    document.getElementById('back').addEventListener('click', function(e) {
+      try {
+        if (window.opener && !window.opener.closed && window.opener.location.origin === location.origin) {
+          e.preventDefault();
+          window.opener.focus();
+          window.close();
+        }
+      } catch (err) {}
+    });
+  </script>
   <button id="token" type="button" data-t="ext_token">GitHub token</button>
 </header>
 <main>

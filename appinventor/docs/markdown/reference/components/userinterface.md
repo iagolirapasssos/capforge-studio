@@ -44,6 +44,18 @@ Button with the ability to detect clicks. Many aspects of its appearance can be 
  integer.  If an [`Image`](#Button.Image) has been set, the color
  change will not be visible until the [`Image`](#Button.Image) is removed.
 
+{:id="Button.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Button`'s border.
+
+{:id="Button.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Button`'s border, in pixels. 0 means no border.
+
+{:id="Button.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Button`'s corners, in pixels. 0 means square corners.
+
+{:id="Button.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Button`, in pixels. 0 means no shadow.
+
 {:id="Button.Enabled" .boolean} *Enabled*
 : Specifies whether the `Button` should be active and clickable.
 
@@ -164,8 +176,20 @@ None
 : Specifies the background color of the `CheckBox` as an alpha-red-green-blue
  integer.
 
+{:id="CheckBox.BorderColor" .color} *BorderColor*
+: Specifies the color of the `CheckBox`'s border.
+
+{:id="CheckBox.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `CheckBox`'s border, in pixels. 0 means no border.
+
 {:id="CheckBox.Checked" .boolean} *Checked*
 : Set to `true`{:.logic.block} if the box is checked, `false`{:.logic.block} otherwise.
+
+{:id="CheckBox.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `CheckBox`'s corners, in pixels. 0 means square corners.
+
+{:id="CheckBox.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `CheckBox`, in pixels. 0 means no shadow.
 
 {:id="CheckBox.Enabled" .boolean} *Enabled*
 : Specifies whether the `CheckBox` should be active and clickable.
@@ -247,8 +271,20 @@ Component for CircularProgress
 
 {:.properties}
 
+{:id="CircularProgress.BorderColor" .color} *BorderColor*
+: Specifies the color of the `CircularProgress`'s border.
+
+{:id="CircularProgress.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `CircularProgress`'s border, in pixels. 0 means no border.
+
 {:id="CircularProgress.Color" .color} *Color*
 : Change the indeterminate color of the circular progress bar.
+
+{:id="CircularProgress.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `CircularProgress`'s corners, in pixels. 0 means square corners.
+
+{:id="CircularProgress.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `CircularProgress`, in pixels. 0 means no shadow.
 
 {:id="CircularProgress.Height" .number .bo} *Height*
 : Specifies the `CircularProgress`'s vertical height, measured in pixels.
@@ -306,8 +342,20 @@ A button that, when clicked on, launches a popup dialog to allow the user to sel
  integer.  If an [`Image`](#DatePicker.Image) has been set, the color
  change will not be visible until the [`Image`](#DatePicker.Image) is removed.
 
+{:id="DatePicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `DatePicker`'s border.
+
+{:id="DatePicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `DatePicker`'s border, in pixels. 0 means no border.
+
+{:id="DatePicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `DatePicker`'s corners, in pixels. 0 means square corners.
+
 {:id="DatePicker.Day" .number .ro .bo} *Day*
 : Returns the Day of the month that was last picked using the DatePicker.
+
+{:id="DatePicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `DatePicker`, in pixels. 0 means no shadow.
 
 {:id="DatePicker.Enabled" .boolean} *Enabled*
 : Specifies whether the `DatePicker` should be active and clickable.
@@ -452,8 +500,20 @@ Component for displaying images and basic animations.
  The allowable motions are `ScrollRightSlow`, `ScrollRight`, `ScrollRightFast`,
  `ScrollLeftSlow`, `ScrollLeft`, `ScrollLeftFast`, and `Stop`.
 
+{:id="Image.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Image`'s border.
+
+{:id="Image.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Image`'s border, in pixels. 0 means no border.
+
 {:id="Image.Clickable" .boolean} *Clickable*
 : Specifies whether the image should be clickable or not.
+
+{:id="Image.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Image`'s corners, in pixels. 0 means square corners.
+
+{:id="Image.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Image`, in pixels. 0 means no shadow.
 
 {:id="Image.Height" .number .bo} *Height*
 : Specifies the `Image`'s vertical height, measured in pixels.
@@ -525,6 +585,18 @@ Labels are components used to show text.
 {:id="Label.BackgroundColor" .color} *BackgroundColor*
 : Specifies the label's background color as an alpha-red-green-blue
  integer.
+
+{:id="Label.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Label`'s border.
+
+{:id="Label.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Label`'s border, in pixels. 0 means no border.
+
+{:id="Label.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Label`'s corners, in pixels. 0 means square corners.
+
+{:id="Label.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Label`, in pixels. 0 means no shadow.
 
 {:id="Label.FontBold" .boolean} *FontBold*
 : Specifies whether the label's text should be bold.
@@ -614,6 +686,18 @@ Component for LinearProgress
 
 {:.properties}
 
+{:id="LinearProgress.BorderColor" .color} *BorderColor*
+: Specifies the color of the `LinearProgress`'s border.
+
+{:id="LinearProgress.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `LinearProgress`'s border, in pixels. 0 means no border.
+
+{:id="LinearProgress.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `LinearProgress`'s corners, in pixels. 0 means square corners.
+
+{:id="LinearProgress.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `LinearProgress`, in pixels. 0 means no shadow.
+
 {:id="LinearProgress.Indeterminate" .boolean} *Indeterminate*
 : Indicate whether this progress bar is in indeterminate mode.
 
@@ -689,11 +773,23 @@ A button that, when clicked on, displays a list of texts for the user to choose 
  integer.  If an [`Image`](#ListPicker.Image) has been set, the color
  change will not be visible until the [`Image`](#ListPicker.Image) is removed.
 
+{:id="ListPicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `ListPicker`'s border.
+
+{:id="ListPicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `ListPicker`'s border, in pixels. 0 means no border.
+
+{:id="ListPicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `ListPicker`'s corners, in pixels. 0 means square corners.
+
 {:id="ListPicker.Elements" .list .bo} *Elements*
 : Specifies the list of choices to display.
 
 {:id="ListPicker.ElementsFromString" .text .wo} *ElementsFromString*
 : Set the list of choices from a string of comma-separated values.
+
+{:id="ListPicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `ListPicker`, in pixels. 0 means no shadow.
 
 {:id="ListPicker.Enabled" .boolean} *Enabled*
 : Specifies whether the `ListPicker` should be active and clickable.
@@ -841,9 +937,18 @@ This is a visible component that displays a list of text and image elements in y
 {:id="ListView.BackgroundColor" .color} *BackgroundColor*
 : The color of the `ListView` background.
 
+{:id="ListView.BorderColor" .color} *BorderColor*
+: Specifies the color of the `ListView`'s border.
+
+{:id="ListView.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `ListView`'s border, in pixels. 0 means no border.
+
 {:id="ListView.BounceEdgeEffect" .boolean} *BounceEdgeEffect*
 : Sets the bounce effect function. `true`{:.logic.block} will enable the function,
  `false`{:.logic.block} will disable.
+
+{:id="ListView.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `ListView`'s corners, in pixels. 0 means square corners.
 
 {:id="ListView.DividerColor" .color} *DividerColor*
 : The color of the `ListView` divider.
@@ -868,6 +973,9 @@ This is a visible component that displays a list of text and image elements in y
 {:id="ListView.ElementsFromString" .text .wo} *ElementsFromString*
 : Set the list of choices specified as a string with the elements separated by commas
  such as: Cheese,Fruit,Bacon,Radish.
+
+{:id="ListView.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `ListView`, in pixels. 0 means no shadow.
 
 {:id="ListView.FontSize" .number} *FontSize*
 : Specifies the font size of the element's main text.
@@ -1147,6 +1255,18 @@ Users enter passwords in a password text box component, which hides the text tha
 {:id="PasswordTextBox.BackgroundColor" .color} *BackgroundColor*
 : The background color of the `PasswordTextBox``. You can choose a color by name in the Designer or in
  the Blocks Editor. The default background color is 'default' (shaded 3-D look).
+
+{:id="PasswordTextBox.BorderColor" .color} *BorderColor*
+: Specifies the color of the `PasswordTextBox`'s border.
+
+{:id="PasswordTextBox.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `PasswordTextBox`'s border, in pixels. 0 means no border.
+
+{:id="PasswordTextBox.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `PasswordTextBox`'s corners, in pixels. 0 means square corners.
+
+{:id="PasswordTextBox.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `PasswordTextBox`, in pixels. 0 means no shadow.
 
 {:id="PasswordTextBox.Enabled" .boolean} *Enabled*
 : If set, user can enter text into the `PasswordTextBox`.
@@ -1513,6 +1633,12 @@ This class is used to display a `Slider`.
 
 {:.properties}
 
+{:id="Slider.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Slider`'s border.
+
+{:id="Slider.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Slider`'s border, in pixels. 0 means no border.
+
 {:id="Slider.ColorLeft" .color} *ColorLeft*
 : Specifies the color of the slider bar to the left of the thumb as an alpha-red-green-blue
  integer, i.e., `0xAARRGGBB`.  An alpha of `00`
@@ -1522,6 +1648,12 @@ This class is used to display a `Slider`.
 : Specifies the color of the slider bar to the right of the thumb as an alpha-red-green-blue
  integer, i.e., `0xAARRGGBB`.  An alpha of `00`
  indicates fully transparent and `FF` means opaque.
+
+{:id="Slider.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Slider`'s corners, in pixels. 0 means square corners.
+
+{:id="Slider.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Slider`, in pixels. 0 means no shadow.
 
 {:id="Slider.HeightPercent" .number .wo .bo} *HeightPercent*
 : Specifies the `Slider`'s vertical height as a percentage
@@ -1612,11 +1744,23 @@ A `Spinner` component that displays a dialog with a list of elements. These elem
  integer.  If an [`Image`](#Spinner.Image) has been set, the color
  change will not be visible until the [`Image`](#Spinner.Image) is removed.
 
+{:id="Spinner.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Spinner`'s border.
+
+{:id="Spinner.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Spinner`'s border, in pixels. 0 means no border.
+
+{:id="Spinner.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Spinner`'s corners, in pixels. 0 means square corners.
+
 {:id="Spinner.Elements" .list .bo} *Elements*
 : Specifies the list of choices to display.
 
 {:id="Spinner.ElementsFromString" .text .wo} *ElementsFromString*
 : Set the list of choices from a string of comma-separated values.
+
+{:id="Spinner.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Spinner`, in pixels. 0 means no shadow.
 
 {:id="Spinner.Enabled" .boolean} *Enabled*
 : Specifies whether the `Spinner` should be active and clickable.
@@ -1728,6 +1872,18 @@ A `Spinner` component that displays a dialog with a list of elements. These elem
 {:id="Switch.BackgroundColor" .color} *BackgroundColor*
 : Specifies the background color of the `Switch` as an alpha-red-green-blue
  integer.
+
+{:id="Switch.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Switch`'s border.
+
+{:id="Switch.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Switch`'s border, in pixels. 0 means no border.
+
+{:id="Switch.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Switch`'s corners, in pixels. 0 means square corners.
+
+{:id="Switch.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Switch`, in pixels. 0 means no shadow.
 
 {:id="Switch.Enabled" .boolean} *Enabled*
 : Specifies whether the `Switch` should be active and clickable.
@@ -1849,6 +2005,18 @@ Users enter text in a text box component.
 {:id="TextBox.BackgroundColor" .color} *BackgroundColor*
 : The background color of the `TextBox``. You can choose a color by name in the Designer or in
  the Blocks Editor. The default background color is 'default' (shaded 3-D look).
+
+{:id="TextBox.BorderColor" .color} *BorderColor*
+: Specifies the color of the `TextBox`'s border.
+
+{:id="TextBox.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `TextBox`'s border, in pixels. 0 means no border.
+
+{:id="TextBox.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `TextBox`'s corners, in pixels. 0 means square corners.
+
+{:id="TextBox.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `TextBox`, in pixels. 0 means no shadow.
 
 {:id="TextBox.Enabled" .boolean} *Enabled*
 : If set, user can enter text into the `TextBox`.
@@ -1980,6 +2148,18 @@ A button that, when clicked on, opens a dialog to allow the user to select a tim
 : Specifies the `TimePicker`'s background color as an alpha-red-green-blue
  integer.  If an [`Image`](#TimePicker.Image) has been set, the color
  change will not be visible until the [`Image`](#TimePicker.Image) is removed.
+
+{:id="TimePicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `TimePicker`'s border.
+
+{:id="TimePicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `TimePicker`'s border, in pixels. 0 means no border.
+
+{:id="TimePicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `TimePicker`'s corners, in pixels. 0 means square corners.
+
+{:id="TimePicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `TimePicker`, in pixels. 0 means no shadow.
 
 {:id="TimePicker.Enabled" .boolean} *Enabled*
 : Specifies whether the `TimePicker` should be active and clickable.
@@ -2150,12 +2330,24 @@ Component for viewing Web pages.
 
 {:.properties}
 
+{:id="WebViewer.BorderColor" .color} *BorderColor*
+: Specifies the color of the `WebViewer`'s border.
+
+{:id="WebViewer.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `WebViewer`'s border, in pixels. 0 means no border.
+
+{:id="WebViewer.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `WebViewer`'s corners, in pixels. 0 means square corners.
+
 {:id="WebViewer.CurrentPageTitle" .text .ro .bo} *CurrentPageTitle*
 : Returns the title of the page currently being viewed
 
 {:id="WebViewer.CurrentUrl" .text .ro .bo} *CurrentUrl*
 : Returns the URL currently being viewed. This could be different from the [`HomeUrl`](#WebViewer.HomeUrl)
  if new pages were visited by following links.
+
+{:id="WebViewer.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `WebViewer`, in pixels. 0 means no shadow.
 
 {:id="WebViewer.FollowLinks" .boolean} *FollowLinks*
 : Determines whether to follow links when they are tapped in the `WebViewer`. If you follow

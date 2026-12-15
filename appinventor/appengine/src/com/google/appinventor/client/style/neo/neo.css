@@ -2139,3 +2139,31 @@ display: contents;
   height: 200px;
   overflow: scroll;
 } */
+
+/* CapForge donation button in the top bar */
+.ode-TopPanelAccount a.ode-DonateButton,
+a.ode-DonateButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px 0 4px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff5f6d, #ff9a44);
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(255, 95, 109, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  vertical-align: middle;
+}
+a.ode-DonateButton::before {
+  content: "\2665";
+  font-size: 13px;
+}
+a.ode-DonateButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(255, 95, 109, 0.45);
+}

@@ -14,11 +14,13 @@ goog.provide('AI.Blockly.Themes.darkTheme');
  */
 Blockly.Themes.darkTheme = Blockly.Theme.defineTheme('dark', {
   base: Blockly.Themes.Classic,
+  fontStyle: {family: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', weight: '600', size: 11},
+  startHats: true,
   componentStyles: {
-    workspaceBackgroundColour: '#1e1e1e',
+    workspaceBackgroundColour: '#161a22',
     toolboxBackgroundColour: 'blackBackground',
     toolboxForegroundColour: '#fff',
-    flyoutBackgroundColour: '#252526',
+    flyoutBackgroundColour: '#1d222c',
     flyoutForegroundColour: '#ccc',
     flyoutOpacity: 1,
     scrollbarColour: '#797979',
@@ -28,4 +30,23 @@ Blockly.Themes.darkTheme = Blockly.Theme.defineTheme('dark', {
     cursorColour: '#d0d0d0',
     blackBackground: '#333',
   },
+});
+
+/**
+ * CapForge light theme: the classic layout with a softer workspace, the
+ * CapForge font and hats on event blocks.
+ */
+Blockly.Themes.capforgeLight = Blockly.Theme.defineTheme('capforgeLight', {
+  base: Blockly.Themes.Classic,
+  fontStyle: {family: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', weight: '600', size: 11},
+  startHats: true,
+  componentStyles: {
+    workspaceBackgroundColour: '#f7f8fb',
+    flyoutBackgroundColour: '#eceff5',
+    flyoutOpacity: 1,
+    scrollbarColour: '#b8bfcc',
+    scrollbarOpacity: 0.6,
+    insertionMarkerColour: '#3b6cf6',
+    insertionMarkerOpacity: 0.3
+  }
 });

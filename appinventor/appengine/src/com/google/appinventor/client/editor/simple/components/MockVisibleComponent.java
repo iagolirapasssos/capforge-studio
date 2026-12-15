@@ -68,6 +68,10 @@ public abstract class MockVisibleComponent extends MockComponent {
   public static final String PROPERTY_NAME_COLUMN = "Column";
   public static final String PROPERTY_NAME_ROW = "Row";
   protected static final String PROPERTY_NAME_LEFT = "Left";
+  protected static final String PROPERTY_NAME_CORNERRADIUS = "CornerRadius";
+  protected static final String PROPERTY_NAME_BORDERWIDTH = "BorderWidth";
+  protected static final String PROPERTY_NAME_BORDERCOLOR = "BorderColor";
+  protected static final String PROPERTY_NAME_ELEVATION = "Elevation";
   protected static final String PROPERTY_NAME_TOP = "Top";
   protected static final String PROPERTY_NAME_LISTVIEW_ADD_DATA = "ListData";
   protected static final String PROPERTY_NAME_LISTVIEW_LAYOUT = "ListViewLayout";
@@ -203,6 +207,62 @@ public abstract class MockVisibleComponent extends MockComponent {
       refreshForm();
     } else if (propertyName.equals(PROPERTY_NAME_TOP)) {
       refreshForm();
+    } else if (propertyName.equals(PROPERTY_NAME_CORNERRADIUS)
+        || propertyName.equals(PROPERTY_NAME_BORDERWIDTH)
+        || propertyName.equals(PROPERTY_NAME_BORDERCOLOR)
+        || propertyName.equals(PROPERTY_NAME_ELEVATION)) {
+      applyDecoration();
+    }
+  }
+
+  private int decorationInt(String name) {
+    EditableProperty p = properties.getProperty(name);
+    if (p == null) {
+      return 0;
+    }
+    try {
+      return Math.max(0, Integer.parseInt(p.getValue().trim()));
+    } catch (NumberFormatException e) {
+      return 0;
+    }
+  }
+
+  /**
+   * CapForge: shows CornerRadius, BorderWidth, BorderColor and Elevation in the designer.
+   */
+  protected void applyDecoration() {
+    com.google.gwt.dom.client.Style style = getElement().getStyle();
+    int radius = decorationInt(PROPERTY_NAME_CORNERRADIUS);
+    int border = decorationInt(PROPERTY_NAME_BORDERWIDTH);
+    int elevation = decorationInt(PROPERTY_NAME_ELEVATION);
+    if (radius > 0) {
+      style.setProperty("borderRadius", radius + "px");
+      style.setProperty("overflow", "hidden");
+    } else {
+      style.clearProperty("borderRadius");
+      style.clearProperty("overflow");
+    }
+    if (border > 0) {
+      String color = "#444444ff";
+      EditableProperty c = properties.getProperty(PROPERTY_NAME_BORDERCOLOR);
+      if (c != null) {
+        try {
+          color = "#" + MockComponentsUtil.getAlphaHexString(c.getValue());
+        } catch (RuntimeException e) {
+          // keep the default color
+        }
+      }
+      style.setProperty("outline", border + "px solid " + color);
+      style.setProperty("outlineOffset", "-" + border + "px");
+    } else {
+      style.clearProperty("outline");
+      style.clearProperty("outlineOffset");
+    }
+    if (elevation > 0) {
+      style.setProperty("boxShadow", "0 " + Math.max(1, elevation / 2) + "px "
+          + (elevation * 2) + "px rgba(0,0,0,.28)");
+    } else {
+      style.clearProperty("boxShadow");
     }
   }
   

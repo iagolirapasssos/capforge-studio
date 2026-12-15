@@ -77,8 +77,11 @@ public class NoProjectDialogBox extends DialogBox {
     // Add ARIA attributes for accessibility
     Roles.getDialogRole().set(getElement());
     getElement().setAttribute("aria-modal", "false"); // Not truly modal (auto-hide enabled)
-    getElement().setAttribute("aria-label", "Welcome to MIT App Inventor - Get Started");
+    getElement().setAttribute("aria-label", "Welcome to CapForge Studio - Get Started");
 
+    // CapForge Studio: the translate tutorial lives on MIT's server, so it is not offered.
+    goToYR.getElement().getParentElement().getStyle().setDisplay(
+        com.google.gwt.dom.client.Style.Display.NONE);
     noDialogNewProject.setFocus(true);
     lastDialog = this;
   }

@@ -31,6 +31,18 @@ Container for components that arranges them absolutely.
  restored. If an Image has been set, the color change will not be visible
  until the Image is removed.
 
+{:id="AbsoluteArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `AbsoluteArrangement`'s border.
+
+{:id="AbsoluteArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `AbsoluteArrangement`'s border, in pixels. 0 means no border.
+
+{:id="AbsoluteArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `AbsoluteArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="AbsoluteArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `AbsoluteArrangement`, in pixels. 0 means no shadow.
+
 {:id="AbsoluteArrangement.Height" .number .bo} *Height*
 : Specifies the `AbsoluteArrangement`'s vertical height, measured in pixels.
 
@@ -124,6 +136,18 @@ None
  integer.  If an Image has been set, the color change will not be visible
  until the Image is removed.
 
+{:id="HorizontalArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `HorizontalArrangement`'s border.
+
+{:id="HorizontalArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `HorizontalArrangement`'s border, in pixels. 0 means no border.
+
+{:id="HorizontalArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `HorizontalArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="HorizontalArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `HorizontalArrangement`, in pixels. 0 means no shadow.
+
 {:id="HorizontalArrangement.Height" .number .bo} *Height*
 : Specifies the `HorizontalArrangement`'s vertical height, measured in pixels.
 
@@ -193,6 +217,18 @@ A formatting element in which to place components that should be displayed from 
 : Specifies the background color of the HorizontalScrollArrangement as an alpha-red-green-blue
  integer.  If an Image has been set, the color change will not be visible
  until the Image is removed.
+
+{:id="HorizontalScrollArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `HorizontalScrollArrangement`'s border.
+
+{:id="HorizontalScrollArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `HorizontalScrollArrangement`'s border, in pixels. 0 means no border.
+
+{:id="HorizontalScrollArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `HorizontalScrollArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="HorizontalScrollArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `HorizontalScrollArrangement`, in pixels. 0 means no shadow.
 
 {:id="HorizontalScrollArrangement.Height" .number .bo} *Height*
 : Specifies the `HorizontalScrollArrangement`'s vertical height, measured in pixels.
@@ -264,8 +300,20 @@ Use a table arrangement component to display a group of components in a tabular 
 
 {:.properties}
 
+{:id="TableArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `TableArrangement`'s border.
+
+{:id="TableArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `TableArrangement`'s border, in pixels. 0 means no border.
+
 {:id="TableArrangement.Columns" .number .do} *Columns*
 : Determines the number of columns in the table.
+
+{:id="TableArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `TableArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="TableArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `TableArrangement`, in pixels. 0 means no shadow.
 
 {:id="TableArrangement.Height" .number .bo} *Height*
 : Specifies the `TableArrangement`'s vertical height, measured in pixels.
@@ -360,6 +408,18 @@ None
  integer.  If an Image has been set, the color change will not be visible
  until the Image is removed.
 
+{:id="VerticalArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `VerticalArrangement`'s border.
+
+{:id="VerticalArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `VerticalArrangement`'s border, in pixels. 0 means no border.
+
+{:id="VerticalArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `VerticalArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="VerticalArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `VerticalArrangement`, in pixels. 0 means no shadow.
+
 {:id="VerticalArrangement.Height" .number .bo} *Height*
 : Specifies the `VerticalArrangement`'s vertical height, measured in pixels.
 
@@ -429,6 +489,18 @@ A formatting element in which to place components that should be displayed one b
 : Specifies the background color of the VerticalScrollArrangement as an alpha-red-green-blue
  integer.  If an Image has been set, the color change will not be visible
  until the Image is removed.
+
+{:id="VerticalScrollArrangement.BorderColor" .color} *BorderColor*
+: Specifies the color of the `VerticalScrollArrangement`'s border.
+
+{:id="VerticalScrollArrangement.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `VerticalScrollArrangement`'s border, in pixels. 0 means no border.
+
+{:id="VerticalScrollArrangement.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `VerticalScrollArrangement`'s corners, in pixels. 0 means square corners.
+
+{:id="VerticalScrollArrangement.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `VerticalScrollArrangement`, in pixels. 0 means no shadow.
 
 {:id="VerticalScrollArrangement.Height" .number .bo} *Height*
 : Specifies the `VerticalScrollArrangement`'s vertical height, measured in pixels.

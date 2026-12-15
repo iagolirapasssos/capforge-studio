@@ -50,6 +50,25 @@ public class LocalUploader extends Uploader {
         });
   }
 
+  /**
+   * Uploads bytes that were read in JavaScript (for example from a file dropped onto the
+   * page) to the browser store, as the upload servlet would for the given URL.
+   */
+  public static void uploadBytes(String uploadUrl, JavaScriptObject bytes,
+      AsyncCallback<UploadResponse> callback) {
+    String path = uploadUrl;
+    int at = path.indexOf("/" + ServerLayout.UPLOAD_SERVLET + "/");
+    if (at < 0) {
+      callback.onFailure(new IllegalArgumentException("Invalid upload URL: " + uploadUrl));
+      return;
+    }
+    path = path.substring(at + ServerLayout.UPLOAD_SERVLET.length() + 2);
+    String[] parts = path.split("/");
+    String kind = parts[0];
+    String rest = path.substring(kind.length() + (path.length() > kind.length() ? 1 : 0));
+    handle(kind, parts, URL.decodePathSegment(rest), bytes, callback);
+  }
+
   private static void handle(String kind, String[] parts, String rest, JavaScriptObject bytes,
       final AsyncCallback<UploadResponse> callback) {
     if (ServerLayout.UPLOAD_PROJECT.equals(kind)) {

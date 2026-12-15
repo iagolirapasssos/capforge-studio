@@ -600,6 +600,34 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Text On Project Properties Button")
   String projectPropertiesText();
 
+  @DefaultMessage("About CapForge Studio")
+  @Description("Title of the About dialog")
+  String aboutDialogTitle();
+
+  @DefaultMessage("CapForge Studio is a free tool to make Android and iOS apps with blocks, right in the browser.")
+  @Description("Text of the About dialog")
+  String aboutDialogBody();
+
+  @DefaultMessage("Based on the open source code of MIT App Inventor (Apache License 2.0).")
+  @Description("Credits line of the About dialog")
+  String aboutDialogCredits();
+
+  @DefaultMessage("Open the help center")
+  @Description("Link in the About dialog to the help center")
+  String aboutDialogHelp();
+
+  @DefaultMessage("Close")
+  @Description("Close button of the About dialog")
+  String aboutDialogClose();
+
+  @DefaultMessage("Web simulator")
+  @Description("Menu item that opens the web simulator")
+  String simulatorMenuItem();
+
+  @DefaultMessage("Donate")
+  @Description("Button in the top bar that opens the donation page")
+  String donateButton();
+
   @DefaultMessage("Modern light")
   @Description("Option in User Interface Settings for the light Modern look")
   String modernLightTheme();

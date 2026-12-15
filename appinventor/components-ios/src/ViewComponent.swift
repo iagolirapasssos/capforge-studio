@@ -77,6 +77,72 @@ import Foundation
     }
   }
 
+  // CapForge: rounded corners, border and shadow for every visible component.
+  private var _cornerRadius: Int32 = 0
+  private var _borderWidth: Int32 = 0
+  private var _borderColor: Int32 = Int32(bitPattern: 0xFF444444)
+  private var _elevation: Int32 = 0
+
+  @objc open var CornerRadius: Int32 {
+    get {
+      return _cornerRadius
+    }
+    set(radius) {
+      _cornerRadius = max(0, radius)
+      applyDecoration()
+    }
+  }
+
+  @objc open var BorderWidth: Int32 {
+    get {
+      return _borderWidth
+    }
+    set(width) {
+      _borderWidth = max(0, width)
+      applyDecoration()
+    }
+  }
+
+  @objc open var BorderColor: Int32 {
+    get {
+      return _borderColor
+    }
+    set(color) {
+      _borderColor = color
+      applyDecoration()
+    }
+  }
+
+  @objc open var Elevation: Int32 {
+    get {
+      return _elevation
+    }
+    set(depth) {
+      _elevation = max(0, depth)
+      applyDecoration()
+    }
+  }
+
+  private func applyDecoration() {
+    guard _delegate != nil else {
+      return
+    }
+    let layer = view.layer
+    layer.cornerRadius = CGFloat(_cornerRadius)
+    layer.borderWidth = CGFloat(_borderWidth)
+    layer.borderColor = argbToColor(_borderColor).cgColor
+    if _elevation > 0 {
+      layer.masksToBounds = false
+      layer.shadowColor = UIColor.black.cgColor
+      layer.shadowOpacity = 0.25
+      layer.shadowRadius = CGFloat(_elevation)
+      layer.shadowOffset = CGSize(width: 0, height: CGFloat(_elevation) / 2)
+    } else {
+      layer.shadowOpacity = 0
+      view.clipsToBounds = _cornerRadius > 0
+    }
+  }
+
   @objc open var Visible: Bool {
     get {
       return _visible

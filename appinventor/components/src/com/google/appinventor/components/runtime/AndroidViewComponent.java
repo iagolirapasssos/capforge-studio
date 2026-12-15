@@ -6,7 +6,12 @@
 
 package com.google.appinventor.components.runtime;
 
+import android.graphics.Color;
+import android.graphics.Outline;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 
 import com.google.appinventor.components.annotations.DesignerProperty;
 import com.google.appinventor.components.annotations.PropertyCategory;
@@ -38,6 +43,13 @@ public abstract class AndroidViewComponent extends VisibleComponent {
 
   private int left = ComponentConstants.DEFAULT_X_Y;
   private int top = ComponentConstants.DEFAULT_X_Y;
+
+  // CapForge: rounded corners, border and shadow for every visible component.
+  private int cornerRadius = 0;
+  private int borderWidth = 0;
+  private int borderColor = COLOR_DKGRAY;
+  private int elevation = 0;
+  private boolean decorationApplied = false;
 
   /**
    * Creates a new AndroidViewComponent.
@@ -319,6 +331,140 @@ public abstract class AndroidViewComponent extends VisibleComponent {
   public void Top(int y) {
     this.top = y;
     container.setChildNeedsLayout(this);
+  }
+
+  /**
+   * Returns the radius of the `%type%`'s corners, in pixels.
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "Radius of the corners of the %type%, in pixels. 0 means square corners.")
+  public int CornerRadius() {
+    return cornerRadius;
+  }
+
+  /**
+   * Specifies the radius of the `%type%`'s corners, in pixels. 0 means square corners.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void CornerRadius(int radius) {
+    cornerRadius = Math.max(0, radius);
+    applyDecoration();
+  }
+
+  /**
+   * Returns the width of the `%type%`'s border, in pixels.
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "Width of the border around the %type%, in pixels. 0 means no border.")
+  public int BorderWidth() {
+    return borderWidth;
+  }
+
+  /**
+   * Specifies the width of the `%type%`'s border, in pixels. 0 means no border.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void BorderWidth(int width) {
+    borderWidth = Math.max(0, width);
+    applyDecoration();
+  }
+
+  /**
+   * Returns the color of the `%type%`'s border.
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "Color of the border around the %type%.")
+  public int BorderColor() {
+    return borderColor;
+  }
+
+  /**
+   * Specifies the color of the `%type%`'s border.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_COLOR,
+      defaultValue = Component.DEFAULT_VALUE_COLOR_DKGRAY)
+  @SimpleProperty
+  public void BorderColor(int color) {
+    borderColor = color;
+    applyDecoration();
+  }
+
+  /**
+   * Returns the shadow depth of the `%type%`, in pixels.
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "Depth of the shadow under the %type%, in pixels. 0 means no shadow.")
+  public int Elevation() {
+    return elevation;
+  }
+
+  /**
+   * Specifies the shadow depth of the `%type%`, in pixels. 0 means no shadow.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void Elevation(int depth) {
+    elevation = Math.max(0, depth);
+    applyDecoration();
+  }
+
+  /**
+   * Applies CornerRadius, BorderWidth, BorderColor and Elevation to the view.
+   * Subclasses that replace their background should call this again afterwards.
+   */
+  protected void applyDecoration() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+      return;
+    }
+    View view = getView();
+    if (view == null) {
+      return;
+    }
+    if (!decorationApplied && cornerRadius == 0 && borderWidth == 0 && elevation == 0) {
+      return;
+    }
+    decorationApplied = true;
+    final float density = view.getResources().getDisplayMetrics().density;
+    final float radius = cornerRadius * density;
+    if (cornerRadius > 0) {
+      view.setOutlineProvider(new ViewOutlineProvider() {
+        @Override
+        public void getOutline(View v, Outline outline) {
+          outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+        }
+      });
+      view.setClipToOutline(true);
+    } else {
+      view.setClipToOutline(false);
+      view.setOutlineProvider(elevation > 0 ? ViewOutlineProvider.BOUNDS
+          : ViewOutlineProvider.BACKGROUND);
+    }
+    view.setElevation(elevation * density);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      if (borderWidth > 0) {
+        GradientDrawable border = new GradientDrawable();
+        border.setColor(Color.TRANSPARENT);
+        border.setStroke(Math.max(1, Math.round(borderWidth * density)), borderColor);
+        border.setCornerRadius(radius);
+        view.setForeground(border);
+      } else {
+        view.setForeground(null);
+      }
+    }
+    view.invalidateOutline();
+    view.invalidate();
+  }
+
+  /**
+   * Returns the corner radius in pixels as set by the user (not scaled).
+   */
+  protected int getCornerRadius() {
+    return cornerRadius;
   }
 
   // Component implementation

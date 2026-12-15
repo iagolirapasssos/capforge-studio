@@ -962,6 +962,7 @@ Blockly.BlocklyEditor['cssRegistered'] = false;
  * @returns {Blockly.WorkspaceSvg} A newly created workspace
  */
 Blockly.BlocklyEditor['create'] = function(container, formName, useDarkTheme, readOnly, rtl) {
+  Blockly.applyBlockPalette(!!useDarkTheme);
   if (!Blockly.BlocklyEditor['cssRegistered']) {
     Blockly.BlocklyEditor['cssRegistered'] = true;
     try {
@@ -1008,7 +1009,7 @@ Blockly.BlocklyEditor['create'] = function(container, formName, useDarkTheme, re
       menu: true,
     },
     renderer: 'geras2_renderer',
-    theme: useDarkTheme ? Blockly.Themes.darkTheme : Blockly.Themes.ClassicTheme
+    theme: useDarkTheme ? Blockly.Themes.darkTheme : Blockly.Themes.capforgeLight
   };
   Blockly.common.setParentContainer(document.body);
   var workspace = Blockly.inject(container, options);

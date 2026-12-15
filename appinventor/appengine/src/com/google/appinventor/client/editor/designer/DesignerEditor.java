@@ -741,6 +741,17 @@ public abstract class DesignerEditor<S extends SourceNode, T extends MockDesigne
           }
         }
       }
+    } else if (event.getNativeKeyCode() == KeyCodes.KEY_DELETE && !palettePanel.shouldSuppressShortcuts()
+        && !isDeleteKeyTaken(event.getNativeEvent())) {
+      // The Delete key removes the selected component, like the Delete button.
+      MockComponent selectedComponent = root.getLastSelectedComponent();
+      if (selectedComponent != null && !selectedComponent.isForm()) {
+        SourceStructureExplorerItem item = selectedComponent.getSourceStructureExplorerItem();
+        if (item != null && item.canDelete()) {
+          event.preventDefault();
+          item.delete();
+        }
+      }
     } else if (event.getNativeKeyCode() == KeyCodes.KEY_T && !palettePanel.shouldSuppressShortcuts()) {
       SourceStructureBox.getSourceStructureBox().getSourceStructureExplorer().getTree().setFocus(true);
     } else if (event.getNativeKeyCode() == KeyCodes.KEY_P && !palettePanel.shouldSuppressShortcuts()) {
@@ -749,6 +760,25 @@ public abstract class DesignerEditor<S extends SourceNode, T extends MockDesigne
       AssetListBox.getAssetListBox().getAssetList().getTree().setFocus(true);
     }
   }
+
+  /**
+   * Whether a Delete key press belongs to something else: a field being typed
+   * in, the component tree (which handles it itself) or an open dialog.
+   */
+  private static native boolean isDeleteKeyTaken(com.google.gwt.dom.client.NativeEvent event)/*-{
+    if (event.defaultPrevented) return true;
+    var el = $doc.activeElement;
+    if (el) {
+      var tag = el.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable) return true;
+      if (el.closest && el.closest('.gwt-Tree')) return true;
+    }
+    var dialogs = $doc.querySelectorAll('.gwt-DialogBox, .ode-DialogBox, .gwt-PopupPanelGlass');
+    for (var i = 0; i < dialogs.length; i++) {
+      if (dialogs[i].offsetParent !== null) return true;
+    }
+    return false;
+  }-*/;
 
   /*
    * Encodes a component and its properties into a JSON encoded string.

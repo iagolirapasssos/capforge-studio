@@ -210,7 +210,7 @@ public class ShowBarcodeCommand extends ChainableCommand {
         FlowPanel warningPanel = new FlowPanel();
         warningPanel.setStyleName("ode-HorizontalLayout");
         HTML warningLabel = new HTML(MESSAGES.barcodeWarning2(
-            "<a href=\"" + "http://appinventor.mit.edu/explore/ai2/share.html" +
+            "<a href=\"" + "help.html#share" +
                 "\" target=\"_blank\">",
             "</a>"));
         warningLabel.setWordWrap(true);

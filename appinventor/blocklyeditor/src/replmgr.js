@@ -1995,6 +1995,31 @@ Blockly.ReplMgr.putAsset = function(projectid, filename, blob, success, fail, fo
         return false;
     if (!force && (top.ReplState.state != this.rsState.ASSET && top.ReplState.state != this.rsState.CONNECTED))
         return false;           // We didn't really do anything
+    if (!force && top.AILocal && top.ReplState.android && top.ReplState.hasfetchassets) {
+        // CapForge Studio keeps the project in the browser, so there is no server
+        // for the Companion to download assets from. Send the asset itself, in
+        // Base64 pieces, over the WebRTC data channel.
+        var bytes = top.AILocal.getBytes(projectid, filename) || top.AILocal.getBytes(Number(projectid), filename);
+        if (!bytes) {
+            console.log("putAsset: no local copy of " + filename);
+            top.AssetManager_markAssetTransferred(filename);
+            return true;
+        }
+        var CHUNK = 36000;  // 48000 characters of Base64 per message
+        var quoted = JSON.stringify(String(filename));
+        this.putYail();
+        var total = Math.max(1, Math.ceil(bytes.length / CHUNK));
+        for (var part = 0; part < total; part++) {
+            var piece = bytes.subarray(part * CHUNK, Math.min(bytes.length, (part + 1) * CHUNK));
+            var bin = '';
+            for (var j = 0; j < piece.length; j += 8192) {
+                bin += String.fromCharCode.apply(null, piece.subarray(j, Math.min(piece.length, j + 8192)));
+            }
+            this.putYail.putAsset("(AssetFetcher:receiveAssetChunk " + quoted + " \"" + btoa(bin) + "\" " +
+                (part === 0 ? "#t" : "#f") + " " + (part === total - 1 ? "#t" : "#f") + ")");
+        }
+        return true;
+    }
     if (!force && top.ReplState.hasfetchassets) {               // Force is only used for updating the emulator
                                                          // Only android has AssetFetcher:fetchAssets working
         // Note: We only use the passed in callback if we are updating

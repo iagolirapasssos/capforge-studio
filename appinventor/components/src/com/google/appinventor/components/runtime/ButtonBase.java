@@ -259,7 +259,10 @@ public abstract class ButtonBase extends TouchComponent<android.widget.Button>
     // If there is no background image,
     // the appearance depends solely on the background color and shape.
     if (backgroundImageDrawable == null) {
-      if (shape == Component.BUTTON_SHAPE_DEFAULT) {
+      if (shape == Component.BUTTON_SHAPE_DEFAULT && getCornerRadius() > 0) {
+        // CapForge: a default button with a corner radius gets a flat rounded shape.
+        setShape();
+      } else if (shape == Component.BUTTON_SHAPE_DEFAULT) {
         if (backgroundColor == Component.COLOR_DEFAULT) {
           // If there is no background image and color is default,
           // restore original 3D bevel appearance.
@@ -318,6 +321,7 @@ public abstract class ButtonBase extends TouchComponent<android.widget.Button>
         ViewUtil.setBackgroundImage(view, new BitmapDrawable(result));
       }
     }
+    applyDecoration();
   }
 
   private Drawable getSafeBackgroundDrawable() {
@@ -365,6 +369,11 @@ public abstract class ButtonBase extends TouchComponent<android.widget.Button>
       case Component.BUTTON_SHAPE_OVAL:
         drawable.setShape(new OvalShape());
         break;
+      case Component.BUTTON_SHAPE_DEFAULT: {
+        float r = getCornerRadius() * view.getResources().getDisplayMetrics().density;
+        drawable.setShape(new RoundRectShape(new float[] {r, r, r, r, r, r, r, r}, null, null));
+        break;
+      }
       default:
         throw new IllegalArgumentException();
     }

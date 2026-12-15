@@ -153,6 +153,18 @@ A `FeatureCollection` groups one or more map features together. Any events that 
 
 {:.properties}
 
+{:id="FeatureCollection.BorderColor" .color} *BorderColor*
+: Specifies the color of the `FeatureCollection`'s border.
+
+{:id="FeatureCollection.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `FeatureCollection`'s border, in pixels. 0 means no border.
+
+{:id="FeatureCollection.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `FeatureCollection`'s corners, in pixels. 0 means square corners.
+
+{:id="FeatureCollection.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `FeatureCollection`, in pixels. 0 means no shadow.
+
 {:id="FeatureCollection.Features" .list .bo} *Features*
 : Gets the list of features attached to the `FeatureCollection` (without regard to the value of the
  feature's `Visible`{:.getter.block} property). This list also includes any features created on
@@ -387,6 +399,12 @@ A two-dimensional container that renders map tiles in the background and allows 
 
 {:.properties}
 
+{:id="Map.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Map`'s border.
+
+{:id="Map.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Map`'s border, in pixels. 0 means no border.
+
 {:id="Map.BoundingBox" .list .bo} *BoundingBox*
 : Sets or gets the current boundary for the map's drawn view. The value is a list of lists
  containing the northwest and southeast coordinates of the current view in the form
@@ -401,10 +419,16 @@ A two-dimensional container that renders map tiles in the background and allows 
  [`PanTo`](#Map.PanTo) with numerical latitude and longitude rather than convert
  to the string representation for use with this property.
 
+{:id="Map.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Map`'s corners, in pixels. 0 means square corners.
+
 {:id="Map.CustomUrl" .text} *CustomUrl*
 : Update the custom URL of the base tile layer in use by the map.
  e.g. https://tile.openstreetmap.org/{z}/{x}/{y}.png
  e.g. https://example.com/geoserver/gwc/service/tms/1.0.0/workspace:layername
+
+{:id="Map.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Map`, in pixels. 0 means no shadow.
 
 {:id="Map.EnablePan" .boolean} *EnablePan*
 : Enables or disables the ability of the user to move the Map.

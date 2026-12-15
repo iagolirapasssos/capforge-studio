@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador web · CapForge Studio</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root {
+  --bg: #eef1f6; --panel: #ffffff; --text: #1d2433; --muted: #5d6779; --line: #d9dee8;
+  --accent: #3b6cf6; --accent-text: #ffffff; --warn-bg: #fff6e0; --warn-text: #7a5300;
+  --phone: #11151d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --panel: #1b2029; --text: #e7eaf0; --muted: #9aa3b5; --line: #2c3340;
+    --accent: #6d93ff; --accent-text: #0b1020; --warn-bg: #3a2f12; --warn-text: #ffd98a;
+    --phone: #05070a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --panel: #1b2029; --text: #e7eaf0; --muted: #9aa3b5; --line: #2c3340;
+  --accent: #6d93ff; --accent-text: #0b1020; --warn-bg: #3a2f12; --warn-text: #ffd98a;
+  --phone: #05070a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header.bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header.bar img { width: 28px; height: 28px; border-radius: 7px; }
+header.bar h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header.bar .proj { color: var(--muted); }
+header.bar .grow { flex: 1; }
+select, button.tool { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button.tool.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+main { display: flex; gap: 24px; padding: 24px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+.phone { width: 380px; max-width: 100%; height: 760px; max-height: calc(100vh - 120px); min-height: 520px; background: var(--phone); border-radius: 38px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.25); position: relative; }
+.screen { width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #fff; display: flex; flex-direction: column; position: relative; color: #000; }
+.statusbar { height: 26px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 12px; font-weight: 600; }
+.titlebar { flex: none; padding: 12px 16px; font-size: 18px; font-weight: 600; color: #fff; }
+.content { flex: 1; overflow: auto; display: flex; flex-direction: column; position: relative; }
+.side { width: 320px; max-width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.side h2 { font-size: 14px; margin: 0 0 8px; }
+.side p { margin: 0 0 10px; color: var(--muted); }
+#log { max-height: 340px; overflow: auto; font-size: 12.5px; }
+#log div { padding: 6px 8px; border-radius: 8px; margin-bottom: 6px; background: var(--bg); }
+#log div.warn { background: var(--warn-bg); color: var(--warn-text); }
+.empty { padding: 40px 24px; text-align: center; color: var(--muted); }
+
+/* App components */
+.c { position: relative; }
+.c-hidden { display: none !important; }
+.btn { appearance: none; border: 0; margin: 4px; padding: 10px 18px; border-radius: 12px; background: #e8ebf2; color: #1d2433; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.08); transition: transform .06s, filter .15s; background-size: cover; background-position: center; }
+.btn:active { transform: scale(.97); filter: brightness(.95); }
+.btn:disabled { opacity: .5; cursor: default; }
+.lbl { margin: 2px 4px; white-space: pre-wrap; word-break: break-word; }
+.tb { margin: 4px; padding: 10px 12px; border: 1px solid #c9cfdb; border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: #111; }
+.tb:focus { outline: 2px solid #3b6cf6; outline-offset: 0; border-color: transparent; }
+textarea.tb { resize: vertical; min-height: 70px; }
+.chk { margin: 4px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.chk input { width: 18px; height: 18px; accent-color: #3b6cf6; }
+.sw { margin: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; user-select: none; }
+.sw .track { width: 44px; height: 26px; border-radius: 13px; background: #c4c9d4; position: relative; transition: background .15s; flex: none; }
+.sw .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
+.sw.on .track { background: #3b6cf6; }
+.sw.on .track::after { left: 21px; }
+.sld { margin: 8px 4px; accent-color: #3b6cf6; }
+.img { display: block; max-width: 100%; object-fit: contain; }
+.img.placeholder { width: 80px; height: 80px; background: #e8ebf2; border-radius: 10px; }
+.arr { display: flex; min-width: 0; }
+.arr.h { flex-direction: row; }
+.arr.v { flex-direction: column; }
+.arr.scroll.h { overflow-x: auto; }
+.arr.scroll.v { overflow-y: auto; }
+.lv { margin: 0; padding: 0; list-style: none; overflow: auto; }
+.lv li { padding: 12px 16px; border-bottom: 1px solid rgba(127,127,127,.2); cursor: pointer; }
+.lv li.sel { background: rgba(59,108,246,.12); }
+.lv .filter { margin: 6px; }
+.web { border: 0; width: 100%; min-height: 200px; background: #fff; }
+.unsupported { margin: 4px; padding: 8px 10px; border: 1px dashed #b5bccb; border-radius: 10px; color: #5d6779; font-size: 12px; }
+.toast { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: rgba(20,24,32,.92); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 13px; max-width: 85%; text-align: center; z-index: 30; pointer-events: none; }
+.dialog-back { position: absolute; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 40; }
+.dialog { background: #fff; color: #111; border-radius: 18px; padding: 20px; width: 84%; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.dialog h3 { margin: 0 0 8px; font-size: 17px; }
+.dialog p { margin: 0 0 14px; white-space: pre-wrap; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.dialog button { border: 0; background: none; color: #3b6cf6; font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.dialog input { width: 100%; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <img src="static/images/capforge-icon.svg" alt="">
+  <h1 id="title">Simulador web</h1>
+  <span class="proj" id="projName"></span>
+  <span class="grow"></span>
+  <label for="screenSel" id="screenLbl">Tela</label>
+  <select id="screenSel"></select>
+  <button class="tool primary" id="restart">Reiniciar</button>
+</header>
+<main>
+  <div class="phone"><div class="screen" id="screen"><div class="empty" id="loading">Carregando…</div></div></div>
+  <aside class="side">
+    <h2 id="logTitle">Avisos</h2>
+    <p id="logHelp">O simulador mostra as telas e roda os blocos mais comuns. Sensores, Bluetooth, câmera e extensões só funcionam no CapForge Companion.</p>
+    <div id="log"></div>
+  </aside>
+</main>
+<script src="static/js/ai-local-store.js"></script>
+<script src="static/js/ai-simulator.js"></script>
+</body>
+</html>

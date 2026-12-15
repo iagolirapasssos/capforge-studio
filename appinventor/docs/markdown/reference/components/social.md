@@ -47,11 +47,23 @@ A button that, when clicked on, displays a list of the contacts to choose among.
  integer.  If an [`Image`](#ContactPicker.Image) has been set, the color
  change will not be visible until the [`Image`](#ContactPicker.Image) is removed.
 
+{:id="ContactPicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `ContactPicker`'s border.
+
+{:id="ContactPicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `ContactPicker`'s border, in pixels. 0 means no border.
+
 {:id="ContactPicker.ContactName" .text .ro .bo} *ContactName*
 : Returns the full name of the selected contact, or the empty string if a name is unavailable.
 
 {:id="ContactPicker.ContactUri" .text .ro .bo} *ContactUri*
 : Returns a URI that specifies the location of the contact on the device.
+
+{:id="ContactPicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `ContactPicker`'s corners, in pixels. 0 means square corners.
+
+{:id="ContactPicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `ContactPicker`, in pixels. 0 means no shadow.
 
 {:id="ContactPicker.EmailAddress" .text .ro .bo} *EmailAddress*
 : Returns the primary email address of the selected contact, or the empty string if an email
@@ -205,6 +217,18 @@ An `EmailPicker` is a kind of text box. If the user begins entering the name or 
 {:id="EmailPicker.BackgroundColor" .color} *BackgroundColor*
 : The background color of the `EmailPicker``. You can choose a color by name in the Designer or in
  the Blocks Editor. The default background color is 'default' (shaded 3-D look).
+
+{:id="EmailPicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `EmailPicker`'s border.
+
+{:id="EmailPicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `EmailPicker`'s border, in pixels. 0 means no border.
+
+{:id="EmailPicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `EmailPicker`'s corners, in pixels. 0 means square corners.
+
+{:id="EmailPicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `EmailPicker`, in pixels. 0 means no shadow.
 
 {:id="EmailPicker.Enabled" .boolean} *Enabled*
 : If set, user can enter text into the `EmailPicker`.
@@ -391,11 +415,23 @@ A button that, when clicked on, displays a list of the contacts' phone numbers t
  integer.  If an [`Image`](#PhoneNumberPicker.Image) has been set, the color
  change will not be visible until the [`Image`](#PhoneNumberPicker.Image) is removed.
 
+{:id="PhoneNumberPicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `PhoneNumberPicker`'s border.
+
+{:id="PhoneNumberPicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `PhoneNumberPicker`'s border, in pixels. 0 means no border.
+
 {:id="PhoneNumberPicker.ContactName" .text .ro .bo} *ContactName*
 : Returns the full name of the selected contact, or the empty string if a name is unavailable.
 
 {:id="PhoneNumberPicker.ContactUri" .text .ro .bo} *ContactUri*
 : Returns a URI that specifies the location of the contact on the device.
+
+{:id="PhoneNumberPicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `PhoneNumberPicker`'s corners, in pixels. 0 means square corners.
+
+{:id="PhoneNumberPicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `PhoneNumberPicker`, in pixels. 0 means no shadow.
 
 {:id="PhoneNumberPicker.EmailAddress" .text .ro .bo} *EmailAddress*
 : Returns the primary email address of the selected contact, or the empty string if an email

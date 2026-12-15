@@ -34,9 +34,21 @@ The Chart component plots data originating from it's attached Data components. F
 : Specifies the chart's background color as an alpha-red-green-blue
  integer.
 
+{:id="Chart.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Chart`'s border.
+
+{:id="Chart.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Chart`'s border, in pixels. 0 means no border.
+
+{:id="Chart.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Chart`'s corners, in pixels. 0 means square corners.
+
 {:id="Chart.Description" .text} *Description*
 : Specifies the text displayed by the description label inside the Chart.
  Specifying an empty string ("") will not display any label.
+
+{:id="Chart.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Chart`, in pixels. 0 means no shadow.
 
 {:id="Chart.GridEnabled" .boolean} *GridEnabled*
 : Changes the visibility of the Chart's grid, if the

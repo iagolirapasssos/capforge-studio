@@ -22,6 +22,9 @@
       <g:FlowPanel styleName="ode-TopPanelAccount">
         <g:Label text="{messages.readOnlyMode}" styleName="ode-TopPanelWarningLabel"
                  ui:field="readOnly"/>
+        <!-- Donation -->
+        <g:Anchor styleName="ode-DonateButton" href="https://buy.stripe.com/14A8wO2Efb9teHd2JK04802"
+                  target="_blank" text="{messages.donateButton}" title="{messages.donateButton}"/>
         <!-- Help Menu -->
         <ai:DropDownButton name="Help" caption="{messages.helpTabName}" styleName="ode-TopPanelButton"
                            ui:field="helpDropDown" align="right" icon="help">

@@ -6,12 +6,14 @@
 
 package com.google.appinventor.client.actions;
 
-import com.google.appinventor.client.Ode;
+import com.google.appinventor.client.TopPanel;
 import com.google.gwt.user.client.Command;
+import com.google.gwt.user.client.Window;
 
 public class ShowSplashAction implements Command {
   @Override
   public void execute() {
-    Ode.getInstance().showWelcomeDialog();
+    // CapForge Studio: the welcome page is part of our own help center.
+    Window.open("help.html#welcome", TopPanel.WINDOW_OPEN_LOCATION, TopPanel.WINDOW_OPEN_FEATURES);
   }
 }

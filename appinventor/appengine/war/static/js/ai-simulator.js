@@ -1,0 +1,1496 @@
+// -*- mode: javascript; js-indent-level: 2; -*-
+// Copyright 2026 the App Inventor CapForge edition contributors
+// Released under the Apache License, Version 2.0
+// http://www.apache.org/licenses/LICENSE-2.0
+
+/**
+ * Web simulator for CapForge Studio.
+ *
+ * Reads a project's screens (.scm) and blocks (.bky) from the browser storage
+ * kept by ai-local-store.js, draws the components with HTML and runs the
+ * blocks with a small interpreter. It covers the common blocks (control,
+ * logic, math, text, lists, colors, variables, procedures) and the most used
+ * components. Anything else is reported in the side panel instead of failing.
+ */
+(function() {
+  'use strict';
+
+  // ---------------------------------------------------------------- i18n
+  var LANG = (function() {
+    var l = (new URLSearchParams(location.search).get('locale') || navigator.language || 'en').toLowerCase();
+    if (l.indexOf('pt') === 0) return 'pt';
+    if (l.indexOf('es') === 0) return 'es';
+    return 'en';
+  })();
+  var T = {
+    pt: {
+      title: 'Simulador web', screen: 'Tela', restart: 'Reiniciar', warnings: 'Avisos',
+      help: 'O simulador mostra as telas e roda os blocos mais comuns. Sensores, Bluetooth, câmera e extensões só funcionam no CapForge Companion.',
+      noProject: 'Abra o simulador pelo menu Conectar do CapForge Studio, com um projeto aberto.',
+      notFound: 'Projeto não encontrado neste navegador.',
+      noScreen: 'A tela "%s" não foi encontrada.',
+      unsupportedBlock: 'O bloco "%s" ainda não roda no simulador.',
+      unsupportedComp: '%s (%s) não é simulado. Use o CapForge Companion para testá-lo.',
+      unsupportedMethod: 'O método %s.%s ainda não roda no simulador.',
+      runtimeError: 'Erro ao rodar os blocos: %s',
+      loopLimit: 'Um laço passou de 100 mil repetições e foi interrompido.',
+      ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.'
+    },
+    es: {
+      title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', warnings: 'Avisos',
+      help: 'El simulador muestra las pantallas y ejecuta los bloques más comunes. Sensores, Bluetooth, cámara y extensiones solo funcionan en CapForge Companion.',
+      noProject: 'Abre el simulador desde el menú Conectar de CapForge Studio, con un proyecto abierto.',
+      notFound: 'Proyecto no encontrado en este navegador.',
+      noScreen: 'No se encontró la pantalla "%s".',
+      unsupportedBlock: 'El bloque "%s" todavía no funciona en el simulador.',
+      unsupportedComp: '%s (%s) no se simula. Usa CapForge Companion para probarlo.',
+      unsupportedMethod: 'El método %s.%s todavía no funciona en el simulador.',
+      runtimeError: 'Error al ejecutar los bloques: %s',
+      loopLimit: 'Un bucle superó 100 mil repeticiones y se detuvo.',
+      ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.'
+    },
+    en: {
+      title: 'Web simulator', screen: 'Screen', restart: 'Restart', warnings: 'Notes',
+      help: 'The simulator shows your screens and runs the common blocks. Sensors, Bluetooth, the camera and extensions only work in the CapForge Companion.',
+      noProject: 'Open the simulator from the Connect menu of CapForge Studio, with a project open.',
+      notFound: 'Project not found in this browser.',
+      noScreen: 'Screen "%s" was not found.',
+      unsupportedBlock: 'The "%s" block does not run in the simulator yet.',
+      unsupportedComp: '%s (%s) is not simulated. Use the CapForge Companion to test it.',
+      unsupportedMethod: 'The %s.%s method does not run in the simulator yet.',
+      runtimeError: 'Error while running the blocks: %s',
+      loopLimit: 'A loop went past 100,000 repetitions and was stopped.',
+      ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.'
+    }
+  }[LANG];
+  function fmt(s) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return s.replace(/%s/g, function() { return String(args.shift()); });
+  }
+
+  // ---------------------------------------------------------------- page
+  var $ = function(id) { return document.getElementById(id); };
+  $('title').textContent = T.title;
+  $('screenLbl').textContent = T.screen;
+  $('restart').textContent = T.restart;
+  $('logTitle').textContent = T.warnings;
+  $('logHelp').textContent = T.help;
+  document.title = T.title + ' · CapForge Studio';
+  try {
+    var theme = localStorage.getItem('capforge.sim.theme');
+    if (theme) document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {}
+
+  var warned = {};
+  function log(msg, warn) {
+    var key = (warn ? 'w:' : 'i:') + msg;
+    if (warn && warned[key]) return;
+    warned[key] = true;
+    var d = document.createElement('div');
+    if (warn) d.className = 'warn';
+    d.textContent = msg;
+    $('log').appendChild(d);
+  }
+
+  var params = new URLSearchParams(location.search);
+  var pid = params.get('project');
+  var assetUrls = {};
+  var project = null;
+  var screens = {};   // name -> {scm, bky}
+  var screenStack = [];
+  var current = null; // running screen state
+
+  // ---------------------------------------------------------------- values
+  function isList(v) { return Array.isArray(v); }
+  function toNum(v) {
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    var s = String(v).trim();
+    if (s === '') return NaN;
+    var n = Number(s);
+    return n;
+  }
+  function num(v) {
+    var n = toNum(v);
+    if (isNaN(n)) throw new SimError('"' + show(v) + '" ≠ número');
+    return n;
+  }
+  function bool(v) {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'string') return v.toLowerCase() === 'true';
+    return !!v;
+  }
+  function show(v) {
+    if (v === undefined || v === null) return '';
+    if (typeof v === 'boolean') return v ? 'true' : 'false';
+    if (typeof v === 'number') {
+      if (Number.isInteger(v)) return String(v);
+      return String(Math.round(v * 1e6) / 1e6);
+    }
+    if (isList(v)) return '(' + v.map(function(x) {
+      return isList(x) ? show(x) : (typeof x === 'string' && /\s/.test(x) ? '"' + x + '"' : show(x));
+    }).join(' ') + ')';
+    if (v && v.__component) return v.name;
+    return String(v);
+  }
+  function str(v) { return show(v); }
+  function equal(a, b) {
+    var na = toNum(a), nb = toNum(b);
+    if (typeof a !== 'boolean' && typeof b !== 'boolean' && !isNaN(na) && !isNaN(nb) &&
+        !isList(a) && !isList(b)) return na === nb;
+    if (isList(a) && isList(b)) {
+      if (a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (!equal(a[i], b[i])) return false;
+      return true;
+    }
+    if (a && a.__component) return a === b;
+    return show(a) === show(b);
+  }
+  function SimError(msg) { this.message = msg; }
+  function StopLoop() {}
+  function ReturnSignal(v) { this.value = v; }
+
+  // Colors are ARGB integers, like on the phone.
+  function parseColor(s) {
+    if (s === undefined || s === null || s === '') return null;
+    if (typeof s === 'number') return s;
+    s = String(s);
+    if (s.indexOf('&H') === 0) return parseInt(s.substring(2), 16) | 0;
+    if (s.charAt(0) === '#') {
+      var h = s.substring(1);
+      if (h.length === 6) h = 'FF' + h;
+      else if (h.length === 8) h = h.substring(6) + h.substring(0, 6);
+      return parseInt(h, 16) | 0;
+    }
+    var n = toNum(s);
+    return isNaN(n) ? null : (n | 0);
+  }
+  function css(c) {
+    if (c === null || c === undefined) return '';
+    c = c >>> 0;
+    var a = (c >>> 24) & 255, r = (c >>> 16) & 255, g = (c >>> 8) & 255, b = c & 255;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + (a / 255).toFixed(3) + ')';
+  }
+  function isNone(c) { return c === null || c === undefined || ((c >>> 24) === 0 && c !== -16777216 && (c >>> 0) === 0); }
+
+  // ---------------------------------------------------------------- load
+  function fail(msg) {
+    $('screen').innerHTML = '';
+    var d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = msg;
+    $('screen').appendChild(d);
+  }
+
+  function assetUrl(name) {
+    if (!name) return '';
+    name = String(name);
+    if (/^(https?:|data:|blob:)/.test(name)) return name;
+    if (assetUrls[name]) return assetUrls[name];
+    var bytes = window.AILocal.getBytes(pid, 'assets/' + name);
+    if (!bytes) return '';
+    var url = URL.createObjectURL(new Blob([bytes], {type: window.AILocal.mimeType ? window.AILocal.mimeType(name) : ''}));
+    assetUrls[name] = url;
+    return url;
+  }
+
+  function parseScm(text) {
+    var start = text.indexOf('{');
+    var end = text.lastIndexOf('}');
+    return JSON.parse(text.substring(start, end + 1));
+  }
+
+  function load() {
+    if (!pid) { fail(T.noProject); return; }
+    window.AILocal.ready.then(function() {
+      project = window.AILocal.getProject(pid) || window.AILocal.getProject(Number(pid));
+      if (!project) { fail(T.notFound); return; }
+      pid = project.id;
+      $('projName').textContent = project.name;
+      window.AILocal.listFiles(pid).forEach(function(path) {
+        var m = /(?:^|\/)([^\/]+)\.(scm|bky)$/.exec(path);
+        if (!m || path.indexOf('src/') !== 0) return;
+        screens[m[1]] = screens[m[1]] || {};
+        screens[m[1]][m[2]] = window.AILocal.getText(pid, path);
+      });
+      var names = Object.keys(screens).filter(function(n) { return screens[n].scm; });
+      names.sort(function(a, b) { return a === 'Screen1' ? -1 : b === 'Screen1' ? 1 : a.localeCompare(b); });
+      var sel = $('screenSel');
+      names.forEach(function(n) {
+        var o = document.createElement('option');
+        o.value = o.textContent = n;
+        sel.appendChild(o);
+      });
+      var first = params.get('screen');
+      if (!first || !screens[first]) first = names[0];
+      sel.value = first;
+      sel.onchange = function() { screenStack = []; openScreen(sel.value, ''); };
+      $('restart').onclick = function() { screenStack = []; openScreen(sel.value, ''); };
+      openScreen(first, '');
+      log(fmt(T.started, first));
+    }).catch(function(e) { fail(String(e && e.message || e)); });
+  }
+
+  // ---------------------------------------------------------------- screen
+  function openScreen(name, startValue) {
+    var s = screens[name];
+    if (!s || !s.scm) { log(fmt(T.noScreen, name), true); return; }
+    if (current) stopScreen(current);
+    $('screenSel').value = name;
+    var form = parseScm(s.scm).Properties;
+    var st = {
+      name: name, startValue: startValue, comps: {}, events: {}, procs: {}, globals: {},
+      timers: [], root: null, form: null
+    };
+    current = st;
+    buildUi(st, form);
+    if (s.bky) {
+      try { loadBlocks(st, s.bky); } catch (e) { log(fmt(T.runtimeError, e.message || e), true); }
+    }
+    fire(st.form, 'Initialize', []);
+    st.comps && Object.keys(st.comps).forEach(function(k) {
+      var c = st.comps[k];
+      if (c.type === 'Clock') c.syncTimer();
+    });
+  }
+
+  function stopScreen(st) {
+    Object.keys(st.comps).forEach(function(k) {
+      var c = st.comps[k];
+      if (c.stop) c.stop();
+    });
+  }
+
+  function lengthCss(v, horizontal) {
+    if (v === undefined || v === null || v === '') return null;
+    var n = Number(v);
+    if (n === -1) return null; // automatic
+    if (n === -2) return 'fill';
+    if (n <= -1000) return (-n - 1000) + '%';
+    if (n >= 0) return n + 'px';
+    return null;
+  }
+
+  function applySize(c) {
+    var el = c.el, p = c.props, parentDir = c.parent ? c.parent.dir : 'v';
+    var w = lengthCss(p.Width), h = lengthCss(p.Height);
+    if (!w && (c.type === 'ListView' || c.type === 'WebViewer')) w = 'fill';
+    el.style.flex = '';
+    el.style.alignSelf = '';
+    if (w === 'fill') {
+      if (parentDir === 'h') { el.style.flex = '1 1 0'; el.style.minWidth = '0'; }
+      else el.style.alignSelf = 'stretch';
+      el.style.width = '';
+    } else {
+      el.style.width = w ? 'calc(' + w + ' - 8px)' : '';
+      if (w && w.indexOf('%') < 0) el.style.width = w;
+    }
+    if (h === 'fill') {
+      if (parentDir === 'v') { el.style.flex = (el.style.flex ? el.style.flex : '1 1 0'); el.style.minHeight = '0'; }
+      else el.style.alignSelf = 'stretch';
+      el.style.height = '';
+    } else {
+      el.style.height = h || '';
+    }
+  }
+
+  function applyDecoration(c) {
+    var p = c.props, el = c.el;
+    var r = Number(p.CornerRadius || 0), bw = Number(p.BorderWidth || 0), e = Number(p.Elevation || 0);
+    if (r > 0) { el.style.borderRadius = r + 'px'; el.style.overflow = 'hidden'; }
+    else if (c.decorated) { el.style.borderRadius = ''; }
+    if (bw > 0) {
+      var bc = parseColor(p.BorderColor);
+      el.style.boxShadow = 'inset 0 0 0 ' + bw + 'px ' + css(bc === null ? 0xFF444444 | 0 : bc) +
+        (e > 0 ? ', 0 ' + (e / 2) + 'px ' + (2 * e) + 'px rgba(0,0,0,.28)' : '');
+    } else if (e > 0) {
+      el.style.boxShadow = '0 ' + (e / 2) + 'px ' + (2 * e) + 'px rgba(0,0,0,.28)';
+    } else if (c.decorated) {
+      el.style.boxShadow = '';
+    }
+    c.decorated = r > 0 || bw > 0 || e > 0;
+  }
+
+  function applyFont(c, el) {
+    var p = c.props;
+    el = el || c.el;
+    if (p.FontSize !== undefined) el.style.fontSize = (Number(p.FontSize) || 14) + 'px';
+    el.style.fontWeight = bool(p.FontBold) ? '700' : '';
+    el.style.fontStyle = bool(p.FontItalic) ? 'italic' : '';
+    var tc = parseColor(p.TextColor);
+    el.style.color = (tc !== null && (tc >>> 0) !== 0) ? css(tc) : '';
+    var ta = p.TextAlignment;
+    if (ta !== undefined) el.style.textAlign = ({'0': 'left', '1': 'center', '2': 'right'})[String(ta)] || '';
+  }
+
+  function applyBackground(c) {
+    var bg = parseColor(c.props.BackgroundColor);
+    if (bg !== null && (bg >>> 0) !== 0) c.el.style.backgroundColor = css(bg);
+    else c.el.style.backgroundColor = '';
+  }
+
+  function applyArrangementAlign(c) {
+    var p = c.props, el = c.inner || c.el;
+    var ah = String(p.AlignHorizontal || '1'), av = String(p.AlignVertical || '1');
+    var hmap = {'1': 'flex-start', '3': 'center', '2': 'flex-end'};
+    var vmap = {'1': 'flex-start', '2': 'center', '3': 'flex-end'};
+    if (c.dir === 'h') { el.style.justifyContent = hmap[ah] || ''; el.style.alignItems = vmap[av] || ''; }
+    else { el.style.alignItems = hmap[ah] || ''; el.style.justifyContent = vmap[av] || ''; }
+  }
+
+  var VISIBLE = {
+    Button: 1, Label: 1, TextBox: 1, PasswordTextBox: 1, EmailPicker: 1, CheckBox: 1, Switch: 1,
+    Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
+    HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
+    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1
+  };
+  var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1};
+
+  function buildUi(st, form) {
+    var screen = $('screen');
+    screen.innerHTML = '';
+    var status = document.createElement('div');
+    status.className = 'statusbar';
+    status.innerHTML = '<span>9:41</span><span>●●●</span>';
+    screen.appendChild(status);
+    var titleBar = document.createElement('div');
+    titleBar.className = 'titlebar';
+    screen.appendChild(titleBar);
+    var content = document.createElement('div');
+    content.className = 'content';
+    screen.appendChild(content);
+
+    var formComp = makeComponent(st, form, null);
+    formComp.el = content;
+    formComp.inner = content;
+    formComp.dir = 'v';
+    formComp.titleBar = titleBar;
+    formComp.statusBar = status;
+    st.form = formComp;
+    st.root = screen;
+    refreshForm(formComp);
+    (form.$Components || []).forEach(function(child) { addChild(st, formComp, child); });
+  }
+
+  function refreshForm(f) {
+    var p = f.props;
+    var primary = parseColor(p.PrimaryColor);
+    if (primary === null || (primary >>> 0) === 0) primary = 0xFF3B6CF6 | 0;
+    f.titleBar.style.background = css(primary);
+    f.statusBar.style.background = css(parseColor(p.PrimaryColorDark) || primary);
+    f.statusBar.style.color = '#fff';
+    f.titleBar.textContent = p.Title !== undefined ? p.Title : f.name;
+    f.titleBar.style.display = (p.TitleVisible === 'False' || p.TitleVisible === false) ? 'none' : '';
+    var bg = parseColor(p.BackgroundColor);
+    f.el.style.backgroundColor = (bg !== null && (bg >>> 0) !== 0) ? css(bg) : '#ffffff';
+    if (p.BackgroundImage) {
+      f.el.style.backgroundImage = 'url("' + assetUrl(p.BackgroundImage) + '")';
+      f.el.style.backgroundSize = 'cover';
+    } else f.el.style.backgroundImage = '';
+    applyArrangementAlign(f);
+    if (p.Scrollable === 'True' || p.Scrollable === true) f.el.style.overflowY = 'auto';
+  }
+
+  function makeComponent(st, def, parent) {
+    var props = {};
+    Object.keys(def).forEach(function(k) { if (k.charAt(0) !== '$') props[k] = def[k]; });
+    var c = {__component: true, name: def.$Name, type: def.$Type, props: props, parent: parent};
+    st.comps[c.name] = c;
+    return c;
+  }
+
+  function addChild(st, parent, def) {
+    var c = makeComponent(st, def, parent);
+    var type = c.type;
+    if (NONVISIBLE[type]) { setupNonVisible(st, c); return c; }
+    if (!VISIBLE[type]) {
+      var u = document.createElement('div');
+      u.className = 'unsupported c';
+      u.textContent = c.name + ' · ' + type;
+      c.el = u;
+      (parent.inner || parent.el).appendChild(u);
+      if (def.$Components) log(fmt(T.unsupportedComp, c.name, type), true);
+      else log(fmt(T.unsupportedComp, c.name, type), true);
+      return c;
+    }
+    buildVisible(st, c);
+    (parent.inner || parent.el).appendChild(c.el);
+    (def.$Components || []).forEach(function(child) { addChild(st, c, child); });
+    refresh(c);
+    return c;
+  }
+
+  function buildVisible(st, c) {
+    var t = c.type, el;
+    switch (t) {
+      case 'Button':
+      case 'ListPicker':
+        el = document.createElement('button');
+        el.className = 'btn c';
+        el.addEventListener('click', function() {
+          if (t === 'ListPicker') { fire(c, 'BeforePicking', []); openPicker(c); }
+          else fire(c, 'Click', []);
+        });
+        el.addEventListener('contextmenu', function(e) { e.preventDefault(); fire(c, 'LongClick', []); });
+        el.addEventListener('pointerdown', function() { fire(c, 'TouchDown', []); });
+        el.addEventListener('pointerup', function() { fire(c, 'TouchUp', []); });
+        break;
+      case 'Label':
+        el = document.createElement('div');
+        el.className = 'lbl c';
+        break;
+      case 'TextBox':
+      case 'PasswordTextBox':
+      case 'EmailPicker':
+        el = document.createElement(t === 'TextBox' && bool(c.props.MultiLine) ? 'textarea' : 'input');
+        if (el.tagName === 'INPUT') el.type = t === 'PasswordTextBox' ? 'password' : (t === 'EmailPicker' ? 'email' : 'text');
+        el.className = 'tb c';
+        el.addEventListener('focus', function() { fire(c, 'GotFocus', []); });
+        el.addEventListener('blur', function() { fire(c, 'LostFocus', []); });
+        el.addEventListener('input', function() { c.props.Text = el.value; fire(c, 'TextChanged', []); });
+        break;
+      case 'CheckBox':
+        el = document.createElement('label');
+        el.className = 'chk c';
+        c.box = document.createElement('input');
+        c.box.type = 'checkbox';
+        c.text = document.createElement('span');
+        el.appendChild(c.box);
+        el.appendChild(c.text);
+        c.box.addEventListener('change', function() { c.props.Checked = c.box.checked ? 'True' : 'False'; fire(c, 'Changed', []); });
+        break;
+      case 'Switch':
+        el = document.createElement('div');
+        el.className = 'sw c';
+        c.text = document.createElement('span');
+        var track = document.createElement('span');
+        track.className = 'track';
+        el.appendChild(c.text);
+        el.appendChild(track);
+        el.addEventListener('click', function() {
+          if (!bool(c.props.Enabled === undefined ? true : c.props.Enabled)) return;
+          c.props.On = bool(c.props.On) ? 'False' : 'True';
+          refresh(c);
+          fire(c, 'Changed', []);
+        });
+        break;
+      case 'Slider':
+        el = document.createElement('input');
+        el.type = 'range';
+        el.step = 'any';
+        el.className = 'sld c';
+        el.addEventListener('input', function() {
+          c.props.ThumbPosition = Number(el.value);
+          fire(c, 'PositionChanged', [Number(el.value)]);
+        });
+        break;
+      case 'Image':
+        el = document.createElement('img');
+        el.className = 'img c';
+        el.alt = '';
+        el.addEventListener('click', function() { fire(c, 'Click', []); });
+        break;
+      case 'HorizontalArrangement':
+      case 'HorizontalScrollArrangement':
+      case 'VerticalArrangement':
+      case 'VerticalScrollArrangement':
+      case 'TableArrangement':
+        el = document.createElement('div');
+        c.dir = t.indexOf('Horizontal') === 0 ? 'h' : 'v';
+        el.className = 'arr c ' + c.dir + (t.indexOf('Scroll') > 0 ? ' scroll' : '');
+        if (t === 'TableArrangement') { el.style.flexWrap = 'wrap'; c.dir = 'h'; el.className = 'arr c h'; }
+        c.inner = el;
+        break;
+      case 'ListView':
+        el = document.createElement('div');
+        el.className = 'c';
+        el.style.display = 'flex';
+        el.style.flexDirection = 'column';
+        c.filter = document.createElement('input');
+        c.filter.className = 'tb filter';
+        c.filter.addEventListener('input', function() { refresh(c); });
+        c.list = document.createElement('ul');
+        c.list.className = 'lv';
+        el.appendChild(c.filter);
+        el.appendChild(c.list);
+        break;
+      case 'Spinner':
+        el = document.createElement('select');
+        el.className = 'tb c';
+        el.addEventListener('change', function() {
+          c.props.Selection = el.value;
+          fire(c, 'AfterSelecting', [el.value]);
+        });
+        break;
+      case 'WebViewer':
+        el = document.createElement('iframe');
+        el.className = 'web c';
+        el.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+        el.setAttribute('referrerpolicy', 'no-referrer');
+        break;
+    }
+    c.el = el;
+  }
+
+  function elementsOf(c) {
+    if (isList(c.elements)) return c.elements;
+    var s = c.props.ElementsFromString;
+    if (!s) return [];
+    return String(s).split(',').map(function(x) { return x.trim(); });
+  }
+
+  function refresh(c) {
+    var p = c.props, el = c.el, t = c.type;
+    if (!el) return;
+    var visible = p.Visible === undefined ? true : bool(p.Visible);
+    el.classList.toggle('c-hidden', !visible);
+    var enabled = p.Enabled === undefined ? true : bool(p.Enabled);
+    switch (t) {
+      case 'Button':
+      case 'ListPicker':
+        el.textContent = p.Text !== undefined ? p.Text : (t === 'Button' ? '' : '');
+        el.disabled = !enabled;
+        applyFont(c);
+        var img = p.Image ? assetUrl(p.Image) : '';
+        el.style.backgroundImage = img ? 'url("' + img + '")' : '';
+        if (img) { el.style.boxShadow = 'none'; el.style.minHeight = '48px'; el.style.minWidth = '48px'; }
+        applyBackground(c);
+        if (img && !p.BackgroundColor) el.style.backgroundColor = 'transparent';
+        var shape = String(p.Shape || '0');
+        el.style.borderRadius = shape === '1' ? '24px' : shape === '2' ? '0' : shape === '3' ? '50%' : '';
+        break;
+      case 'Label':
+        if (bool(p.HTMLFormat)) {
+          el.innerHTML = '';
+          var tmp = new DOMParser().parseFromString(String(p.Text || ''), 'text/html');
+          el.textContent = tmp.body.textContent;
+        } else el.textContent = p.Text !== undefined ? p.Text : '';
+        applyFont(c);
+        applyBackground(c);
+        break;
+      case 'TextBox':
+      case 'PasswordTextBox':
+      case 'EmailPicker':
+        if (el.value !== String(p.Text === undefined ? '' : p.Text)) el.value = p.Text === undefined ? '' : p.Text;
+        el.placeholder = p.Hint || '';
+        el.disabled = !enabled;
+        el.readOnly = bool(p.ReadOnly);
+        if (bool(p.NumbersOnly) && el.tagName === 'INPUT') el.inputMode = 'decimal';
+        applyFont(c);
+        applyBackground(c);
+        break;
+      case 'CheckBox':
+        c.box.checked = bool(p.Checked);
+        c.box.disabled = !enabled;
+        c.text.textContent = p.Text || '';
+        applyFont(c);
+        applyBackground(c);
+        break;
+      case 'Switch':
+        el.classList.toggle('on', bool(p.On));
+        c.text.textContent = p.Text || '';
+        applyFont(c);
+        applyBackground(c);
+        var tc = parseColor(bool(p.On) ? p.TrackColorActive : p.TrackColorInactive);
+        var track = el.querySelector('.track');
+        track.style.background = tc !== null && (tc >>> 0) !== 0 ? css(tc) : '';
+        break;
+      case 'Slider':
+        el.min = p.MinValue !== undefined ? p.MinValue : 10;
+        el.max = p.MaxValue !== undefined ? p.MaxValue : 50;
+        el.value = p.ThumbPosition !== undefined ? p.ThumbPosition : 30;
+        el.disabled = !(p.ThumbEnabled === undefined ? true : bool(p.ThumbEnabled));
+        var ca = parseColor(p.ColorLeft);
+        if (ca !== null && (ca >>> 0) !== 0) el.style.accentColor = css(ca);
+        if (!p.Width) el.style.width = 'calc(100% - 8px)';
+        break;
+      case 'Image':
+        var src = p.Picture ? assetUrl(p.Picture) : '';
+        if (src) { el.src = src; el.classList.remove('placeholder'); }
+        else { el.removeAttribute('src'); el.classList.add('placeholder'); }
+        el.style.transform = p.RotationAngle ? 'rotate(' + Number(p.RotationAngle) + 'deg)' : '';
+        if (bool(p.ScalePictureToFit)) el.style.objectFit = 'fill';
+        break;
+      case 'ListView':
+        c.filter.style.display = bool(p.ShowFilterBar) ? '' : 'none';
+        c.list.innerHTML = '';
+        var q = c.filter.value.toLowerCase();
+        var tcol = parseColor(p.TextColor);
+        var bg = parseColor(p.BackgroundColor);
+        el.style.backgroundColor = bg !== null && (bg >>> 0) !== 0 ? css(bg) : '';
+        elementsOf(c).forEach(function(item, i) {
+          var s = str(item);
+          if (q && s.toLowerCase().indexOf(q) < 0) return;
+          var li = document.createElement('li');
+          li.textContent = s;
+          if (tcol !== null && (tcol >>> 0) !== 0) li.style.color = css(tcol);
+          if (p.FontSize || p.FontSizeDetail) li.style.fontSize = (Number(p.FontSize || p.TextSize) || 16) + 'px';
+          if (Number(p.SelectionIndex) === i + 1) li.className = 'sel';
+          li.addEventListener('click', function() {
+            p.SelectionIndex = i + 1;
+            p.Selection = item;
+            refresh(c);
+            fire(c, 'AfterPicking', []);
+          });
+          c.list.appendChild(li);
+        });
+        break;
+      case 'Spinner':
+        el.innerHTML = '';
+        elementsOf(c).forEach(function(item) {
+          var o = document.createElement('option');
+          o.value = o.textContent = str(item);
+          el.appendChild(o);
+        });
+        if (p.Selection !== undefined) el.value = str(p.Selection);
+        break;
+      case 'WebViewer':
+        var url = p.HomeUrl || p.Url || '';
+        if (url && el.getAttribute('data-url') !== url) {
+          el.setAttribute('data-url', url);
+          el.src = /^https?:/.test(url) ? url : 'about:blank';
+        }
+        break;
+      default:
+        if (c.dir) {
+          applyBackground(c);
+          applyArrangementAlign(c);
+          if (p.Image) {
+            el.style.backgroundImage = 'url("' + assetUrl(p.Image) + '")';
+            el.style.backgroundSize = 'cover';
+          }
+        }
+    }
+    applySize(c);
+    applyDecoration(c);
+  }
+
+  // ---------------------------------------------------------------- dialogs
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    current.root.appendChild(t);
+    setTimeout(function() { t.remove(); }, 2600);
+  }
+
+  function dialog(opts) {
+    var back = document.createElement('div');
+    back.className = 'dialog-back';
+    var box = document.createElement('div');
+    box.className = 'dialog';
+    if (opts.title) { var h = document.createElement('h3'); h.textContent = opts.title; box.appendChild(h); }
+    var p = document.createElement('p');
+    p.textContent = opts.message || '';
+    box.appendChild(p);
+    var input;
+    if (opts.input) {
+      input = document.createElement('input');
+      input.className = 'tb';
+      input.type = opts.password ? 'password' : 'text';
+      box.appendChild(input);
+    }
+    var actions = document.createElement('div');
+    actions.className = 'actions';
+    opts.buttons.forEach(function(b) {
+      var btn = document.createElement('button');
+      btn.textContent = b.label;
+      btn.onclick = function() { back.remove(); b.action(input ? input.value : b.label); };
+      actions.appendChild(btn);
+    });
+    box.appendChild(actions);
+    back.appendChild(box);
+    current.root.appendChild(back);
+    if (input) input.focus();
+  }
+
+  function openPicker(c) {
+    var items = elementsOf(c);
+    var back = document.createElement('div');
+    back.className = 'dialog-back';
+    var box = document.createElement('div');
+    box.className = 'dialog';
+    box.style.maxHeight = '80%';
+    box.style.overflow = 'auto';
+    if (c.props.Title) { var h = document.createElement('h3'); h.textContent = c.props.Title; box.appendChild(h); }
+    var ul = document.createElement('ul');
+    ul.className = 'lv';
+    items.forEach(function(item, i) {
+      var li = document.createElement('li');
+      li.textContent = str(item);
+      li.onclick = function() {
+        back.remove();
+        c.props.Selection = item;
+        c.props.SelectionIndex = i + 1;
+        fire(c, 'AfterPicking', []);
+      };
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    back.appendChild(box);
+    back.addEventListener('click', function(e) { if (e.target === back) back.remove(); });
+    current.root.appendChild(back);
+  }
+
+  // ---------------------------------------------------------------- non-visible
+  function setupNonVisible(st, c) {
+    var p = c.props;
+    if (c.type === 'Clock') {
+      c.timer = null;
+      c.syncTimer = function() {
+        if (c.timer) { clearInterval(c.timer); c.timer = null; }
+        var enabled = p.TimerEnabled === undefined ? true : bool(p.TimerEnabled);
+        if (enabled && current === st) {
+          var ms = Math.max(16, Number(p.TimerInterval === undefined ? 1000 : p.TimerInterval));
+          c.timer = setInterval(function() { fire(c, 'Timer', []); }, ms);
+        }
+      };
+      c.stop = function() { if (c.timer) clearInterval(c.timer); c.timer = null; };
+    } else if (c.type === 'Sound' || c.type === 'Player') {
+      c.audio = new Audio();
+      c.stop = function() { c.audio.pause(); };
+    }
+  }
+
+  function tinyKey(c, tag) {
+    return 'capforge.sim.' + pid + '.' + (c.props.Namespace || 'TinyDB1') + '.' + tag;
+  }
+
+  // ---------------------------------------------------------------- blocks
+  function kids(el, tag) {
+    var out = [];
+    for (var n = el.firstElementChild; n; n = n.nextElementSibling) if (n.tagName.toLowerCase() === tag) out.push(n);
+    return out;
+  }
+  function child(el, tag, name) {
+    for (var n = el.firstElementChild; n; n = n.nextElementSibling) {
+      if (n.tagName.toLowerCase() === tag && (name === undefined || n.getAttribute('name') === name)) return n;
+    }
+    return null;
+  }
+  function field(b, name) {
+    var f = child(b, 'field', name);
+    return f ? f.textContent : null;
+  }
+  function inputBlock(b, tag, name) {
+    var v = child(b, tag, name);
+    if (!v) return null;
+    return child(v, 'block') || null;
+  }
+  function mutation(b) { return child(b, 'mutation') || {getAttribute: function() { return null; }}; }
+  function nextBlock(b) {
+    var n = child(b, 'next');
+    return n ? child(n, 'block') : null;
+  }
+
+  function loadBlocks(st, xml) {
+    var doc = new DOMParser().parseFromString(xml, 'text/xml');
+    var root = doc.documentElement;
+    kids(root, 'block').forEach(function(b) {
+      if (b.getAttribute('disabled') === 'true') return;
+      var type = b.getAttribute('type');
+      var m = mutation(b);
+      if (type === 'component_event') {
+        if (m.getAttribute('is_generic') === 'true') {
+          var key = 'any:' + m.getAttribute('component_type') + '.' + m.getAttribute('event_name');
+          st.events[key] = b;
+        } else {
+          st.events[m.getAttribute('instance_name') + '.' + m.getAttribute('event_name')] = b;
+        }
+      } else if (type === 'procedures_defnoreturn' || type === 'procedures_defreturn') {
+        st.procs[field(b, 'NAME')] = b;
+      }
+    });
+    // Globals are set before any event runs, in the order they appear.
+    kids(root, 'block').forEach(function(b) {
+      if (b.getAttribute('type') === 'global_declaration' && b.getAttribute('disabled') !== 'true') {
+        try { st.globals[field(b, 'NAME')] = evalValue(st, inputBlock(b, 'value', 'VALUE'), {}); }
+        catch (e) { reportError(e); }
+      }
+    });
+  }
+
+  var EVENT_PARAMS = {
+    PositionChanged: ['thumbPosition'], AfterSelecting: ['selection'], AfterChoosing: ['choice'],
+    AfterTextInput: ['response'], OtherScreenClosed: ['otherScreenName', 'result'],
+    ErrorOccurred: ['component', 'functionName', 'errorNumber', 'message'],
+    AfterSpeaking: ['result'], Completed: []
+  };
+
+  function fire(c, event, args) {
+    var st = current;
+    if (!st || !c) return;
+    var b = st.events[c.name + '.' + event];
+    var generic = st.events['any:' + c.type + '.' + event];
+    if (!b && !generic) return;
+    var names = EVENT_PARAMS[event] || [];
+    if (b) runEvent(st, b, names, args, null);
+    if (generic) runEvent(st, generic, ['component', 'notAlreadyHandled'].concat(names), [c, !b].concat(args), c);
+  }
+
+  function runEvent(st, b, names, args) {
+    var env = {};
+    names.forEach(function(n, i) { env[n] = args[i]; });
+    try { execStatements(st, inputBlock(b, 'statement', 'DO'), env); }
+    catch (e) { reportError(e); }
+  }
+
+  function reportError(e) {
+    if (e instanceof ScreenSwitch) return;
+    if (e instanceof SimError) log(fmt(T.runtimeError, e.message), true);
+    else if (e instanceof LoopLimit) log(T.loopLimit, true);
+    else { log(fmt(T.runtimeError, e && e.message || e), true); if (window.console) console.error(e); }
+  }
+  function ScreenSwitch() {}
+  function LoopLimit() {}
+
+  function lookup(st, env, name) {
+    var n = String(name);
+    if (n.indexOf('global ') === 0) return st.globals[n.substring(7)];
+    var e = env;
+    while (e) {
+      if (Object.prototype.hasOwnProperty.call(e, n)) return e[n];
+      e = e.__parent;
+    }
+    if (Object.prototype.hasOwnProperty.call(st.globals, n)) return st.globals[n];
+    throw new SimError(n + '?');
+  }
+  function assign(st, env, name, value) {
+    var n = String(name);
+    if (n.indexOf('global ') === 0) { st.globals[n.substring(7)] = value; return; }
+    var e = env;
+    while (e) {
+      if (Object.prototype.hasOwnProperty.call(e, n)) { e[n] = value; return; }
+      e = e.__parent;
+    }
+    st.globals[n] = value;
+  }
+  function scope(parent) { return {__parent: parent}; }
+
+  function execStatements(st, b, env) {
+    while (b) {
+      if (b.getAttribute('disabled') !== 'true') execBlock(st, b, env);
+      b = nextBlock(b);
+    }
+  }
+
+  var loopCount = 0;
+  function tick() { if (++loopCount > 100000) { loopCount = 0; throw new LoopLimit(); } }
+
+  function V(st, b, name, env) { return evalValue(st, inputBlock(b, 'value', name), env); }
+  function S(st, b, name, env) { execStatements(st, inputBlock(b, 'statement', name), env); }
+
+  function execBlock(st, b, env) {
+    var type = b.getAttribute('type');
+    var m = mutation(b);
+    switch (type) {
+      case 'controls_if': {
+        var elseif = Number(m.getAttribute('elseif') || 0);
+        for (var i = 0; i <= elseif; i++) {
+          if (bool(V(st, b, 'IF' + i, env))) { S(st, b, 'DO' + i, scope(env)); return; }
+        }
+        if (m.getAttribute('else') === '1') S(st, b, 'ELSE', scope(env));
+        return;
+      }
+      case 'controls_forRange': {
+        var v = field(b, 'VAR');
+        var from = num(V(st, b, 'START', env)), to = num(V(st, b, 'END', env)), step = num(V(st, b, 'STEP', env));
+        if (step === 0) return;
+        loopCount = 0;
+        try {
+          for (var x = from; step > 0 ? x <= to : x >= to; x += step) {
+            tick();
+            var e1 = scope(env); e1[v] = x;
+            S(st, b, 'DO', e1);
+          }
+        } catch (s) { if (!(s instanceof StopLoop)) throw s; }
+        return;
+      }
+      case 'controls_forEach': {
+        var v2 = field(b, 'VAR');
+        var list = V(st, b, 'LIST', env);
+        if (!isList(list)) throw new SimError(show(list) + ' ≠ lista');
+        try {
+          list.slice().forEach(function(item) {
+            var e2 = scope(env); e2[v2] = item;
+            S(st, b, 'DO', e2);
+          });
+        } catch (s2) { if (!(s2 instanceof StopLoop)) throw s2; }
+        return;
+      }
+      case 'controls_while': {
+        loopCount = 0;
+        try {
+          while (bool(V(st, b, 'TEST', env))) { tick(); S(st, b, 'DO', scope(env)); }
+        } catch (s3) { if (!(s3 instanceof StopLoop)) throw s3; }
+        return;
+      }
+      case 'controls_break': throw new StopLoop();
+      case 'controls_eval_but_ignore': V(st, b, 'VALUE', env); return;
+      case 'controls_openAnotherScreen':
+        openLater(str(V(st, b, 'SCREEN', env)), '');
+        return;
+      case 'controls_openAnotherScreenWithStartValue':
+        openLater(str(V(st, b, 'SCREENNAME', env)), V(st, b, 'STARTVALUE', env));
+        return;
+      case 'controls_closeScreen':
+      case 'controls_closeScreenWithValue':
+      case 'controls_closeScreenWithPlainText': {
+        var result = type === 'controls_closeScreen' ? '' : V(st, b, type === 'controls_closeScreenWithValue' ? 'SCREEN' : 'TEXT', env);
+        closeLater(result);
+        return;
+      }
+      case 'controls_closeApplication':
+        closeLater('', true);
+        return;
+      case 'lexical_variable_set':
+        assign(st, env, field(b, 'VAR'), V(st, b, 'VALUE', env));
+        return;
+      case 'local_declaration_statement': {
+        var e3 = scope(env);
+        for (var j = 0; field(b, 'VAR' + j) !== null; j++) e3[field(b, 'VAR' + j)] = V(st, b, 'DECL' + j, env);
+        S(st, b, 'STACK', e3);
+        return;
+      }
+      case 'component_set_get': {
+        var comp = m.getAttribute('is_generic') === 'true' ? V(st, b, 'COMPONENT', env) : st.comps[m.getAttribute('instance_name')];
+        setProperty(st, comp, m.getAttribute('property_name'), V(st, b, 'VALUE', env));
+        return;
+      }
+      case 'component_method':
+        callMethod(st, b, env);
+        return;
+      case 'procedures_callnoreturn':
+        callProc(st, b, env);
+        return;
+      case 'text_add': // not a standard block; ignore gracefully
+      default:
+        // Value blocks used as statements are evaluated and the result ignored.
+        if (/^(lists_add_items|lists_insert_item|lists_replace_item|lists_remove_item|lists_append_list)$/.test(type)) {
+          evalValue(st, b, env);
+          return;
+        }
+        log(fmt(T.unsupportedBlock, type), true);
+    }
+  }
+
+  function openLater(name, startValue) {
+    var from = current;
+    setTimeout(function() {
+      if (current !== from) return;
+      screenStack.push(from.name);
+      openScreen(name, startValue);
+    }, 0);
+    throw new ScreenSwitch();
+  }
+  function closeLater(result, app) {
+    var from = current;
+    setTimeout(function() {
+      if (current !== from) return;
+      if (app || !screenStack.length) {
+        stopScreen(from);
+        screenStack = [];
+        openScreen($('screenSel').options[0].value, '');
+        return;
+      }
+      var back = screenStack.pop();
+      openScreen(back, '');
+      fire(current.form, 'OtherScreenClosed', [from.name, result]);
+    }, 0);
+    throw new ScreenSwitch();
+  }
+
+  function callProc(st, b, env) {
+    var name = field(b, 'PROCNAME');
+    var def = st.procs[name];
+    if (!def) throw new SimError(name + '?');
+    var argNames = kids(mutation(def), 'arg').map(function(a) { return a.getAttribute('name'); });
+    var e = scope(null);
+    argNames.forEach(function(n, i) { e[n] = V(st, b, 'ARG' + i, env); });
+    if (def.getAttribute('type') === 'procedures_defreturn') return V(st, def, 'RETURN', e);
+    S(st, def, 'STACK', e);
+    return undefined;
+  }
+
+  function args(st, b, env) {
+    var max = -1;
+    for (var n = b.firstElementChild; n; n = n.nextElementSibling) {
+      var mm = /^ARG(\d+)$/.exec(n.getAttribute('name') || '');
+      if (n.tagName.toLowerCase() === 'value' && mm) max = Math.max(max, Number(mm[1]));
+    }
+    var out = [];
+    for (var i = 0; i <= max; i++) out.push(V(st, b, 'ARG' + i, env));
+    return out;
+  }
+
+  function repeated(st, b, prefix, env) {
+    var out = [];
+    for (var i = 0; ; i++) {
+      var v = child(b, 'value', prefix + i);
+      if (!v) {
+        var count = Number(mutation(b).getAttribute('items') || 0);
+        if (i < count) { out.push(undefined); continue; }
+        break;
+      }
+      out.push(evalValue(st, child(v, 'block'), env));
+    }
+    return out;
+  }
+
+  function evalValue(st, b, env) {
+    if (!b) return undefined;
+    var type = b.getAttribute('type');
+    var m = mutation(b);
+    var A, B;
+    switch (type) {
+      // logic
+      case 'logic_boolean': case 'logic_false': return field(b, 'BOOL') === 'TRUE';
+      case 'logic_negate': return !bool(V(st, b, 'BOOL', env));
+      case 'logic_compare':
+        A = V(st, b, 'A', env); B = V(st, b, 'B', env);
+        return field(b, 'OP') === 'NEQ' ? !equal(A, B) : equal(A, B);
+      case 'logic_operation': {
+        var and = field(b, 'OP') === 'AND';
+        var items = [inputBlock(b, 'value', 'A'), inputBlock(b, 'value', 'B')];
+        for (var k = 2; child(b, 'value', 'BOOL' + k); k++) items.push(inputBlock(b, 'value', 'BOOL' + k));
+        for (var q = 0; q < items.length; q++) {
+          var r = bool(evalValue(st, items[q], env));
+          if (and && !r) return false;
+          if (!and && r) return true;
+        }
+        return and;
+      }
+      // control
+      case 'controls_choose': return bool(V(st, b, 'TEST', env)) ? V(st, b, 'THENRETURN', env) : V(st, b, 'ELSERETURN', env);
+      case 'controls_do_then_return': S(st, b, 'STM', scope(env)); return V(st, b, 'VALUE', env);
+      case 'controls_getStartValue': return st.startValue === undefined ? '' : st.startValue;
+      case 'controls_getPlainStartText': return str(st.startValue || '');
+      // math
+      case 'math_number': return Number(field(b, 'NUM'));
+      case 'math_number_radix': return parseInt(field(b, 'NUM'), {DEC: 10, BIN: 2, OCT: 8, HEX: 16}[field(b, 'OP')] || 10);
+      case 'math_compare': {
+        A = V(st, b, 'A', env); B = V(st, b, 'B', env);
+        var op = field(b, 'OP');
+        if (op === 'EQ') return equal(A, B);
+        if (op === 'NEQ') return !equal(A, B);
+        A = num(A); B = num(B);
+        return op === 'LT' ? A < B : op === 'LTE' ? A <= B : op === 'GT' ? A > B : A >= B;
+      }
+      case 'math_add': return repeated(st, b, 'NUM', env).reduce(function(s, v) { return s + num(v === undefined ? 0 : v); }, 0);
+      case 'math_multiply': return repeated(st, b, 'NUM', env).reduce(function(s, v) { return s * num(v === undefined ? 1 : v); }, 1);
+      case 'math_subtract': return num(V(st, b, 'A', env)) - num(V(st, b, 'B', env));
+      case 'math_division': return num(V(st, b, 'A', env)) / num(V(st, b, 'B', env));
+      case 'math_power': return Math.pow(num(V(st, b, 'A', env)), num(V(st, b, 'B', env)));
+      case 'math_random_int': {
+        var lo = Math.ceil(num(V(st, b, 'FROM', env))), hi = Math.floor(num(V(st, b, 'TO', env)));
+        if (lo > hi) { var tmp = lo; lo = hi; hi = tmp; }
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      }
+      case 'math_random_float': return Math.random();
+      case 'math_random_set_seed': return undefined;
+      case 'math_single': case 'math_abs': case 'math_neg': case 'math_round': case 'math_ceiling': case 'math_floor': {
+        var n = num(V(st, b, 'NUM', env));
+        switch (field(b, 'OP')) {
+          case 'ROOT': return Math.sqrt(n);
+          case 'ABS': return Math.abs(n);
+          case 'NEG': return -n;
+          case 'LN': return Math.log(n);
+          case 'EXP': return Math.exp(n);
+          case 'ROUND': return Math.round(n);
+          case 'CEILING': return Math.ceil(n);
+          case 'FLOOR': return Math.floor(n);
+        }
+        return n;
+      }
+      case 'math_divide': {
+        var d1 = num(V(st, b, 'DIVIDEND', env)), d2 = num(V(st, b, 'DIVISOR', env));
+        var dop = field(b, 'OP');
+        if (dop === 'MODULO') return ((d1 % d2) + d2) % d2;
+        if (dop === 'REMAINDER') return d1 % d2;
+        return Math.trunc(d1 / d2);
+      }
+      case 'math_trig': case 'math_cos': case 'math_tan': {
+        var tn = num(V(st, b, 'NUM', env)), rad = Math.PI / 180;
+        switch (field(b, 'OP')) {
+          case 'SIN': return Math.sin(tn * rad);
+          case 'COS': return Math.cos(tn * rad);
+          case 'TAN': return Math.tan(tn * rad);
+          case 'ASIN': return Math.asin(tn) / rad;
+          case 'ACOS': return Math.acos(tn) / rad;
+          case 'ATAN': return Math.atan(tn) / rad;
+        }
+        return tn;
+      }
+      case 'math_atan2': return Math.atan2(num(V(st, b, 'Y', env)), num(V(st, b, 'X', env))) * 180 / Math.PI;
+      case 'math_convert_angles': {
+        var an = num(V(st, b, 'NUM', env));
+        return field(b, 'OP') === 'RADIANS_TO_DEGREES' ? an * 180 / Math.PI : an * Math.PI / 180;
+      }
+      case 'math_format_as_decimal': return num(V(st, b, 'NUM', env)).toFixed(Math.max(0, num(V(st, b, 'PLACES', env))));
+      case 'math_is_a_number': {
+        var val = V(st, b, 'NUM', env);
+        return !isList(val) && !isNaN(toNum(val));
+      }
+      case 'math_on_list': {
+        var vals = repeated(st, b, 'NUM', env).map(num);
+        return field(b, 'OP') === 'MIN' ? Math.min.apply(null, vals) : Math.max.apply(null, vals);
+      }
+      case 'math_on_list2': {
+        var lst = V(st, b, 'LIST', env).map(num);
+        switch (field(b, 'OP')) {
+          case 'AVG': return lst.reduce(function(a, c) { return a + c; }, 0) / lst.length;
+          case 'MIN': return Math.min.apply(null, lst);
+          case 'MAX': return Math.max.apply(null, lst);
+        }
+        return 0;
+      }
+      // text
+      case 'text': return field(b, 'TEXT') || '';
+      case 'text_join': return repeated(st, b, 'ADD', env).map(str).join('');
+      case 'text_length': return str(V(st, b, 'VALUE', env)).length;
+      case 'text_isEmpty': return str(V(st, b, 'VALUE', env)).length === 0;
+      case 'text_compare': {
+        var t1 = str(V(st, b, 'TEXT1', env)), t2 = str(V(st, b, 'TEXT2', env));
+        switch (field(b, 'OP')) {
+          case 'LT': return t1 < t2;
+          case 'GT': return t1 > t2;
+          case 'NEQ': return t1 !== t2;
+        }
+        return t1 === t2;
+      }
+      case 'text_trim': return str(V(st, b, 'TEXT', env)).trim();
+      case 'text_changeCase': {
+        var tc = str(V(st, b, 'TEXT', env));
+        return field(b, 'OP') === 'UPCASE' ? tc.toUpperCase() : tc.toLowerCase();
+      }
+      case 'text_starts_at': {
+        var i1 = str(V(st, b, 'TEXT', env)).indexOf(str(V(st, b, 'PIECE', env)));
+        return i1 + 1;
+      }
+      case 'text_contains': {
+        var hay = str(V(st, b, 'TEXT', env));
+        var piece = V(st, b, 'PIECE', env);
+        var cop = field(b, 'OP') || 'CONTAINS';
+        if (cop === 'CONTAINS') return hay.indexOf(str(piece)) >= 0;
+        var pieces = isList(piece) ? piece.map(str) : [str(piece)];
+        return cop === 'CONTAINS_ANY' ? pieces.some(function(x) { return hay.indexOf(x) >= 0; })
+          : pieces.every(function(x) { return hay.indexOf(x) >= 0; });
+      }
+      case 'text_split': {
+        var ts = str(V(st, b, 'TEXT', env)), at = V(st, b, 'AT', env);
+        switch (field(b, 'OP')) {
+          case 'SPLITATFIRST': {
+            var pos = ts.indexOf(str(at));
+            return pos < 0 ? [ts] : [ts.substring(0, pos), ts.substring(pos + str(at).length)];
+          }
+          case 'SPLITATANY': {
+            var seps = (isList(at) ? at : [at]).map(str).filter(Boolean);
+            if (!seps.length) return [ts];
+            return ts.split(new RegExp(seps.map(function(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|')));
+          }
+          case 'SPLITATFIRSTOFANY': {
+            var best = -1, len = 0;
+            (isList(at) ? at : [at]).map(str).forEach(function(s) {
+              var p2 = ts.indexOf(s);
+              if (s && p2 >= 0 && (best < 0 || p2 < best)) { best = p2; len = s.length; }
+            });
+            return best < 0 ? [ts] : [ts.substring(0, best), ts.substring(best + len)];
+          }
+        }
+        return str(at) === '' ? ts.split('') : ts.split(str(at));
+      }
+      case 'text_split_at_spaces': return str(V(st, b, 'TEXT', env)).trim().split(/\s+/).filter(Boolean);
+      case 'text_segment': {
+        var sg = str(V(st, b, 'TEXT', env));
+        var start = num(V(st, b, 'START', env)) - 1;
+        return sg.substr(start, num(V(st, b, 'LENGTH', env)));
+      }
+      case 'text_replace_all': return str(V(st, b, 'TEXT', env)).split(str(V(st, b, 'SEGMENT', env))).join(str(V(st, b, 'REPLACEMENT', env)));
+      case 'text_reverse': return str(V(st, b, 'VALUE', env)).split('').reverse().join('');
+      case 'obfuscated_text': return field(b, 'TEXT') || '';
+      // lists
+      case 'lists_create_with': return repeated(st, b, 'ADD', env).map(function(v) { return v === undefined ? '' : v; });
+      case 'lists_add_items': {
+        var la = V(st, b, 'LIST', env);
+        repeated(st, b, 'ITEM', env).forEach(function(v) { la.push(v); });
+        return undefined;
+      }
+      case 'lists_append_list': {
+        var l0 = V(st, b, 'LIST0', env), l1 = V(st, b, 'LIST1', env);
+        l1.forEach(function(v) { l0.push(v); });
+        return undefined;
+      }
+      case 'lists_is_in': return V(st, b, 'LIST', env).some(function(v) { return equal(v, V(st, b, 'ITEM', env)); });
+      case 'lists_length': return listArg(V(st, b, 'LIST', env)).length;
+      case 'lists_is_empty': return listArg(V(st, b, 'LIST', env)).length === 0;
+      case 'lists_is_list': return isList(V(st, b, 'ITEM', env));
+      case 'lists_pick_random_item': {
+        var lp = listArg(V(st, b, 'LIST', env));
+        return lp[Math.floor(Math.random() * lp.length)];
+      }
+      case 'lists_position_in': {
+        var item = V(st, b, 'ITEM', env), lpos = listArg(V(st, b, 'LIST', env));
+        for (var z = 0; z < lpos.length; z++) if (equal(lpos[z], item)) return z + 1;
+        return 0;
+      }
+      case 'lists_select_item': {
+        var ls = listArg(V(st, b, 'LIST', env)), idx = num(V(st, b, 'NUM', env));
+        if (idx < 1 || idx > ls.length) throw new SimError('índice ' + idx + ' (1..' + ls.length + ')');
+        return ls[idx - 1];
+      }
+      case 'lists_insert_item': {
+        var li = listArg(V(st, b, 'LIST', env));
+        li.splice(num(V(st, b, 'INDEX', env)) - 1, 0, V(st, b, 'ITEM', env));
+        return undefined;
+      }
+      case 'lists_replace_item': {
+        var lr = listArg(V(st, b, 'LIST', env)), ir = num(V(st, b, 'NUM', env));
+        if (ir < 1 || ir > lr.length) throw new SimError('índice ' + ir);
+        lr[ir - 1] = V(st, b, 'ITEM', env);
+        return undefined;
+      }
+      case 'lists_remove_item': {
+        var lrm = listArg(V(st, b, 'LIST', env)), irm = num(V(st, b, 'INDEX', env));
+        if (irm < 1 || irm > lrm.length) throw new SimError('índice ' + irm);
+        lrm.splice(irm - 1, 1);
+        return undefined;
+      }
+      case 'lists_copy': return JSON.parse(JSON.stringify(listArg(V(st, b, 'LIST', env))));
+      case 'lists_reverse': return listArg(V(st, b, 'LIST', env)).slice().reverse();
+      case 'lists_join_with_separator': return listArg(V(st, b, 'LIST', env)).map(str).join(str(V(st, b, 'SEPARATOR', env)));
+      case 'lists_to_csv_row': return listArg(V(st, b, 'LIST', env)).map(function(v) { return '"' + str(v).replace(/"/g, '""') + '"'; }).join(',');
+      case 'lists_from_csv_row': return str(V(st, b, 'TEXT', env)).split(',').map(function(s) { return s.replace(/^"|"$/g, ''); });
+      case 'lists_slice': {
+        var lsl = listArg(V(st, b, 'LIST', env));
+        return lsl.slice(num(V(st, b, 'INDEX1', env)) - 1, num(V(st, b, 'INDEX2', env)) - 1);
+      }
+      case 'lists_sort': return listArg(V(st, b, 'LIST', env)).slice().sort(compareAny);
+      // variables and procedures
+      case 'lexical_variable_get': return lookup(st, env, field(b, 'VAR'));
+      case 'local_declaration_expression': {
+        var e4 = scope(env);
+        for (var j = 0; field(b, 'VAR' + j) !== null; j++) e4[field(b, 'VAR' + j)] = V(st, b, 'DECL' + j, env);
+        return V(st, b, 'RETURN', e4);
+      }
+      case 'procedures_callreturn': return callProc(st, b, env);
+      // colors
+      case 'color_make_color': {
+        var parts = listArg(V(st, b, 'COLORLIST', env)).map(num);
+        var a = parts.length > 3 ? parts[3] : 255;
+        return ((a & 255) << 24) | ((parts[0] & 255) << 16) | ((parts[1] & 255) << 8) | (parts[2] & 255);
+      }
+      case 'color_split_color': {
+        var cs = num(V(st, b, 'COLOR', env)) >>> 0;
+        return [(cs >>> 16) & 255, (cs >>> 8) & 255, cs & 255, (cs >>> 24) & 255];
+      }
+      // components
+      case 'component_set_get': {
+        var comp = m.getAttribute('is_generic') === 'true' ? V(st, b, 'COMPONENT', env) : st.comps[m.getAttribute('instance_name')];
+        return getProperty(st, comp, m.getAttribute('property_name'));
+      }
+      case 'component_component_block': return st.comps[field(b, 'COMPONENT_SELECTOR')];
+      case 'component_method': return callMethod(st, b, env);
+      case 'helpers_dropdown': return helperValue(field(b, 'OPTION'));
+      case 'helpers_assets': return field(b, 'ASSET') || '';
+      case 'helpers_screen_names': return field(b, 'SCREEN') || '';
+    }
+    if (type && type.indexOf('color_') === 0) return parseColor(field(b, 'COLOR'));
+    log(fmt(T.unsupportedBlock, type), true);
+    return undefined;
+  }
+
+  function helperValue(v) {
+    if (v === null) return '';
+    var n = toNum(v);
+    return isNaN(n) ? v : n;
+  }
+
+  function compareAny(a, b) {
+    var na = toNum(a), nb = toNum(b);
+    if (!isNaN(na) && !isNaN(nb)) return na - nb;
+    return str(a) < str(b) ? -1 : str(a) > str(b) ? 1 : 0;
+  }
+
+  function listArg(v) {
+    if (isList(v)) return v;
+    throw new SimError(show(v) + ' ≠ lista');
+  }
+
+  // ---------------------------------------------------------------- properties
+  function setProperty(st, c, prop, value) {
+    if (!c) return;
+    var p = c.props;
+    if (c === st.form || c.type === 'Form') {
+      p[prop] = value;
+      refreshForm(st.form);
+      return;
+    }
+    switch (prop) {
+      case 'Elements':
+        c.elements = isList(value) ? value.slice() : [];
+        break;
+      case 'ElementsFromString':
+        c.elements = null;
+        p.ElementsFromString = str(value);
+        break;
+      case 'Visible': case 'Enabled': case 'Checked': case 'On': case 'FontBold': case 'FontItalic':
+      case 'TimerEnabled': case 'TimerAlwaysFires': case 'ShowFilterBar': case 'ReadOnly': case 'ThumbEnabled':
+        p[prop] = bool(value) ? 'True' : 'False';
+        break;
+      case 'BackgroundColor': case 'TextColor': case 'BorderColor': case 'ColorLeft': case 'ColorRight':
+        p[prop] = typeof value === 'number' ? value : parseColor(value);
+        break;
+      default:
+        p[prop] = value;
+    }
+    if (c.type === 'Clock') { c.syncTimer(); return; }
+    if (c.type === 'Sound' || c.type === 'Player') {
+      if (prop === 'Source') c.audio.src = assetUrl(value);
+      if (prop === 'Volume') c.audio.volume = Math.max(0, Math.min(1, num(value) / 100));
+      return;
+    }
+    if (prop === 'Url' && c.type === 'WebViewer') p.HomeUrl = value;
+    if (c.el) refresh(c);
+  }
+
+  function getProperty(st, c, prop) {
+    if (!c) return undefined;
+    var p = c.props;
+    switch (prop) {
+      case 'Width': return c.el ? Math.round(c.el.getBoundingClientRect().width) : 0;
+      case 'Height': return c.el ? Math.round(c.el.getBoundingClientRect().height) : 0;
+      case 'Text':
+        if (c.el && (c.el.tagName === 'INPUT' || c.el.tagName === 'TEXTAREA') && c.el.type !== 'range') return c.el.value;
+        return p.Text === undefined ? '' : p.Text;
+      case 'Elements': return isList(c.elements) ? c.elements : elementsOf(c);
+      case 'Visible': return p.Visible === undefined ? true : bool(p.Visible);
+      case 'Enabled': return p.Enabled === undefined ? true : bool(p.Enabled);
+      case 'Checked': case 'On': case 'FontBold': case 'FontItalic': case 'TimerAlwaysFires': return bool(p[prop]);
+      case 'TimerEnabled': return p.TimerEnabled === undefined ? true : bool(p.TimerEnabled);
+      case 'TimerInterval': return p.TimerInterval === undefined ? 1000 : num(p.TimerInterval);
+      case 'ThumbPosition': return p.ThumbPosition === undefined ? 30 : num(p.ThumbPosition);
+      case 'MinValue': return p.MinValue === undefined ? 10 : num(p.MinValue);
+      case 'MaxValue': return p.MaxValue === undefined ? 50 : num(p.MaxValue);
+      case 'SelectionIndex': return p.SelectionIndex === undefined ? 0 : num(p.SelectionIndex);
+      case 'Selection': return p.Selection === undefined ? '' : p.Selection;
+      case 'BackgroundColor': case 'TextColor': case 'BorderColor': {
+        var col = parseColor(p[prop]);
+        return col === null ? 0 : col;
+      }
+      case 'FontSize': return p.FontSize === undefined ? 14 : num(p.FontSize);
+    }
+    var v = p[prop];
+    if (v === 'True') return true;
+    if (v === 'False') return false;
+    if (v === undefined) return '';
+    return v;
+  }
+
+  // ---------------------------------------------------------------- methods
+  function callMethod(st, b, env) {
+    var m = mutation(b);
+    var generic = m.getAttribute('is_generic') === 'true';
+    var c, a;
+    if (generic) {
+      c = V(st, b, 'COMPONENT', env);
+      a = args(st, b, env);
+    } else {
+      c = st.comps[m.getAttribute('instance_name')];
+      a = args(st, b, env);
+    }
+    var method = m.getAttribute('method_name');
+    var type = m.getAttribute('component_type');
+    if (!c) return undefined;
+    switch (type + '.' + method) {
+      case 'Notifier.ShowAlert': toast(str(a[0])); return undefined;
+      case 'Notifier.ShowMessageDialog':
+        dialog({message: str(a[0]), title: str(a[1]), buttons: [{label: str(a[2] || T.ok), action: function() {}}]});
+        return undefined;
+      case 'Notifier.ShowChooseDialog': {
+        var btns = [{label: str(a[2]), action: function(v) { fire(c, 'AfterChoosing', [v]); }},
+                    {label: str(a[3]), action: function(v) { fire(c, 'AfterChoosing', [v]); }}];
+        if (bool(a[4])) btns.unshift({label: T.cancel, action: function() { fire(c, 'ChoosingCanceled', []); }});
+        dialog({message: str(a[0]), title: str(a[1]), buttons: btns});
+        return undefined;
+      }
+      case 'Notifier.ShowTextDialog':
+      case 'Notifier.ShowPasswordDialog': {
+        var tb = [{label: T.ok, action: function(v) { fire(c, 'AfterTextInput', [v]); }}];
+        if (bool(a[2])) tb.unshift({label: T.cancel, action: function() { fire(c, 'TextInputCanceled', []); }});
+        dialog({message: str(a[0]), title: str(a[1]), input: true, password: method === 'ShowPasswordDialog', buttons: tb});
+        return undefined;
+      }
+      case 'Notifier.LogInfo': case 'Notifier.LogWarning': case 'Notifier.LogError':
+        log(c.name + ': ' + str(a[0]), method !== 'LogInfo');
+        return undefined;
+      case 'Notifier.DismissProgressDialog': case 'Notifier.ShowProgressDialog': return undefined;
+      case 'TinyDB.StoreValue':
+        localStorage.setItem(tinyKey(c, str(a[0])), JSON.stringify(a[1] === undefined ? '' : a[1]));
+        return undefined;
+      case 'TinyDB.GetValue': {
+        var raw = localStorage.getItem(tinyKey(c, str(a[0])));
+        return raw === null ? (a[1] === undefined ? '' : a[1]) : JSON.parse(raw);
+      }
+      case 'TinyDB.ClearTag': localStorage.removeItem(tinyKey(c, str(a[0]))); return undefined;
+      case 'TinyDB.ClearAll': case 'TinyDB.GetTags': {
+        var prefix = tinyKey(c, '');
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k.indexOf(prefix) === 0) keys.push(k);
+        }
+        if (method === 'ClearAll') { keys.forEach(function(x) { localStorage.removeItem(x); }); return undefined; }
+        return keys.map(function(x) { return x.substring(prefix.length); });
+      }
+      case 'Clock.Now': case 'Clock.SystemTime': return Date.now();
+      case 'Clock.Hour': return new Date(num(a[0])).getHours();
+      case 'Clock.Minute': return new Date(num(a[0])).getMinutes();
+      case 'Clock.Second': return new Date(num(a[0])).getSeconds();
+      case 'Clock.DayOfMonth': return new Date(num(a[0])).getDate();
+      case 'Clock.Month': return new Date(num(a[0])).getMonth() + 1;
+      case 'Clock.Year': return new Date(num(a[0])).getFullYear();
+      case 'Clock.Weekday': return new Date(num(a[0])).getDay() + 1;
+      case 'Clock.GetMillis': return num(a[0]);
+      case 'Clock.FormatTime': return new Date(num(a[0])).toLocaleTimeString();
+      case 'Clock.FormatDate': return new Date(num(a[0])).toLocaleDateString();
+      case 'Clock.FormatDateTime': return new Date(num(a[0])).toLocaleString();
+      case 'Clock.AddSeconds': return num(a[0]) + num(a[1]) * 1000;
+      case 'Clock.AddMinutes': return num(a[0]) + num(a[1]) * 60000;
+      case 'Clock.AddHours': return num(a[0]) + num(a[1]) * 3600000;
+      case 'Clock.AddDays': return num(a[0]) + num(a[1]) * 86400000;
+      case 'Clock.Duration': return num(a[1]) - num(a[0]);
+      case 'TextToSpeech.Speak':
+        if (window.speechSynthesis) {
+          var u = new SpeechSynthesisUtterance(str(a[0]));
+          u.onend = function() { fire(c, 'AfterSpeaking', [true]); };
+          window.speechSynthesis.speak(u);
+        }
+        return undefined;
+      case 'Sound.Play': case 'Player.Start':
+        if (!c.audio.src && c.props.Source) c.audio.src = assetUrl(c.props.Source);
+        c.audio.currentTime = 0;
+        c.audio.play().catch(function() {});
+        return undefined;
+      case 'Sound.Stop': case 'Player.Stop': c.audio.pause(); c.audio.currentTime = 0; return undefined;
+      case 'Sound.Pause': case 'Player.Pause': c.audio.pause(); return undefined;
+      case 'Sound.Resume': c.audio.play().catch(function() {}); return undefined;
+      case 'Sound.Vibrate': case 'Player.Vibrate':
+        if (navigator.vibrate) navigator.vibrate(num(a[0]));
+        return undefined;
+      case 'TextBox.HideKeyboard': case 'PasswordTextBox.HideKeyboard': if (c.el) c.el.blur(); return undefined;
+      case 'TextBox.RequestFocus': case 'PasswordTextBox.RequestFocus': if (c.el) c.el.focus(); return undefined;
+      case 'ListPicker.Open': openPicker(c); return undefined;
+      case 'WebViewer.GoToUrl': setProperty(st, c, 'HomeUrl', str(a[0])); return undefined;
+      case 'WebViewer.GoHome': return undefined;
+      case 'Form.HideKeyboard': if (document.activeElement) document.activeElement.blur(); return undefined;
+    }
+    log(fmt(T.unsupportedMethod, type, method), true);
+    return undefined;
+  }
+
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && current) fire(current.form, 'BackPressed', []);
+  });
+
+  load();
+})();

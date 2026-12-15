@@ -32,11 +32,47 @@ top.HTML5DragDrop_importProject = importProject;
 
 var dropdiv = document.createElement('div');
 dropdiv.className = 'dropdiv';
-dropdiv.innerHTML = '<div><p>Drop files here</p></div>';
+dropdiv.innerHTML = '<div><p></p></div>';
+(function() {
+  var loc = '';
+  try {
+    loc = new URLSearchParams(location.search).get('locale') || '';
+  } catch (e) {}
+  loc = (loc || navigator.language || 'en').toLowerCase();
+  var texts = {pt: 'Solte os arquivos aqui', es: 'Suelta los archivos aquí',
+    fr: 'Déposez les fichiers ici', it: 'Rilascia i file qui', de: 'Dateien hier ablegen'};
+  dropdiv.querySelector('p').textContent = texts[loc.substring(0, 2)] || 'Drop files here';
+})();
 
 function hideDropDiv() {
   dropdiv.className = 'dropdiv';
   dropdiv.remove();
+}
+
+/**
+ * Sends an upload. In CapForge Studio (no server) the file is stored in the browser.
+ * @param {string} url
+ * @param {string} field
+ * @param {Blob} blob
+ * @param {function(number, string)} done
+ */
+function postUpload(url, field, blob, done) {
+  if (top.HTML5DragDrop_localUpload) {
+    blob.arrayBuffer().then(function(buf) {
+      top.HTML5DragDrop_localUpload(url, new Uint8Array(buf), done);
+    }, function() { done(500, ''); });
+    return;
+  }
+  var xhr = new XMLHttpRequest();
+  var formData = new FormData();
+  formData.append(field, blob);
+  xhr.open('POST', url);
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState === 4) {
+      done(xhr.status, xhr.response);
+    }
+  };
+  xhr.send(formData);
 }
 
 function isUrl(str) {
@@ -92,20 +128,13 @@ function importProject(droppedItem) {
   var projectName = filename.substring(0, filename.length - 4);
   function doUploadProject(blob) {
     // Upload project
-    var xhr = new XMLHttpRequest();
-    var formData = new FormData();
-    formData.append('uploadProjectArchive', blob);
-    xhr.open('POST', '/ode/upload/project/' + projectName);
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          top.HTML5DragDrop_handleUploadResponse(null, 'project', blob.name, xhr.response);
-        } else {
-          top.HTML5DragDrop_reportError(xhr.status);
-        }
+    postUpload('/ode/upload/project/' + projectName, 'uploadProjectArchive', blob, function(status, body) {
+      if (status === 200) {
+        top.HTML5DragDrop_handleUploadResponse(null, 'project', blob.name, body);
+      } else {
+        top.HTML5DragDrop_reportError(status);
       }
-    };
-    xhr.send(formData);
+    });
   }
   if (!top.HTML5DragDrop_checkProjectNameForCollision(projectName)) {
     handleDroppedItem(droppedItem, function(blob) {
@@ -126,20 +155,13 @@ function uploadExtension(droppedItem) {
   }
   function doUploadExtension(blob) {
     var projectId = top.HTML5DragDrop_getOpenProjectId();
-    var xhr = new XMLHttpRequest();
-    var formData = new FormData();
-    formData.append('uploadComponentArchive', blob);
-    xhr.open('POST', '/ode/upload/component/' + blob.name);
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          top.HTML5DragDrop_handleUploadResponse(projectId, 'extension', blob.name, xhr.response);
-        } else {
-          top.HTML5DragDrop_reportError(xhr.status);
-        }
+    postUpload('/ode/upload/component/' + blob.name, 'uploadComponentArchive', blob, function(status, body) {
+      if (status === 200) {
+        top.HTML5DragDrop_handleUploadResponse(projectId, 'extension', blob.name, body);
+      } else {
+        top.HTML5DragDrop_reportError(status);
       }
-    };
-    xhr.send(formData);
+    });
   }
   handleDroppedItem(droppedItem, doUploadExtension);
 }
@@ -151,20 +173,13 @@ function uploadAsset(droppedItem) {
   }
   var projectId = top.HTML5DragDrop_getOpenProjectId();
   function doUploadAsset(blob) {
-    var xhr = new XMLHttpRequest();
-    var formData = new FormData();
-    formData.append('uploadFile', blob);
-    xhr.open('POST', '/ode/upload/file/' + projectId + '/assets/' + blob.name);
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          top.HTML5DragDrop_handleUploadResponse(projectId, 'asset', blob.name, xhr.response);
-        } else {
-          top.HTML5DragDrop_reportError(xhr.status);
-        }
+    postUpload('/ode/upload/file/' + projectId + '/assets/' + blob.name, 'uploadFile', blob, function(status, body) {
+      if (status === 200) {
+        top.HTML5DragDrop_handleUploadResponse(projectId, 'asset', blob.name, body);
+      } else {
+        top.HTML5DragDrop_reportError(status);
       }
-    };
-    xhr.send(formData);
+    });
   }
   handleDroppedItem(droppedItem, function(blob) {
     top.HTML5DragDrop_confirmOverwriteAsset(projectId, blob.name, function() {
@@ -175,20 +190,13 @@ function uploadAsset(droppedItem) {
 
 function uploadKeystore(droppedItem) {
   function doUploadKeystore(blob) {
-    var xhr = new XMLHttpRequest();
-    var formData = new FormData();
-    formData.append('uploadUserFile', blob);
-    xhr.open('POST', '/ode/upload/userfile/android.keystore');
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          top.HTML5DragDrop_handleUploadResponse(null, 'keystore', blob.name, xhr.response);
-        } else {
-          top.HTML5DragDrop_reportError(xhr.status);
-        }
+    postUpload('/ode/upload/userfile/android.keystore', 'uploadUserFile', blob, function(status, body) {
+      if (status === 200) {
+        top.HTML5DragDrop_handleUploadResponse(null, 'keystore', blob.name, body);
+      } else {
+        top.HTML5DragDrop_reportError(status);
       }
-    };
-    xhr.send(formData);
+    });
   }
   handleDroppedItem(droppedItem, doUploadKeystore);
 }

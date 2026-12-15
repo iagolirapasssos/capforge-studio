@@ -113,6 +113,18 @@ The <code>FilePicker</code> component is a button-like component that when click
  integer.  If an [`Image`](#FilePicker.Image) has been set, the color
  change will not be visible until the [`Image`](#FilePicker.Image) is removed.
 
+{:id="FilePicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `FilePicker`'s border.
+
+{:id="FilePicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `FilePicker`'s border, in pixels. 0 means no border.
+
+{:id="FilePicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `FilePicker`'s corners, in pixels. 0 means square corners.
+
+{:id="FilePicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `FilePicker`, in pixels. 0 means no shadow.
+
 {:id="FilePicker.Enabled" .boolean} *Enabled*
 : Specifies whether the `FilePicker` should be active and clickable.
 
@@ -242,6 +254,18 @@ A special-purpose button. When the user taps an `ImagePicker`, the device's imag
 : Specifies the `ImagePicker`'s background color as an alpha-red-green-blue
  integer.  If an [`Image`](#ImagePicker.Image) has been set, the color
  change will not be visible until the [`Image`](#ImagePicker.Image) is removed.
+
+{:id="ImagePicker.BorderColor" .color} *BorderColor*
+: Specifies the color of the `ImagePicker`'s border.
+
+{:id="ImagePicker.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `ImagePicker`'s border, in pixels. 0 means no border.
+
+{:id="ImagePicker.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `ImagePicker`'s corners, in pixels. 0 means square corners.
+
+{:id="ImagePicker.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `ImagePicker`, in pixels. 0 means no shadow.
 
 {:id="ImagePicker.Enabled" .boolean} *Enabled*
 : Specifies whether the `ImagePicker` should be active and clickable.
@@ -742,6 +766,18 @@ A multimedia component capable of playing videos. When the application is run, t
 ### Properties  {#VideoPlayer-Properties}
 
 {:.properties}
+
+{:id="VideoPlayer.BorderColor" .color} *BorderColor*
+: Specifies the color of the `VideoPlayer`'s border.
+
+{:id="VideoPlayer.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `VideoPlayer`'s border, in pixels. 0 means no border.
+
+{:id="VideoPlayer.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `VideoPlayer`'s corners, in pixels. 0 means square corners.
+
+{:id="VideoPlayer.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `VideoPlayer`, in pixels. 0 means no shadow.
 
 {:id="VideoPlayer.FullScreen" .boolean .bo} *FullScreen*
 : Sets whether the video should be shown in fullscreen or not.

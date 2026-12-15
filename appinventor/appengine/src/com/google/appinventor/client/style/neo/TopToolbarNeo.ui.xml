@@ -64,6 +64,9 @@
       <ai:DropDownItem name="Wireless" caption="{messages.AICompanionMenuItem}">
         <yaactions:WirelessAction/>
       </ai:DropDownItem>
+      <ai:DropDownItem name="Simulator" caption="{messages.simulatorMenuItem}">
+        <yaactions:SimulatorAction/>
+      </ai:DropDownItem>
       <ai:DropDownItem name="DownloadCompanion" caption="{messages.companionDownloadMenuItem}">
         <actions:CompanionDownloadAction/>
       </ai:DropDownItem>

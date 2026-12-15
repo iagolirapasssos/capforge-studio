@@ -108,8 +108,37 @@ public final class HTML5DragDrop {
       $entry(@com.google.appinventor.client.utils.HTML5DragDrop::checkProjectNameForCollision(*));
     top.HTML5DragDrop_shouldShowDropTarget =
       $entry(@com.google.appinventor.client.utils.HTML5DragDrop::shouldShowDropTarget(*));
+    if ($wnd.AILocal) {
+      top.HTML5DragDrop_localUpload =
+        $entry(@com.google.appinventor.client.utils.HTML5DragDrop::localUpload(*));
+    }
   }-*/;
 
+
+  /**
+   * Stores a dropped file in the browser (CapForge Studio has no upload server).
+   * The callback gets the HTTP-like status and the upload response body.
+   */
+  public static void localUpload(String url, com.google.gwt.core.client.JavaScriptObject bytes,
+      final com.google.gwt.core.client.JavaScriptObject done) {
+    com.google.appinventor.client.local.LocalUploader.uploadBytes(url, bytes,
+        new com.google.gwt.user.client.rpc.AsyncCallback<UploadResponse>() {
+          @Override
+          public void onSuccess(UploadResponse response) {
+            callDone(done, 200, response.formatAsHtml());
+          }
+
+          @Override
+          public void onFailure(Throwable caught) {
+            callDone(done, 500, String.valueOf(caught.getMessage()));
+          }
+        });
+  }
+
+  private static native void callDone(com.google.gwt.core.client.JavaScriptObject done,
+      int status, String body) /*-{
+    done(status, body);
+  }-*/;
 
   public static native void importProjectFromUrl(String url)  /*-{
     $wnd.HTML5DragDrop_importProject(url);
@@ -320,6 +349,9 @@ public final class HTML5DragDrop {
           return target;  // Media list is a drop target
         } else if (target == PaletteBox.getPaletteBox().getElement()) {
           return target;  // Palette panel is a drop target (for extensions)
+        } else if (target == com.google.appinventor.client.boxes.ViewerBox.getViewerBox()
+            .getElement()) {
+          return target;  // CapForge: the phone preview also takes images and documents
         }
         target = target.getParentElement();
       }

@@ -198,6 +198,18 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.BackgroundImageinBase64" .text .wo .bo} *BackgroundImageinBase64*
 : Set the background image in Base64 format. This requires API level >= 8. For devices with API level less than 8, setting this will end up with an empty background.
 
+{:id="Canvas.BorderColor" .color} *BorderColor*
+: Specifies the color of the `Canvas`'s border.
+
+{:id="Canvas.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `Canvas`'s border, in pixels. 0 means no border.
+
+{:id="Canvas.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `Canvas`'s corners, in pixels. 0 means square corners.
+
+{:id="Canvas.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `Canvas`, in pixels. 0 means no shadow.
+
 {:id="Canvas.ExtendMovesOutsideCanvas" .boolean} *ExtendMovesOutsideCanvas*
 : Determines whether moves can extend beyond the canvas borders.   Default is false. This should normally be false, and the property is provided for backwards compatibility.
 

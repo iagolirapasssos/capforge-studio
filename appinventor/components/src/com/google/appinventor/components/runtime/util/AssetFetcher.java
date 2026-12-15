@@ -21,6 +21,7 @@ import com.google.appinventor.components.runtime.util.AppinvSslSocketFactory;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -32,7 +33,9 @@ import javax.net.ssl.SSLSocketFactory;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Formatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -137,6 +140,56 @@ public class AssetFetcher {
         }
       });
     return;
+  }
+
+  /** Assets being received in pieces over the WebRTC data channel. */
+  private static final Map<String, ByteArrayOutputStream> incomingAssets =
+      new HashMap<String, ByteArrayOutputStream>();
+
+  /**
+   * Receives one piece of an asset sent over the WebRTC data channel, as Base64.
+   * CapForge Studio runs in the browser and keeps the project there, so the
+   * Companion cannot download the asset from a server. When the last piece
+   * arrives the asset is written in place, as fetchAssets would, and reported
+   * as transferred.
+   *
+   * @param asset the asset path, such as assets/kitty.png
+   * @param base64 this piece of the asset, in Base64
+   * @param first true for the first piece
+   * @param last true for the last piece
+   */
+  public static void receiveAssetChunk(final String asset, String base64, boolean first,
+      boolean last) {
+    ByteArrayOutputStream buffer;
+    synchronized (incomingAssets) {
+      buffer = incomingAssets.get(asset);
+      if (first || buffer == null) {
+        buffer = new ByteArrayOutputStream();
+        incomingAssets.put(asset, buffer);
+      }
+    }
+    try {
+      byte[] bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+      buffer.write(bytes, 0, bytes.length);
+    } catch (IllegalArgumentException e) {
+      Log.e(LOG_TAG, "Bad Base64 data for " + asset, e);
+      RetValManager.sendError("Unable to receive " + asset);
+      return;
+    }
+    if (!last) {
+      return;
+    }
+    synchronized (incomingAssets) {
+      incomingAssets.remove(asset);
+    }
+    final byte[] content = buffer.toByteArray();
+    background.submit(new Runnable() {
+        @Override
+        public void run() {
+          UpdateLibraryAsset(asset, content);
+          RetValManager.assetTransferred(asset);
+        }
+      });
   }
 
   public static void loadExtensions(String jsonString) {
