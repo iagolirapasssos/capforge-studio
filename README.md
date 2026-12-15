@@ -5,58 +5,302 @@
 <h1 align="center">CapForge Studio</h1>
 
 <p align="center">
-  Crie apps para Android e iOS com blocos, direto no navegador.<br>
-  <a href="https://iagolirapasssos.github.io/appinventor-sources/"><b>Abrir o CapForge Studio</b></a> ·
-  <a href="https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion">Baixar o CapForge Companion</a> ·
-  <a href="https://github.com/iagolirapasssos/capforge">CapForge</a>
+  Build Android and iOS apps with blocks, right in the browser.<br>
+  <a href="https://iagolirapasssos.github.io/appinventor-sources/"><b>Open CapForge Studio</b></a> ·
+  <a href="https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion">Download CapForge Companion</a> ·
+  <a href="https://github.com/iagolirapasssos/capforge">CapForge</a> ·
+  <a href="https://buy.stripe.com/14A8wO2Efb9teHd2JK04802">Donate</a>
 </p>
 
 ---
 
-O **CapForge Studio** é uma plataforma independente de criação de apps por blocos, no mesmo espírito do Kodular e do Niotron. Ela nasceu do código aberto do [MIT App Inventor](https://appinventor.mit.edu) e segue o próprio caminho: roda inteira no navegador, sem servidor, e compila os apps no GitHub Actions da sua própria conta, pelo [CapForge](https://github.com/iagolirapasssos/capforge).
+**CapForge Studio** is an independent, block-based app builder in the spirit of Kodular and Niotron. It started from the open-source [MIT App Inventor](https://appinventor.mit.edu) code and now follows its own path: it runs entirely in the browser with no backend, and it compiles apps on GitHub Actions in each user's own account through [CapForge](https://github.com/iagolirapasssos/capforge).
 
-## O que tem de diferente
+## Contents
 
-- **Roda só no navegador.** Os projetos ficam guardados no próprio navegador (IndexedDB). Não precisa de conta, servidor nem Java instalado.
-- **Compila APK, AAB e IPA** no GitHub Actions, num repositório privado da sua conta, com o seu token do GitHub (que fica só no seu navegador).
-- **iOS de verdade:** gera o pedido de certificado (CSR) da Apple no próprio editor e assina o IPA com o seu perfil de provisionamento.
-- **Editor de extensões** em Projetos > Editor de extensões, com exemplos prontos que funcionam no Android (Java) e no iOS (Swift).
-- **CapForge Companion** próprio, com visual novo e pacote próprio, para testar o app ao vivo no celular. O link de download fica em Conectar > Baixar o Companion.
-- **Project Properties completas:** nome do app, ícone, versão (código e nome) e o **nome do pacote** editável, além do botão **Hash do app** com o SHA-1, o SHA-256 e o MD5 do certificado de assinatura (para Firebase e login do Google).
-- **Visual Moderno**, claro ou escuro, e busca global com Ctrl+Shift+F.
-- Interface em 20 idiomas.
+- [Features](#features)
+- [Using CapForge Studio](#using-capforge-studio)
+- [How it works](#how-it-works)
+- [Building from source](#building-from-source)
+- [Self-hosting on your own web server](#self-hosting-on-your-own-web-server)
+- [Security checklist](#security-checklist)
+- [Setting up the build pipeline (CapForge)](#setting-up-the-build-pipeline-capforge)
+- [Companion app](#companion-app)
+- [Repository layout](#repository-layout)
+- [Contributing](#contributing)
+- [Credits and license](#credits-and-license)
 
-## Como usar
+## Features
 
-1. Abra o [CapForge Studio](https://iagolirapasssos.github.io/appinventor-sources/) e crie um projeto.
-2. Monte as telas no Designer e a lógica nos Blocos.
-3. Para testar no celular, instale o [CapForge Companion](https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion) e use Conectar > AI Companion.
-4. Para gerar o app, abra o menu Compilar e escolha APK, AAB ou iOS. Na primeira vez, a janela Compilar com CapForge pede um token do GitHub (clássico, com os escopos `repo` e `workflow`). O arquivo aparece para download quando a compilação termina.
+- **Browser only.** Projects are stored in the browser (IndexedDB). No account, no server and no Java on the user's machine.
+- **APK, AAB and IPA builds** on GitHub Actions, in a private repository of the user's own account, using the user's own GitHub token (kept only in that browser).
+- **Real iOS support:** generates the Apple certificate signing request (CSR) in the editor and signs the IPA with the user's provisioning profile.
+- **Extension editor** (Projects > Extension editor) with working examples for Android (Java) and iOS (Swift).
+- **Web simulator** (Connect > Web simulator) that runs the screens and blocks in a phone frame, alongside the Companion.
+- **Own Companion app** (`io.github.iagolirapasssos.capforgecompanion`) for live testing on a phone. Extensions and media are sent over the live connection, so nothing has to be hosted.
+- **Full Project Properties:** app name, icon, version code and name, editable **package name**, and an **App hash** button with the SHA-1, SHA-256 and MD5 of the signing certificate (for Firebase and Google Sign-In).
+- **Modern look**, light or dark, with themed block colours; rounded corners, borders and shadows on visible components; drag and drop of images and documents into Media; the Delete key removes the selected component.
+- UI in 20 languages and a built-in help page.
 
-A chave de assinatura (`android.keystore`) é guardada no repositório privado de compilação. Não torne esse repositório público.
+## Using CapForge Studio
 
-## Desenvolvimento
+1. Open [CapForge Studio](https://iagolirapasssos.github.io/appinventor-sources/) and create a project.
+2. Design the screens in the Designer and add the logic in Blocks.
+3. To test, use Connect > Web simulator, or install the [CapForge Companion](https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion) and use Connect > AI Companion.
+4. To build the app, open the Build menu and pick APK, AAB or iOS. The first time, the Build with CapForge dialog asks for a GitHub token (classic, with the `repo` and `workflow` scopes). The file is offered for download when the build finishes.
 
-O branch principal é o `capforge-build`. Cada push nele publica o site no GitHub Pages (workflow `pages.yml`) e, quando o Companion muda, gera de novo o APK e o IPA do Companion (workflow `companion.yml`).
+The signing key (`android.keystore`) is kept in the private build repository. Never make that repository public.
 
-Para compilar o editor localmente (Java 11 ou mais novo e Ant):
+## How it works
 
-```bash
-cd appinventor/appengine
-ant -Dlocal.services=true YaClientApp
-ant CopyToBuildWarPost
-local/build-site.sh /tmp/site
-cd /tmp/site && python3 -m http.server 8765
+```
+ Browser (static site)                         GitHub (user's own account)
+ ┌──────────────────────────────┐   REST API   ┌──────────────────────────────┐
+ │ GWT editor + Blockly         │ ───────────▶ │ private build repo           │
+ │ projects in IndexedDB        │              │  └─ CapForge workflow        │
+ │ GitHub token in localStorage │ ◀─────────── │     builds APK / AAB / IPA   │
+ └──────────────────────────────┘   artifacts  └──────────────────────────────┘
+          │ WebRTC (signalling via rendezvous server)
+          ▼
+   CapForge Companion on the phone
 ```
 
-Depois abra http://localhost:8765/.
+- The editor is compiled with GWT in **local mode** (`-Dlocal.services=true`). Every server call is answered in the browser by `appinventor/appengine/war/static/js/ai-local-store.js` and a service worker (`ai-local-sw.js`).
+- There is **no backend to run**. A self-hosted copy is a folder of static files.
+- Builds are started through the GitHub REST API with the user's token. Nothing passes through your server.
+- The Companion connects over WebRTC. The two sides find each other through a rendezvous server and, when needed, a TURN relay (see [Companion app](#companion-app)).
 
-As instruções originais do MIT para rodar o servidor completo do App Inventor estão em [README.mit-app-inventor.md](README.mit-app-inventor.md).
+## Building from source
 
-## English
+Requirements: JDK 11 or newer (17 recommended), Apache Ant 1.10, Python 3, Git and about 4 GB of RAM.
 
-CapForge Studio is an independent, browser-only block-based app builder for Android and iOS, derived from MIT App Inventor. Projects live in your browser, and apps (APK, AAB and IPA) are built on GitHub Actions in a private repository of your own account through [CapForge](https://github.com/iagolirapasssos/capforge). It includes its own Companion app, an extension editor for Android and iOS, editable package names, signing-certificate hashes, a light and dark Modern look, and a UI in 20 languages.
+```bash
+git clone --recurse-submodules -b capforge-build https://github.com/iagolirapasssos/appinventor-sources.git
+cd appinventor-sources/appinventor
+ant MakeAuthKey                         # one time; creates a local key the build expects
+cd appengine
+ant -Dlocal.services=true               # compiles the browser-only editor (several minutes)
+local/build-site.sh ../../_site         # writes the static site to _site/
+```
 
-## Créditos e licença
+For a quick look on your own machine:
 
-O CapForge Studio é baseado no [MIT App Inventor](https://github.com/mit-cml/appinventor-sources), © Google e Massachusetts Institute of Technology, e é distribuído sob a mesma [Licença Apache 2.0](LICENSE). CapForge Studio não é um produto do MIT nem é endossado pelo MIT. "MIT App Inventor" é marca do MIT.
+```bash
+cd ../../_site && python3 -m http.server 8765
+```
+
+Then open http://localhost:8765/. `localhost` counts as a secure context, so the service worker runs there. For anything else, use HTTPS as described below.
+
+To iterate on the client only, `ant -Dlocal.services=true YaClientApp && ant CopyToBuildWarPost` followed by `local/build-site.sh` is faster.
+
+## Self-hosting on your own web server
+
+The output of `build-site.sh` is plain static files. Any web server or CDN can host it.
+
+### Requirements
+
+- **HTTPS is required.** Service workers, IndexedDB persistence, the clipboard and WebRTC only work in a secure context. Plain HTTP works only on `localhost`.
+- **Give it its own origin**, for example `studio.example.com`. Do not put it on a domain that also serves user-uploaded or third-party content: anything that runs script on the same origin can read the projects and the GitHub tokens that users saved.
+- Serve `index.html`, `ai-local-sw.js` and every file under `ode/` and `static/` with the correct MIME types (`.js` as `text/javascript`, `.wasm` as `application/wasm`, `.json` as `application/json`).
+- Make sure `ai-local-sw.js` is served from the site root, with no redirect, so it can control the whole site.
+- Keep the hidden `.nojekyll` file if you deploy to GitHub Pages.
+
+### Caching
+
+- Files named `*.cache.js` under `ode/` have content hashes in their names: cache them for a year (`Cache-Control: public, max-age=31536000, immutable`).
+- `index.html`, `ai-local-sw.js`, `*.nocache.js` and `help.html` must not be cached long (`Cache-Control: no-cache`), otherwise users keep running an old editor after you deploy.
+
+### Example: nginx
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name studio.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/studio.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/studio.example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /var/www/capforge-studio;
+    index index.html;
+
+    # Security headers (see the checklist below before tightening the CSP).
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    location ~* \.cache\.(js|css|png|gif)$ {
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+    location ~* (^/index\.html$|^/ai-local-sw\.js$|\.nocache\.js$) {
+        add_header Cache-Control "no-cache" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Never serve dotfiles or build leftovers.
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+server {
+    listen 80;
+    server_name studio.example.com;
+    return 301 https://$host$request_uri;
+}
+```
+
+### Example: Caddy
+
+```caddy
+studio.example.com {
+    root * /var/www/capforge-studio
+    file_server
+    encode gzip zstd
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Cross-Origin-Opener-Policy "same-origin-allow-popups"
+        X-Frame-Options "SAMEORIGIN"
+    }
+    @immutable path_regexp \.cache\.(js|css|png|gif)$
+    header @immutable Cache-Control "public, max-age=31536000, immutable"
+    @fresh path /index.html /ai-local-sw.js *.nocache.js
+    header @fresh Cache-Control "no-cache"
+}
+```
+
+Caddy gets and renews the TLS certificate by itself.
+
+### Example: Apache (`.htaccess`)
+
+```apache
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+Header always set X-Frame-Options "SAMEORIGIN"
+<FilesMatch "\.cache\.(js|css|png|gif)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "(index\.html|ai-local-sw\.js|\.nocache\.js)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+```
+
+### Example: Docker
+
+```dockerfile
+FROM nginx:1.27-alpine
+COPY _site/ /usr/share/nginx/html/
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+```
+
+Put TLS in front of the container (a reverse proxy or a load balancer), and use the nginx settings above for `nginx.conf`.
+
+### Example: GitHub Pages, Netlify, Cloudflare Pages
+
+- **GitHub Pages:** fork the repository, then go to Settings > Pages and set Source to **GitHub Actions**. The `pages.yml` workflow builds and publishes the site on every push to `capforge-build`. Turn on **Enforce HTTPS**.
+- **Netlify / Cloudflare Pages:** use the build command from [Building from source](#building-from-source) with publish directory `_site`, or upload the folder that `build-site.sh` wrote. Add the headers above in `_headers`.
+
+### Content Security Policy
+
+A CSP is the best defence for the tokens kept in `localStorage`. Start in report-only mode, watch the browser console, then enforce it. A starting point:
+
+```
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'unsafe-eval' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src 'self' data: https://fonts.gstatic.com;
+  img-src 'self' data: blob: https:;
+  media-src 'self' data: blob:;
+  connect-src 'self' blob: data: https://api.github.com https://github.com https://*.githubusercontent.com https://rendezvous.appinventor.mit.edu wss:;
+  worker-src 'self' blob:;
+  frame-src 'self' blob: data:;
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self';
+  frame-ancestors 'self'
+```
+
+GWT and Blockly need `'unsafe-eval'` and inline styles. If you run your own rendezvous server, put its address in `connect-src` instead of the default one.
+
+## Security checklist
+
+Before opening your instance to other people:
+
+- [ ] Served only over **HTTPS**, with HSTS and an HTTP-to-HTTPS redirect.
+- [ ] On a **dedicated origin** that serves nothing else, especially no user uploads.
+- [ ] Security headers set (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` or `frame-ancestors`).
+- [ ] A **Content Security Policy** in place, at least in report-only mode.
+- [ ] No third-party analytics, ads or tag managers added to `index.html`. Any script on the page can read the users' tokens.
+- [ ] Your server and CDN logs do not store query strings longer than needed. (The editor never puts tokens in URLs, but keep logs lean anyway.)
+- [ ] Only files from `build-site.sh` are deployed: no `.git`, no `build/` folder, no `WEB-INF`, no keystores, no `.env` files.
+- [ ] You build from a commit you have reviewed, and you pin it (tag or commit hash) for production.
+- [ ] You tell your users:
+  - their projects live in their browser, so clearing site data deletes them unless they export `.aia` backups;
+  - to create a GitHub token only for CapForge (classic, scopes `repo` and `workflow`), give it an expiry date, and revoke it when they stop using the service;
+  - to keep their build repository **private**, because it holds their signing keys.
+
+Things CapForge Studio already does for you:
+
+- The GitHub token never leaves the user's browser except in direct HTTPS calls to `api.github.com`.
+- Builds run in the user's own GitHub account. Your server never sees source code, keys or built apps.
+- Signing keys and iOS certificates are stored only in the user's private build repository.
+
+## Setting up the build pipeline (CapForge)
+
+Builds run in [CapForge](https://github.com/iagolirapasssos/capforge). On the first build of each project, the editor creates a private repository in the user's account (named with the prefix set in the Build with CapForge dialog, `ai-app-` by default), pushes the project and the build workflow, and starts it.
+
+The workflow and the build server it downloads are set in `appinventor/appengine/war/static/js/capforge/appinventor-workflow.js` (`AI_WORKFLOW_YAML` and `AI_BUILDSERVER_URL`). To run builds from your own infrastructure, fork CapForge, review its workflows, publish your own `BuildServer.tar.gz` release, change those two values to point to your fork, and rebuild the site.
+
+The build server image is produced by the `appinventor-buildserver.yml` workflow from this repository's `capforge-build` branch, and the iOS player by `appinventor-ios-player.yml`.
+
+iOS builds need an Apple Developer account. In the Build with CapForge dialog, generate the CSR, upload it to the Apple Developer portal to get the certificate, create a provisioning profile for the app's bundle ID, and add both to the dialog. Details are in [README.ios.md](README.ios.md).
+
+## Companion app
+
+The **CapForge Companion** is built by the `companion.yml` workflow and published in the `companion` release. To sign it with your own key, add the repository secret `COMPANION_KEYSTORE_BASE64` (a base64-encoded keystore). Without it, the workflow uses a throwaway key, and users have to uninstall the old Companion before they install a new one.
+
+The editor and the Companion meet through a **rendezvous server** and talk over WebRTC. By default this is the public MIT server (`rendezvous.appinventor.mit.edu`) and its TURN relay. For a private or production deployment, run your own: the server is open source at [mit-cml/rendezvous](https://github.com/mit-cml/rendezvous). Then change `rendezvous2` and `iceservers` in `appinventor/blocklyeditor/src/replmgr.js`, and the matching values in the Companion, and rebuild both.
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `appinventor/appengine` | The editor (GWT client) and the static-site build (`local/`). |
+| `appinventor/appengine/war/static/js/ai-*.js` | Browser-only services: local store, CapForge builds, iOS signing, extension editor, simulator. |
+| `appinventor/blocklyeditor` | Blocks editor, themes and the Companion connection (`replmgr.js`). |
+| `appinventor/components` | Android component runtime. |
+| `appinventor/components-ios` | iOS component runtime (Swift). |
+| `appinventor/buildserver` | Build server used by the CapForge workflows. |
+| `.github/workflows` | `pages.yml` (site), `companion.yml` (Companion), `ant.yml` (CI). |
+
+## Contributing
+
+The main branch is `capforge-build`. Open pull requests against it. Every push there publishes the site with `pages.yml` and, when the Companion changes, rebuilds it with `companion.yml`.
+
+Please run the client build (`ant -Dlocal.services=true YaClientApp`) before sending a pull request, and never commit tokens, keystores or certificates.
+
+The original MIT instructions for running the full App Inventor server are in [README.mit-app-inventor.md](README.mit-app-inventor.md).
+
+## Credits and license
+
+CapForge Studio is based on [MIT App Inventor](https://github.com/mit-cml/appinventor-sources), © Google and the Massachusetts Institute of Technology, and is distributed under the same [Apache License 2.0](LICENSE). CapForge Studio is not a product of MIT and is not endorsed by MIT. "MIT App Inventor" is a trademark of MIT.
