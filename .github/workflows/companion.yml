@@ -116,6 +116,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          mkdir -p out
+          if [ ! -f out/AICompanion-unsigned.ipa ]; then
+            # The macOS job can go without a runner when GitHub is short of Macs.
+            # The CapForge iOS player is the same app built from this branch.
+            curl -fsSL -o out/AICompanion-unsigned.ipa \
+              https://github.com/iagolirapasssos/capforge/releases/download/ai-buildserver/PlayerApp-unsigned.ipa \
+              && echo "::warning::iOS job did not run, so the IPA comes from the CapForge iOS player build." \
+              || rm -f out/AICompanion-unsigned.ipa
+          fi
           ls -la out
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "App Inventor Companion" --target "$GITHUB_SHA" \
