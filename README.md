@@ -6,8 +6,8 @@
 
 <p align="center">
   Build Android and iOS apps with blocks, right in the browser.<br>
-  <a href="https://iagolirapasssos.github.io/appinventor-sources/"><b>Open CapForge Studio</b></a> ·
-  <a href="https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion">Download CapForge Companion</a> ·
+  <a href="https://iagolirapasssos.github.io/capforge-studio/"><b>Open CapForge Studio</b></a> ·
+  <a href="https://github.com/iagolirapasssos/capforge-studio/releases/tag/companion">Download CapForge Companion</a> ·
   <a href="https://github.com/iagolirapasssos/capforge">CapForge</a> ·
   <a href="https://buy.stripe.com/14A8wO2Efb9teHd2JK04802">Donate</a>
 </p>
@@ -44,9 +44,9 @@
 
 ## Using CapForge Studio
 
-1. Open [CapForge Studio](https://iagolirapasssos.github.io/appinventor-sources/) and create a project.
+1. Open [CapForge Studio](https://iagolirapasssos.github.io/capforge-studio/) and create a project.
 2. Design the screens in the Designer and add the logic in Blocks.
-3. To test, use Connect > Web simulator, or install the [CapForge Companion](https://github.com/iagolirapasssos/appinventor-sources/releases/tag/companion) and use Connect > AI Companion.
+3. To test, use Connect > Web simulator, or install the [CapForge Companion](https://github.com/iagolirapasssos/capforge-studio/releases/tag/companion) and use Connect > AI Companion.
 4. To build the app, open the Build menu and pick APK, AAB or iOS. The first time, the Build with CapForge dialog asks for a GitHub token (classic, with the `repo` and `workflow` scopes). The file is offered for download when the build finishes.
 
 The signing key (`android.keystore`) is kept in the private build repository. Never make that repository public.
@@ -75,8 +75,8 @@ The signing key (`android.keystore`) is kept in the private build repository. Ne
 Requirements: JDK 11 or newer (17 recommended), Apache Ant 1.10, Python 3, Git and about 4 GB of RAM.
 
 ```bash
-git clone --recurse-submodules -b capforge-build https://github.com/iagolirapasssos/appinventor-sources.git
-cd appinventor-sources/appinventor
+git clone --recurse-submodules -b capforge-build https://github.com/iagolirapasssos/capforge-studio.git
+cd capforge-studio/appinventor
 ant MakeAuthKey                         # one time; creates a local key the build expects
 cd appengine
 ant -Dlocal.services=true               # compiles the browser-only editor (several minutes)

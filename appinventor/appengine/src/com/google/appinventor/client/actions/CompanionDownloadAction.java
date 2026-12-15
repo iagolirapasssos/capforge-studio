@@ -23,7 +23,7 @@ import com.google.gwt.user.client.ui.SimplePanel;
  */
 public class CompanionDownloadAction implements Command {
   private static final String RELEASE =
-      "https://github.com/iagolirapasssos/appinventor-sources/releases/download/companion/";
+      "https://github.com/iagolirapasssos/capforge-studio/releases/download/companion/";
   public static final String ANDROID_URL = RELEASE + "AICompanion.apk";
   public static final String IOS_URL = RELEASE + "AICompanion-unsigned.ipa";
 
