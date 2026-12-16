@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Downloads an Android library from Google's Maven repository with the
+libraries it depends on (compile and runtime scope), keeping the newest
+version asked for when two libraries ask for different ones.
+
+usage: resolve.py OUTDIR group:artifact:version [...]
+Prints one line per library: group:artifact:version file
+"""
+import os, re, sys, urllib.request, xml.etree.ElementTree as ET
+
+REPOS = ['https://maven.google.com/', 'https://repo.maven.apache.org/maven2/']
+NS = '{http://maven.apache.org/POM/4.0.0}'
+
+
+def fetch(path):
+    for r in REPOS:
+        try:
+            with urllib.request.urlopen(r + path, timeout=60) as f:
+                return f.read()
+        except Exception:
+            continue
+    return None
+
+
+def vkey(v):
+    return [int(x) if x.isdigit() else -1 for x in re.split(r'[.\-]', v)]
+
+
+def clean(v):
+    v = (v or '').strip()
+    m = re.match(r'^[\[(]([^,\])]+)', v)
+    return m.group(1) if m else v
+
+
+def pom(g, a, v):
+    data = fetch('%s/%s/%s/%s-%s.pom' % (g.replace('.', '/'), a, v, a, v))
+    return ET.fromstring(data) if data else None
+
+
+def deps_of(root):
+    out = []
+    props = {}
+    pe = root.find(NS + 'properties')
+    if pe is not None:
+        for c in pe:
+            props[c.tag.replace(NS, '')] = (c.text or '').strip()
+    ds = root.find(NS + 'dependencies')
+    if ds is None:
+        return out
+    for d in ds.findall(NS + 'dependency'):
+        scope = (d.findtext(NS + 'scope') or 'compile').strip()
+        if scope not in ('compile', 'runtime') or (d.findtext(NS + 'optional') or '') == 'true':
+            continue
+        v = d.findtext(NS + 'version') or ''
+        v = re.sub(r'\$\{([^}]+)\}', lambda m: props.get(m.group(1), ''), v)
+        out.append((d.findtext(NS + 'groupId').strip(), d.findtext(NS + 'artifactId').strip(), clean(v)))
+    return out
+
+
+def main():
+    outdir = sys.argv[1]
+    os.makedirs(outdir, exist_ok=True)
+    chosen = {}
+    queue = [tuple(x.split(':')) for x in sys.argv[2:]]
+    while queue:
+        g, a, v = queue.pop(0)
+        if not v:
+            continue
+        key = g + ':' + a
+        if key in chosen and vkey(chosen[key]) >= vkey(v):
+            continue
+        chosen[key] = v
+        root = pom(g, a, v)
+        if root is None:
+            print('MISSING POM', key, v, file=sys.stderr)
+            continue
+        queue.extend(deps_of(root))
+    for key in sorted(chosen):
+        g, a = key.split(':')
+        v = chosen[key]
+        root = pom(g, a, v)
+        pack = (root.findtext(NS + 'packaging') if root is not None else None) or 'jar'
+        ext = 'aar' if pack == 'aar' else 'jar'
+        base = '%s/%s/%s/%s-%s' % (g.replace('.', '/'), a, v, a, v)
+        data = fetch(base + '.' + ext)
+        if data is None and ext == 'jar':
+            ext = 'aar'
+            data = fetch(base + '.aar')
+        if data is None:
+            print('MISSING', key, v, file=sys.stderr)
+            continue
+        name = '%s-%s.%s' % (a, v, ext)
+        open(os.path.join(outdir, name), 'wb').write(data)
+        print('%s:%s %s' % (key, v, name))
+
+
+main()
