@@ -50,6 +50,19 @@ jobs:
           ls -la out
           ls out/*.apk
 
+      - name: Show the merged resources when the build fails
+        if: failure()
+        run: |
+          for f in /tmp/*/build/intermediates/res/merged/values/values.xml; do
+            echo "== $f"; grep -n "<id \|<id>" "$f" | head -20; sed -n 495,520p "$f"
+          done
+          cd appinventor/lib/admob/aars
+          for a in ads-*.aar; do
+            if unzip -p "$a" res/values/values.xml 2>/dev/null | grep -q "<id\b"; then
+              echo "== $a"; unzip -p "$a" res/values/values.xml | grep -n -B3 -A3 "<id\b" | head -40
+            fi
+          done
+
       - name: Check the APK
         run: |
           set -euo pipefail
