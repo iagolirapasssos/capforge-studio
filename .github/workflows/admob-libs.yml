@@ -1,0 +1,25 @@
+# Lists the Google Mobile Ads SDK libraries for the AdMob components and keeps
+# them as a short-lived build artifact. Used while adding ads to CapForge Studio.
+name: AdMob libraries
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [capforge-admob]
+    paths:
+      - appinventor/lib/admob/**
+      - .github/workflows/admob-libs.yml
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - run: bash appinventor/lib/admob/fetch-admob.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admob-aars
+          path: appinventor/lib/admob/aars
+          retention-days: 3
