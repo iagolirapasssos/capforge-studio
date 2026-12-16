@@ -42,6 +42,8 @@ jobs:
       - name: Build the test app
         run: |
           set -euo pipefail
+          export CAPFORGE_ADMOB_DIR="$GITHUB_WORKSPACE/appinventor/lib/admob/aars"
+          ls "$CAPFORGE_ADMOB_DIR" | head
           mkdir -p out dex
           (cd appinventor/lib/admob/test/AdsTest && zip -qrD "$RUNNER_TEMP/AdsTest.aia" .)
           java -Xmx5g -cp "appinventor/buildserver/build/run/lib/*" com.google.appinventor.buildserver.Main \

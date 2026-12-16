@@ -313,12 +313,47 @@ public class LoadComponentInfo implements CommonTask {
       return false;
     }
 
+    if (!addAdMobSdk()) {
+      return false;
+    }
+
     int n = 0;
     for (String type : context.getComponentInfo().getLibsNeeded().keySet()) {
       n += context.getComponentInfo().getLibsNeeded().get(type).size();
     }
 
     context.getReporter().log("Libraries needed, n = " + n);
+    return true;
+  }
+
+  /*
+   * Puts the Google Mobile Ads SDK files that the user's build downloaded in
+   * place of the AdMob library marker. The Companion is built without them:
+   * its ad components report that ads show in the built app.
+   */
+  private boolean addAdMobSdk() {
+    List<String> sdk = null;
+    for (Set<String> libs : context.getComponentInfo().getLibsNeeded().values()) {
+      if (!libs.remove(com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER)) {
+        continue;
+      }
+      if (sdk == null) {
+        sdk = com.google.appinventor.buildserver.util.AdMobSdkFiles.names();
+      }
+      if (sdk.isEmpty()) {
+        if (context.isForCompanion()) {
+          continue;
+        }
+        context.getReporter().error("This app uses AdMob ads, but the Google Mobile Ads SDK "
+            + "was not downloaded for this build. Run the CapForge build workflow again; "
+            + "it downloads the SDK when the app has an AdMob component.", true);
+        return false;
+      }
+      libs.addAll(sdk);
+    }
+    if (sdk != null && !sdk.isEmpty()) {
+      context.getReporter().log("Google Mobile Ads SDK files: " + sdk.size());
+    }
     return true;
   }
 

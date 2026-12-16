@@ -60,6 +60,10 @@ public class Resources {
    * @return a path in the filesystem to the resource, or null if it is not found
    */
   public String getResource(String resourcePath) {
+    String adMobFile = com.google.appinventor.buildserver.util.AdMobSdkFiles.resolve(resourcePath);
+    if (adMobFile != null) {
+      return adMobFile;
+    }
     synchronized (RESOURCES) {
       try {
         File file = RESOURCES.get(resourcePath);

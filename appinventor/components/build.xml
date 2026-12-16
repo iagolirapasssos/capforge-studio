@@ -185,13 +185,6 @@
     <copy toFile="${public.deps.dir}/android.jar" file="${android.lib}" />
     <copy toFile="${public.deps.dir}/CommonVersion.jar" file="${build.dir}/common/CommonVersion.jar" />
 
-    <!-- Ads libraries (Google Mobile Ads SDK and the libraries it needs), downloaded by
-         lib/admob/fetch-admob.sh. They are not in git, so a build without them simply
-         has no ads libraries: the Ads components then report that ads are unavailable. -->
-    <copy todir="${public.deps.dir}/" failonerror="false">
-      <fileset dir="${lib.dir}/admob/aars" includes="ads-*.aar,ads-*.jar" erroronmissingdir="false" />
-    </copy>
-
     <!-- Add extension libraries here -->
     <!-- Example: <copy toFile="${public.deps.dir}/my-dependency.jar" file="${lib.dir}/my-dependency/my-dependency-1.0.0.jar" /> -->
     <!-- Remember to include my-dependency.jar in the @UsesLibraries annotation in the extension -->
