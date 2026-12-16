@@ -195,10 +195,42 @@ public class AARLibraries extends HashSet<AARLibrary> {
       MergedResourceWriter writer = new MergedResourceWriter(outputDir, cruncher, false, false, null);
       writer.setInsertSourceMarkers(true);
       merger.mergeData(writer, false);
+      rewriteIdTags(outputDir);
       return true;
     } catch(MergingException e) {
       e.printStackTrace();
       return false;
+    }
+  }
+
+  private static final java.util.regex.Pattern ID_TAG =
+      java.util.regex.Pattern.compile("<id\\s+name=\"([^\"]+)\"\\s*(/>|>\\s*</id>)");
+
+  /**
+   * Newer libraries, like the Google Mobile Ads SDK, declare ids with
+   * {@code <id name="x"/>}, which only aapt2 knows. The APK build runs aapt,
+   * so those tags are written as {@code <item type="id" name="x"/>}, which
+   * both tools read the same way.
+   */
+  private void rewriteIdTags(File outputDir) {
+    File[] dirs = outputDir.listFiles();
+    if (dirs == null) return;
+    for (File dir : dirs) {
+      if (!dir.isDirectory() || !dir.getName().startsWith("values")) continue;
+      File[] files = dir.listFiles();
+      if (files == null) continue;
+      for (File f : files) {
+        if (!f.getName().endsWith(".xml")) continue;
+        try {
+          String xml = new String(Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+          String fixed = ID_TAG.matcher(xml).replaceAll("<item type=\"id\" name=\"$1\"/>");
+          if (!fixed.equals(xml)) {
+            Files.write(f.toPath(), fixed.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          }
+        } catch (IOException e) {
+          LOG.warning(null, "Could not rewrite id tags in %s: %s", f, e.getMessage());
+        }
+      }
     }
   }
 
