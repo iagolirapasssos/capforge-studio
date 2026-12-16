@@ -22,7 +22,7 @@ SUPPORT = os.path.join(ROOT, 'lib', 'android', 'support')
 JAVA = os.path.join(ROOT, 'components', 'src', 'com', 'google', 'appinventor',
                     'components', 'runtime', 'ads', 'AdMobLibraries.java')
 KNOWN = os.path.join(HERE, 'manifest-components.txt')
-MIN_SDK = 23  # androidMinSdk of the AdMob components
+MIN_SDK = 24  # androidMinSdk of the AdMob components
 A = '{http://schemas.android.com/apk/res/android}'
 
 

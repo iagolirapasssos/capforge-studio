@@ -19,3 +19,5 @@ androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy
 androidx.work.impl.background.systemalarm.RescheduleReceiver
 androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
 androidx.work.impl.diagnostics.DiagnosticsReceiver
+com.google.android.gms.common.api.GoogleApiActivity
+com.google.android.play.core.hsdp.service.HsdpShimActivity

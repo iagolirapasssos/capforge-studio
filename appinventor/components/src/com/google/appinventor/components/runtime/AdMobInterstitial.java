@@ -23,6 +23,9 @@ import com.google.appinventor.components.annotations.UsesPermissions;
 import com.google.appinventor.components.annotations.UsesServices;
 import com.google.appinventor.components.annotations.androidmanifest.ActionElement;
 import com.google.appinventor.components.annotations.androidmanifest.ActivityElement;
+import com.google.appinventor.components.annotations.androidmanifest.DataElement;
+import com.google.appinventor.components.annotations.androidmanifest.CategoryElement;
+import com.google.appinventor.components.annotations.UsesQueries;
 import com.google.appinventor.components.annotations.androidmanifest.IntentFilterElement;
 import com.google.appinventor.components.annotations.androidmanifest.MetaDataElement;
 import com.google.appinventor.components.annotations.androidmanifest.ProviderElement;
@@ -46,7 +49,7 @@ import com.google.appinventor.components.runtime.ads.AdMobSdk;
         + "<p>Ads show in the built app (APK or AAB). Android only.</p>",
     category = ComponentCategory.ADS,
     nonVisible = true,
-    androidMinSdk = 23,
+    androidMinSdk = 24,
     iconName = "images/admob.svg")
 @SimpleObject
 @UsesLibraries(libraries = AdMobLibraries.LIST)
@@ -71,7 +74,21 @@ import com.google.appinventor.components.runtime.ads.AdMobSdk;
         exported = "false"),
     @ActivityElement(name = "com.google.android.gms.ads.NotificationHandlerActivity",
         excludeFromRecents = "true", exported = "false", launchMode = "singleTask",
-        taskAffinity = "", theme = "@android:style/Theme.Translucent.NoTitleBar")})
+        taskAffinity = "", theme = "@android:style/Theme.Translucent.NoTitleBar"),
+    @ActivityElement(name = "com.google.android.gms.common.api.GoogleApiActivity",
+        exported = "false", theme = "@android:style/Theme.Translucent.NoTitleBar"),
+    @ActivityElement(name = "com.google.android.play.core.hsdp.service.HsdpShimActivity",
+        configChanges = "orientation|screenSize|screenLayout|keyboardHidden",
+        excludeFromRecents = "true", exported = "false", launchMode = "singleTop",
+        theme = "@style/Theme.HsdpServiceTransparent")})
+@UsesQueries(packageNames = {"com.android.vending"},
+    intents = {
+        @IntentFilterElement(
+            actionElements = {@ActionElement(name = "android.intent.action.VIEW")},
+            categoryElements = {@CategoryElement(name = "android.intent.category.BROWSABLE")},
+            dataElements = {@DataElement(scheme = "https")}),
+        @IntentFilterElement(actionElements = {
+            @ActionElement(name = "android.support.customtabs.action.CustomTabsService")})})
 @UsesContentProviders(providers = {
     @ProviderElement(name = "com.google.android.gms.ads.MobileAdsInitProvider",
         authorities = "%packageName%.mobileadsinitprovider", exported = "false", initOrder = "100"),
