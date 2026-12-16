@@ -5,7 +5,8 @@
 // class for Android and, optionally, one Swift class for iOS with the same name and
 // the same blocks. CapForge compiles it on GitHub Actions, in a private repository of
 // the user, into an .aix that carries both; the iOS code is built into the app when
-// an IPA is made.
+// an IPA is made. The Java side is compiled either with App Inventor's own build or
+// with CapForge CLI (based on Rush), which adds Maven libraries and R8.
 
 import { CapForge } from './capforge/capforge.js';
 import { EXAMPLES } from './ai-extension-examples.js';
@@ -19,6 +20,8 @@ const SETTINGS = 'capforge.settings';
 const OUTPUT_BRANCH = 'capforge-output';
 const PKG_RE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 const CLASS_RE = /^[A-Z][A-Za-z0-9_]*$/;
+const DEP_RE = /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.+-]+$/;
+const CLI = 'capforge-cli';
 
 const $ = (id) => document.getElementById(id);
 let ext = null;          // the extension being edited
@@ -192,7 +195,13 @@ export function check(e) {
   if (!j.cls) add('error', T.ext_noJavaClass);
   else if (j.cls !== e.className) add('error', fmt(T.ext_javaClassName, { a: j.cls, b: e.className }));
   if (j.pkg !== e.package) add('error', fmt(T.ext_javaPackage, { a: j.pkg || '-', b: e.package }));
-  if (!/@SimpleObject\s*\(\s*external\s*=\s*true\s*\)/.test(e.java || '')) add('error', T.ext_noExternal);
+  if (e.compiler === CLI) {
+    // CapForge CLI reads @Extension, and turns App Inventor's own annotations into it.
+    if (!/@(Extension|DesignerComponent)\b/.test(e.java || '')) add('error', T.ext_needAnnotation);
+    (e.dependencies || []).filter((d) => !DEP_RE.test(d)).forEach((d) => add('error', fmt(T.ext_badDep, { dep: d })));
+  } else if (!/@SimpleObject\s*\(\s*external\s*=\s*true\s*\)/.test(e.java || '')) {
+    add('error', T.ext_noExternal);
+  }
   j.getters.forEach((g) => {
     const before = (e.java || '').split(new RegExp('public\\s+[\\w<>\\[\\]]+\\s+' + g.name + '\\s*\\(\\s*\\)'))[0];
     const ann = before.slice(before.lastIndexOf('@SimpleProperty'));
@@ -230,6 +239,8 @@ function readForm() {
   ext.package = $('f-package').value.trim();
   ext.version = parseInt($('f-version').value, 10) || 1;
   ext.description = $('f-desc').value;
+  ext.compiler = $('f-compiler').value === CLI ? CLI : 'appinventor';
+  ext.dependencies = $('f-deps').value.split(/[\s,;]+/).map((d) => d.trim()).filter(Boolean);
   ext[tab] = $('code').value;
 }
 
@@ -238,6 +249,9 @@ function fillForm() {
   $('f-package').value = ext.package || '';
   $('f-version').value = ext.version || 1;
   $('f-desc').value = ext.description || '';
+  $('f-compiler').value = ext.compiler === CLI ? CLI : 'appinventor';
+  $('f-deps').value = (ext.dependencies || []).join(', ');
+  $('f-deps').disabled = ext.compiler !== CLI;
   showTab(tab, true);
   renderChecks();
 }
@@ -352,7 +366,8 @@ function exportSources() {
   save();
   const data = { format: 'capforge-extension', version: 1, extension: {
     className: ext.className, package: ext.package, version: ext.version,
-    description: ext.description, java: ext.java, swift: ext.swift } };
+    description: ext.description, java: ext.java, swift: ext.swift,
+    compiler: ext.compiler || 'appinventor', dependencies: ext.dependencies || [] } };
   download(`${ext.className}.aiext.json`, JSON.stringify(data, null, 2), 'application/json');
 }
 
@@ -426,6 +441,7 @@ async function compile() {
     const result = await cf.compileAppInventorExtension({
       package: ext.package, className: ext.className, java: ext.java, swift: ext.swift,
       description: ext.description, version: ext.version,
+      compiler: ext.compiler, dependencies: ext.dependencies,
     }, {
       private: true,
       outputBranch: OUTPUT_BRANCH,
@@ -505,8 +521,12 @@ function init() {
       renderChecks();
     }
   });
-  ['f-class', 'f-package', 'f-version', 'f-desc'].forEach((id) =>
-    $(id).addEventListener('change', () => { save(); renderChecks(); }));
+  ['f-class', 'f-package', 'f-version', 'f-desc', 'f-compiler', 'f-deps'].forEach((id) =>
+    $(id).addEventListener('change', () => {
+      save();
+      $('f-deps').disabled = ext.compiler !== CLI;
+      renderChecks();
+    }));
   $('new').addEventListener('click', () => { save(); createNew(); });
   $('skeleton').addEventListener('click', () => {
     readForm();

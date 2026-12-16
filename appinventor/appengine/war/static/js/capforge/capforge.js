@@ -475,8 +475,13 @@ export class CapForge {
    * @param {string} ext.className     e.g. 'Tools'
    * @param {string} ext.java          Java source of the component
    * @param {string} [ext.swift]       Swift source of the iOS class
+   * @param {string} [ext.compiler]    'appinventor' (default) or 'capforge-cli'
+   *   (CapForge CLI, based on Rush: Kotlin, Maven dependencies, R8)
+   * @param {string} [ext.language]    'java' (default) or 'kotlin' (capforge-cli only);
+   *   the Kotlin source goes in ext.java
+   * @param {string[]} [ext.dependencies] Maven coordinates (capforge-cli only)
    * @param {object} [options] `private`, `outputBranch` (default 'capforge-output'),
-   *   `appinventorSources`, `appinventorRef`, `onProgress`, `onUpload`
+   *   `appinventorSources`, `appinventorRef`, `cliVersion`, `onProgress`, `onUpload`
    * @returns {Promise<object>} like compileAppInventor(); download the .aix with downloadOutputs()
    */
   async compileAppInventorExtension(ext, options = {}) {
@@ -485,10 +490,17 @@ export class CapForge {
     if (!ext || !ext.package || !ext.className || !ext.java) {
       throw new CapForgeError('An extension needs package, className and java');
     }
+    const compiler = ext.compiler === 'capforge-cli' ? 'capforge-cli' : 'appinventor';
+    const kotlin = compiler === 'capforge-cli' && ext.language === 'kotlin';
+    const info = { package: ext.package, className: ext.className, compiler,
+      description: ext.description || '', version: ext.version || 1 };
+    if (compiler === 'capforge-cli') {
+      info.dependencies = (ext.dependencies || []).map((d) => String(d).trim()).filter(Boolean);
+      if (ext.minSdk) info.minSdk = ext.minSdk;
+    }
     const files = [
-      { path: 'extension.json', content: JSON.stringify({ package: ext.package, className: ext.className,
-        description: ext.description || '', version: ext.version || 1 }, null, 2) + '\n' },
-      { path: `android/${ext.className}.java`, content: ext.java },
+      { path: 'extension.json', content: JSON.stringify(info, null, 2) + '\n' },
+      { path: `android/${ext.className}.${kotlin ? 'kt' : 'java'}`, content: ext.java },
     ];
     if (ext.swift && ext.swift.trim()) files.push({ path: `ios/${ext.className}.swift`, content: ext.swift });
     say('repo');
@@ -508,6 +520,8 @@ export class CapForge {
       appinventor_sources: options.appinventorSources || 'iagolirapasssos/capforge-studio',
       appinventor_ref: options.appinventorRef || 'master',
       output_branch: options.outputBranch || 'capforge-output',
+      compiler,
+      cli_version: options.cliVersion || 'latest',
     });
     return this._follow(run, buildId, '', say);
   }

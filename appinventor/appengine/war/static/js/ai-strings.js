@@ -88,7 +88,13 @@ export const STRINGS = {
   "hash_intro": "Fingerprints of the certificate that signs your Android apps (your android.keystore). Firebase and Google Sign-In ask for the SHA-1 and SHA-256.",
   "hash_copy": "Copy",
   "hash_copied": "Copied",
-  "hash_close": "Close"
+  "hash_close": "Close",
+  "ext_compiler": "Compiler",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven libraries (CapForge CLI only), separated by commas",
+  "ext_badDep": "This is not a Maven library: {dep}. Use group:artifact:version.",
+  "ext_needAnnotation": "The Java class needs @Extension or @DesignerComponent."
  },
  "pt": {
   "title": "Compilar com CapForge",
@@ -173,7 +179,13 @@ export const STRINGS = {
   "hash_intro": "Impressões digitais do certificado que assina seus apps Android (o seu android.keystore). O Firebase e o login do Google pedem o SHA-1 e o SHA-256.",
   "hash_copy": "Copiar",
   "hash_copied": "Copiado",
-  "hash_close": "Fechar"
+  "hash_close": "Fechar",
+  "ext_compiler": "Compilador",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Bibliotecas Maven (só no CapForge CLI), separadas por vírgulas",
+  "ext_badDep": "Isto não é uma biblioteca Maven: {dep}. Use grupo:artefato:versão.",
+  "ext_needAnnotation": "A classe Java precisa de @Extension ou @DesignerComponent."
  },
  "es": {
   "title": "Compilar con CapForge",
@@ -258,7 +270,13 @@ export const STRINGS = {
   "hash_intro": "Huellas del certificado que firma tus apps Android (tu android.keystore). Firebase y el inicio de sesión de Google piden el SHA-1 y el SHA-256.",
   "hash_copy": "Copiar",
   "hash_copied": "Copiado",
-  "hash_close": "Cerrar"
+  "hash_close": "Cerrar",
+  "ext_compiler": "Compilador",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Bibliotecas Maven (solo CapForge CLI), separadas por comas",
+  "ext_badDep": "Esto no es una biblioteca Maven: {dep}. Usa grupo:artefacto:versión.",
+  "ext_needAnnotation": "La clase Java necesita @Extension o @DesignerComponent."
  },
  "fr": {
   "title": "Compiler avec CapForge",
@@ -343,7 +361,13 @@ export const STRINGS = {
   "hash_intro": "Empreintes du certificat qui signe vos apps Android (votre android.keystore). Firebase et la connexion Google demandent le SHA-1 et le SHA-256.",
   "hash_copy": "Copier",
   "hash_copied": "Copié",
-  "hash_close": "Fermer"
+  "hash_close": "Fermer",
+  "ext_compiler": "Compilateur",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Bibliothèques Maven (CapForge CLI seulement), séparées par des virgules",
+  "ext_badDep": "Ce n'est pas une bibliothèque Maven : {dep}. Utilisez groupe:artefact:version.",
+  "ext_needAnnotation": "La classe Java a besoin de @Extension ou @DesignerComponent."
  },
  "de": {
   "title": "Mit CapForge erstellen",
@@ -428,7 +452,13 @@ export const STRINGS = {
   "hash_intro": "Fingerabdrücke des Zertifikats, das deine Android-Apps signiert (dein android.keystore). Firebase und Google Sign-In verlangen SHA-1 und SHA-256.",
   "hash_copy": "Kopieren",
   "hash_copied": "Kopiert",
-  "hash_close": "Schließen"
+  "hash_close": "Schließen",
+  "ext_compiler": "Compiler",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven-Bibliotheken (nur CapForge CLI), durch Kommas getrennt",
+  "ext_badDep": "Das ist keine Maven-Bibliothek: {dep}. Verwende gruppe:artefakt:version.",
+  "ext_needAnnotation": "Die Java-Klasse braucht @Extension oder @DesignerComponent."
  },
  "it": {
   "title": "Compila con CapForge",
@@ -513,7 +543,13 @@ export const STRINGS = {
   "hash_intro": "Impronte del certificato che firma le tue app Android (il tuo android.keystore). Firebase e l'accesso con Google chiedono SHA-1 e SHA-256.",
   "hash_copy": "Copia",
   "hash_copied": "Copiato",
-  "hash_close": "Chiudi"
+  "hash_close": "Chiudi",
+  "ext_compiler": "Compilatore",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Librerie Maven (solo CapForge CLI), separate da virgole",
+  "ext_badDep": "Questa non è una libreria Maven: {dep}. Usa gruppo:artefatto:versione.",
+  "ext_needAnnotation": "La classe Java ha bisogno di @Extension o @DesignerComponent."
  },
  "nl": {
   "title": "Bouwen met CapForge",
@@ -598,7 +634,13 @@ export const STRINGS = {
   "hash_intro": "Vingerafdrukken van het certificaat dat je Android-apps ondertekent (je android.keystore). Firebase en Inloggen met Google vragen om SHA-1 en SHA-256.",
   "hash_copy": "Kopiëren",
   "hash_copied": "Gekopieerd",
-  "hash_close": "Sluiten"
+  "hash_close": "Sluiten",
+  "ext_compiler": "Compiler",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven-bibliotheken (alleen CapForge CLI), gescheiden door komma's",
+  "ext_badDep": "Dit is geen Maven-bibliotheek: {dep}. Gebruik groep:artefact:versie.",
+  "ext_needAnnotation": "De Java-klasse heeft @Extension of @DesignerComponent nodig."
  },
  "ca": {
   "title": "Compila amb CapForge",
@@ -683,7 +725,13 @@ export const STRINGS = {
   "hash_intro": "Empremtes del certificat que signa les teves apps Android (el teu android.keystore). Firebase i l'inici de sessió de Google demanen l'SHA-1 i l'SHA-256.",
   "hash_copy": "Copia",
   "hash_copied": "Copiat",
-  "hash_close": "Tanca"
+  "hash_close": "Tanca",
+  "ext_compiler": "Compilador",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Biblioteques Maven (només CapForge CLI), separades per comes",
+  "ext_badDep": "Això no és una biblioteca Maven: {dep}. Fes servir grup:artefacte:versió.",
+  "ext_needAnnotation": "La classe Java necessita @Extension o @DesignerComponent."
  },
  "sv": {
   "title": "Bygg med CapForge",
@@ -768,7 +816,13 @@ export const STRINGS = {
   "hash_intro": "Fingeravtryck för certifikatet som signerar dina Android-appar (din android.keystore). Firebase och Google-inloggning frågar efter SHA-1 och SHA-256.",
   "hash_copy": "Kopiera",
   "hash_copied": "Kopierat",
-  "hash_close": "Stäng"
+  "hash_close": "Stäng",
+  "ext_compiler": "Kompilator",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven-bibliotek (bara CapForge CLI), åtskilda med kommatecken",
+  "ext_badDep": "Det här är inget Maven-bibliotek: {dep}. Använd grupp:artefakt:version.",
+  "ext_needAnnotation": "Java-klassen behöver @Extension eller @DesignerComponent."
  },
  "pl": {
   "title": "Kompiluj z CapForge",
@@ -853,7 +907,13 @@ export const STRINGS = {
   "hash_intro": "Odciski certyfikatu, który podpisuje Twoje aplikacje Android (Twój android.keystore). Firebase i logowanie Google wymagają SHA-1 i SHA-256.",
   "hash_copy": "Kopiuj",
   "hash_copied": "Skopiowano",
-  "hash_close": "Zamknij"
+  "hash_close": "Zamknij",
+  "ext_compiler": "Kompilator",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Biblioteki Maven (tylko CapForge CLI), oddzielone przecinkami",
+  "ext_badDep": "To nie jest biblioteka Maven: {dep}. Użyj grupa:artefakt:wersja.",
+  "ext_needAnnotation": "Klasa Java wymaga @Extension lub @DesignerComponent."
  },
  "ru": {
   "title": "Сборка с CapForge",
@@ -938,7 +998,13 @@ export const STRINGS = {
   "hash_intro": "Отпечатки сертификата, которым подписываются ваши Android-приложения (ваш android.keystore). Firebase и вход через Google запрашивают SHA-1 и SHA-256.",
   "hash_copy": "Копировать",
   "hash_copied": "Скопировано",
-  "hash_close": "Закрыть"
+  "hash_close": "Закрыть",
+  "ext_compiler": "Компилятор",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Библиотеки Maven (только CapForge CLI), через запятую",
+  "ext_badDep": "Это не библиотека Maven: {dep}. Используйте группа:артефакт:версия.",
+  "ext_needAnnotation": "Классу Java нужен @Extension или @DesignerComponent."
  },
  "uk": {
   "title": "Збірка з CapForge",
@@ -1023,7 +1089,13 @@ export const STRINGS = {
   "hash_intro": "Відбитки сертифіката, яким підписуються ваші Android-застосунки (ваш android.keystore). Firebase і вхід через Google просять SHA-1 і SHA-256.",
   "hash_copy": "Копіювати",
   "hash_copied": "Скопійовано",
-  "hash_close": "Закрити"
+  "hash_close": "Закрити",
+  "ext_compiler": "Компілятор",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Бібліотеки Maven (лише CapForge CLI), через кому",
+  "ext_badDep": "Це не бібліотека Maven: {dep}. Використовуйте група:артефакт:версія.",
+  "ext_needAnnotation": "Класу Java потрібен @Extension або @DesignerComponent."
  },
  "tr": {
   "title": "CapForge ile derle",
@@ -1108,7 +1180,13 @@ export const STRINGS = {
   "hash_intro": "Android uygulamalarınızı imzalayan sertifikanın parmak izleri (android.keystore dosyanız). Firebase ve Google ile Oturum Açma SHA-1 ve SHA-256 ister.",
   "hash_copy": "Kopyala",
   "hash_copied": "Kopyalandı",
-  "hash_close": "Kapat"
+  "hash_close": "Kapat",
+  "ext_compiler": "Derleyici",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven kütüphaneleri (yalnızca CapForge CLI), virgülle ayrılmış",
+  "ext_badDep": "Bu bir Maven kütüphanesi değil: {dep}. grup:artefakt:sürüm kullanın.",
+  "ext_needAnnotation": "Java sınıfının @Extension veya @DesignerComponent içermesi gerekir."
  },
  "hu": {
   "title": "Fordítás CapForge-dzsal",
@@ -1193,7 +1271,13 @@ export const STRINGS = {
   "hash_intro": "Az Android-alkalmazásaidat aláíró tanúsítvány ujjlenyomatai (az android.keystore). A Firebase és a Google-bejelentkezés az SHA-1-et és az SHA-256-ot kéri.",
   "hash_copy": "Másolás",
   "hash_copied": "Másolva",
-  "hash_close": "Bezárás"
+  "hash_close": "Bezárás",
+  "ext_compiler": "Fordító",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven-könyvtárak (csak CapForge CLI), vesszővel elválasztva",
+  "ext_badDep": "Ez nem Maven-könyvtár: {dep}. Használd: csoport:műtermék:verzió.",
+  "ext_needAnnotation": "A Java-osztálynak kell a @Extension vagy a @DesignerComponent."
  },
  "ja": {
   "title": "CapForge でビルド",
@@ -1278,7 +1362,13 @@ export const STRINGS = {
   "hash_intro": "Android アプリに署名する証明書（android.keystore）のフィンガープリントです。Firebase や Google ログインでは SHA-1 と SHA-256 が必要です。",
   "hash_copy": "コピー",
   "hash_copied": "コピーしました",
-  "hash_close": "閉じる"
+  "hash_close": "閉じる",
+  "ext_compiler": "コンパイラ",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven ライブラリ (CapForge CLI のみ)、カンマ区切り",
+  "ext_badDep": "Maven ライブラリではありません: {dep}。group:artifact:version の形で入力してください。",
+  "ext_needAnnotation": "Java クラスには @Extension または @DesignerComponent が必要です。"
  },
  "ko": {
   "title": "CapForge로 빌드",
@@ -1363,7 +1453,13 @@ export const STRINGS = {
   "hash_intro": "Android 앱에 서명하는 인증서(android.keystore)의 지문입니다. Firebase와 Google 로그인에는 SHA-1과 SHA-256이 필요합니다.",
   "hash_copy": "복사",
   "hash_copied": "복사됨",
-  "hash_close": "닫기"
+  "hash_close": "닫기",
+  "ext_compiler": "컴파일러",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven 라이브러리 (CapForge CLI 전용), 쉼표로 구분",
+  "ext_badDep": "Maven 라이브러리가 아닙니다: {dep}. group:artifact:version 형식을 사용하세요.",
+  "ext_needAnnotation": "Java 클래스에 @Extension 또는 @DesignerComponent가 필요합니다."
  },
  "zh_CN": {
   "title": "使用 CapForge 构建",
@@ -1448,7 +1544,13 @@ export const STRINGS = {
   "hash_intro": "为你的 Android 应用签名的证书（android.keystore）的指纹。Firebase 和 Google 登录需要 SHA-1 和 SHA-256。",
   "hash_copy": "复制",
   "hash_copied": "已复制",
-  "hash_close": "关闭"
+  "hash_close": "关闭",
+  "ext_compiler": "编译器",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven 库（仅 CapForge CLI），用逗号分隔",
+  "ext_badDep": "这不是 Maven 库：{dep}。请使用 group:artifact:version。",
+  "ext_needAnnotation": "Java 类需要 @Extension 或 @DesignerComponent。"
  },
  "zh_TW": {
   "title": "使用 CapForge 建置",
@@ -1533,7 +1635,13 @@ export const STRINGS = {
   "hash_intro": "為你的 Android 應用程式簽署的憑證（android.keystore）的指紋。Firebase 和 Google 登入需要 SHA-1 與 SHA-256。",
   "hash_copy": "複製",
   "hash_copied": "已複製",
-  "hash_close": "關閉"
+  "hash_close": "關閉",
+  "ext_compiler": "編譯器",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven 程式庫（僅 CapForge CLI），以逗號分隔",
+  "ext_badDep": "這不是 Maven 程式庫：{dep}。請使用 group:artifact:version。",
+  "ext_needAnnotation": "Java 類別需要 @Extension 或 @DesignerComponent。"
  },
  "lt": {
   "title": "Kurti su CapForge",
@@ -1618,7 +1726,13 @@ export const STRINGS = {
   "hash_intro": "Sertifikato, kuriuo pasirašomos jūsų Android programos (jūsų android.keystore), piršto atspaudai. Firebase ir Google prisijungimas prašo SHA-1 ir SHA-256.",
   "hash_copy": "Kopijuoti",
   "hash_copied": "Nukopijuota",
-  "hash_close": "Uždaryti"
+  "hash_close": "Uždaryti",
+  "ext_compiler": "Kompiliatorius",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven bibliotekos (tik CapForge CLI), atskirtos kableliais",
+  "ext_badDep": "Tai ne Maven biblioteka: {dep}. Naudokite grupė:artefaktas:versija.",
+  "ext_needAnnotation": "Java klasei reikia @Extension arba @DesignerComponent."
  },
  "hy": {
   "title": "Կառուցել CapForge-ով",
@@ -1703,6 +1817,12 @@ export const STRINGS = {
   "hash_intro": "Ձեր Android հավելվածները ստորագրող վկայագրի (ձեր android.keystore) մատնահետքերը։ Firebase-ը և Google մուտքը պահանջում են SHA-1 և SHA-256։",
   "hash_copy": "Պատճենել",
   "hash_copied": "Պատճենված է",
-  "hash_close": "Փակել"
+  "hash_close": "Փակել",
+  "ext_compiler": "Կոմպիլյատոր",
+  "ext_compilerAI": "App Inventor",
+  "ext_compilerCli": "CapForge CLI (Rush)",
+  "ext_dependencies": "Maven գրադարաններ (միայն CapForge CLI), ստորակետով բաժանված",
+  "ext_badDep": "Սա Maven գրադարան չէ՝ {dep}։ Օգտագործեք group:artifact:version։",
+  "ext_needAnnotation": "Java դասին պետք է @Extension կամ @DesignerComponent։"
  }
 };
