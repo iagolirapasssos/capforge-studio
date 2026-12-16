@@ -1,0 +1,107 @@
+# Builds CapForge Starter (the USB and emulator helper, replaces aiStarter)
+# for Windows, Linux and macOS and publishes it on the "capforge-starter" release.
+name: CapForge Starter
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - appinventor/misc/capforge-starter/**
+      - .github/workflows/starter.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: capforge-starter
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+            tools: windows
+          - os: ubuntu-22.04
+            name: linux-x64
+            tools: linux
+          - os: macos-latest
+            name: macos-arm64
+            tools: darwin
+          - os: macos-15-intel
+            name: macos-x64
+            tools: darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd appinventor/misc/capforge-starter
+          python -m pip install --quiet pyinstaller
+          curl -fsSL --retry 3 -o pt.zip "https://dl.google.com/android/repository/platform-tools-latest-${{ matrix.tools }}.zip"
+          python -c "import zipfile; zipfile.ZipFile('pt.zip').extractall('.')"
+          rm pt.zip
+          python -m PyInstaller --onedir --console --noconfirm --name CapForgeStarter capforge_starter.py
+          out="CapForgeStarter-${{ matrix.name }}"
+          mkdir -p "$out"
+          cp -R dist/CapForgeStarter/. "$out/"
+          cp -R platform-tools "$out/platform-tools"
+          chmod +x "$out/platform-tools/adb" 2>/dev/null || true
+          cp README.md "$out/README.md"
+          if [ "${{ matrix.tools }}" = "windows" ]; then
+            powershell -Command "Compress-Archive -Path '$out' -DestinationPath '$out.zip'"
+          else
+            zip -qry "$out.zip" "$out"
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/out" && mv "$out.zip" "$GITHUB_WORKSPACE/out/"
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd out
+          python -c "import zipfile,glob; zipfile.ZipFile(glob.glob('*.zip')[0]).extractall('t')"
+          exe=$(find t -maxdepth 2 -type f \( -name CapForgeStarter -o -name CapForgeStarter.exe \) | head -1)
+          chmod +x "$exe" "$(dirname "$exe")/platform-tools/adb" 2>/dev/null || true
+          "$exe" > log.txt 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8004/ping/ -o ping.json; then break; fi
+            sleep 1
+          done
+          cat log.txt || true
+          cat ping.json
+          grep -q '"adb": true' ping.json
+          rm -rf t log.txt ping.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CapForgeStarter-${{ matrix.name }}
+          path: out/*.zip
+
+  release:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ls -la out
+          gh release view capforge-starter >/dev/null 2>&1 || gh release create capforge-starter \
+            --title "CapForge Starter (USB and emulator)" \
+            --notes "Helper that lets CapForge Studio test apps on an Android phone plugged in by USB or on an Android emulator. Download the zip for your system, unzip it and run CapForgeStarter. It includes adb (Android platform-tools)."
+          gh release upload capforge-starter out/*.zip --clobber

@@ -342,9 +342,9 @@
     Button: 1, Label: 1, TextBox: 1, PasswordTextBox: 1, EmailPicker: 1, CheckBox: 1, Switch: 1,
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
-    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1
+    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1
   };
-  var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1};
+  var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1};
 
   function buildUi(st, form) {
     var screen = $('screen');
@@ -403,6 +403,7 @@
     var c = makeComponent(st, def, parent);
     var type = c.type;
     if (NONVISIBLE[type]) { setupNonVisible(st, c); return c; }
+    if (SPRITES[type] && parent.type === 'Canvas') { setupSprite(st, c, parent); return c; }
     if (!VISIBLE[type]) {
       var u = document.createElement('div');
       u.className = 'unsupported c';
@@ -422,6 +423,7 @@
 
   function buildVisible(st, c) {
     var t = c.type, el;
+    if (t === 'Canvas') { buildCanvas(st, c); return; }
     switch (t) {
       case 'Button':
       case 'ListPicker':
@@ -746,6 +748,8 @@
         }
       };
       c.stop = function() { if (c.timer) clearInterval(c.timer); c.timer = null; };
+    } else if (c.type === 'PhysicsWorld') {
+      setupPhysics(st, c);
     } else if (c.type === 'Sound' || c.type === 'Player') {
       c.audio = new Audio();
       c.stop = function() { c.audio.pause(); };
@@ -814,7 +818,14 @@
     PositionChanged: ['thumbPosition'], AfterSelecting: ['selection'], AfterChoosing: ['choice'],
     AfterTextInput: ['response'], OtherScreenClosed: ['otherScreenName', 'result'],
     ErrorOccurred: ['component', 'functionName', 'errorNumber', 'message'],
-    AfterSpeaking: ['result'], Completed: []
+    AfterSpeaking: ['result'], Completed: [],
+    EdgeReached: ['edge'], CollidedWith: ['other'], NoLongerCollidingWith: ['other'],
+    TouchDown: ['x', 'y'], TouchUp: ['x', 'y'], Touched: ['x', 'y'],
+    Dragged: ['startX', 'startY', 'prevX', 'prevY', 'currentX', 'currentY'],
+    'Canvas.Touched': ['x', 'y', 'touchedAnySprite'],
+    'Canvas.Dragged': ['startX', 'startY', 'prevX', 'prevY', 'currentX', 'currentY', 'draggedAnySprite'],
+    'Button.TouchDown': [], 'Button.TouchUp': [], 'ListPicker.TouchDown': [], 'ListPicker.TouchUp': [],
+    Collision: ['spriteA', 'spriteB'], HitEdge: ['sprite', 'edge']
   };
 
   function fire(c, event, args) {
@@ -823,7 +834,7 @@
     var b = st.events[c.name + '.' + event];
     var generic = st.events['any:' + c.type + '.' + event];
     if (!b && !generic) return;
-    var names = EVENT_PARAMS[event] || [];
+    var names = EVENT_PARAMS[c.type + '.' + event] || EVENT_PARAMS[event] || [];
     if (b) runEvent(st, b, names, args, null);
     if (generic) runEvent(st, generic, ['component', 'notAlreadyHandled'].concat(names), [c, !b].concat(args), c);
   }
@@ -839,7 +850,8 @@
     if (e instanceof ScreenSwitch) return;
     if (e instanceof SimError) log(fmt(T.runtimeError, e.message), true);
     else if (e instanceof LoopLimit) log(T.loopLimit, true);
-    else { log(fmt(T.runtimeError, e && e.message || e), true); if (window.console) console.error(e); }
+    else { log(fmt(T.runtimeError, e && e.message || e), true); if (window.console) console.error(e);
+      try { if (window.top !== window && window.top.CapForgeConsole) window.top.CapForgeConsole.add('Error', fmt(T.runtimeError, e && e.message || e)); } catch (e2) {} }
   }
   function ScreenSwitch() {}
   function LoopLimit() {}
@@ -1320,6 +1332,13 @@
   function setProperty(st, c, prop, value) {
     if (!c) return;
     var p = c.props;
+    if (c.sprite) { spriteSet(c, prop, value); return; }
+    if (c.type === 'Canvas' && (prop === 'PaintColor' || prop === 'BackgroundColor')) {
+      p[prop] = typeof value === 'number' ? value : parseColor(value); return;
+    }
+    if (c.type === 'Canvas' && (prop === 'LineWidth' || prop === 'FontSize' || prop === 'BackgroundImage' || prop === 'TextAlignment')) {
+      p[prop] = value; return;
+    }
     if (c === st.form || c.type === 'Form') {
       p[prop] = value;
       refreshForm(st.form);
@@ -1356,6 +1375,11 @@
   function getProperty(st, c, prop) {
     if (!c) return undefined;
     var p = c.props;
+    if (c.sprite) return spriteGet(c, prop);
+    if (c.type === 'Canvas') {
+      if (prop === 'PaintColor') { var pc = parseColor(p.PaintColor); return pc === null ? 0xFF000000 | 0 : pc; }
+      if (prop === 'LineWidth') return p.LineWidth === undefined ? 2 : num(p.LineWidth);
+    }
     switch (prop) {
       case 'Width': return c.el ? Math.round(c.el.getBoundingClientRect().width) : 0;
       case 'Height': return c.el ? Math.round(c.el.getBoundingClientRect().height) : 0;
@@ -1401,6 +1425,11 @@
     var method = m.getAttribute('method_name');
     var type = m.getAttribute('component_type');
     if (!c) return undefined;
+    var special = null;
+    if (c.sprite) special = spriteMethod(c, method, a);
+    else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
+    else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
+    if (special !== null) return special;
     switch (type + '.' + method) {
       case 'Notifier.ShowAlert': toast(str(a[0])); return undefined;
       case 'Notifier.ShowMessageDialog':
@@ -1422,6 +1451,9 @@
       }
       case 'Notifier.LogInfo': case 'Notifier.LogWarning': case 'Notifier.LogError':
         log(c.name + ': ' + str(a[0]), method !== 'LogInfo');
+        try { var con = window.top && window.top.CapForgeConsole;
+          if (con && window.top !== window) con.add(method === 'LogError' ? 'Error' : method === 'LogWarning' ? 'Warning' : 'Info', c.name + ': ' + str(a[0]));
+        } catch (e) {}
         return undefined;
       case 'Notifier.DismissProgressDialog': case 'Notifier.ShowProgressDialog': return undefined;
       case 'TinyDB.StoreValue':
@@ -1486,6 +1518,509 @@
     }
     log(fmt(T.unsupportedMethod, type, method), true);
     return undefined;
+  }
+
+  // ---------------------------------------------------------------- canvas, sprites, physics
+  var SPRITES = {Ball: 1, ImageSprite: 1};
+
+  function buildCanvas(st, c) {
+    var el = document.createElement('div');
+    el.className = 'c cf-canvas';
+    el.style.position = 'relative';
+    el.style.touchAction = 'none';
+    el.style.overflow = 'hidden';
+    if (!c.props.Height) el.style.height = '200px';
+    if (!c.props.Width) el.style.alignSelf = 'stretch';
+    var cv = document.createElement('canvas');
+    cv.style.display = 'block';
+    cv.style.width = '100%';
+    cv.style.height = '100%';
+    el.appendChild(cv);
+    c.el = el;
+    c.cv = cv;
+    c.ctx = cv.getContext('2d');
+    c.paint = document.createElement('canvas');
+    c.sprites = [];
+    c.w = 0; c.h = 0;
+    c.ensureSize = function() {
+      var r = el.getBoundingClientRect();
+      var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+      if (w === c.w && h === c.h) return;
+      var old = c.paint;
+      var nu = document.createElement('canvas');
+      nu.width = w; nu.height = h;
+      if (c.w && c.h) nu.getContext('2d').drawImage(old, 0, 0);
+      c.paint = nu;
+      cv.width = w; cv.height = h;
+      c.w = w; c.h = h;
+    };
+    function pos(e) {
+      var r = cv.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    }
+    var drag = null;
+    cv.addEventListener('pointerdown', function(e) {
+      cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+      var p = pos(e);
+      drag = {sx: p[0], sy: p[1], px: p[0], py: p[1], moved: false, hit: spritesAt(c, p[0], p[1])};
+      fire(c, 'TouchDown', [p[0], p[1]]);
+    });
+    cv.addEventListener('pointermove', function(e) {
+      if (!drag) return;
+      var p = pos(e);
+      if (Math.abs(p[0] - drag.sx) + Math.abs(p[1] - drag.sy) > 2) drag.moved = true;
+      if (!drag.moved) return;
+      var any = drag.hit.length > 0;
+      drag.hit.forEach(function(s) { fire(s, 'Dragged', [drag.sx, drag.sy, drag.px, drag.py, p[0], p[1]]); });
+      fire(c, 'Dragged', [drag.sx, drag.sy, drag.px, drag.py, p[0], p[1], any]);
+      drag.px = p[0]; drag.py = p[1];
+    });
+    function up(e) {
+      if (!drag) return;
+      var p = pos(e);
+      fire(c, 'TouchUp', [p[0], p[1]]);
+      if (!drag.moved) {
+        var hit = spritesAt(c, p[0], p[1]);
+        hit.forEach(function(s) { fire(s, 'Touched', [p[0], p[1]]); });
+        fire(c, 'Touched', [p[0], p[1], hit.length > 0]);
+      }
+      drag = null;
+    }
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', function() { drag = null; });
+    c.loop = function() {
+      if (current !== st) return;
+      c.ensureSize();
+      stepSprites(c);
+      drawCanvas(c);
+      c.raf = requestAnimationFrame(c.loop);
+    };
+    c.stop = function() { if (c.raf) cancelAnimationFrame(c.raf); c.raf = null; };
+    setTimeout(function() { if (!c.raf && current === st) c.raf = requestAnimationFrame(c.loop); }, 0);
+  }
+
+  function canvasColor(v, dflt) {
+    var col = parseColor(v);
+    return col === null ? dflt : css(col);
+  }
+
+  function drawCanvas(c) {
+    var ctx = c.ctx, p = c.props;
+    ctx.clearRect(0, 0, c.w, c.h);
+    var bg = parseColor(p.BackgroundColor);
+    ctx.fillStyle = bg === null ? '#ffffff' : css(bg);
+    if (bg === null || (bg >>> 0) !== 0) ctx.fillRect(0, 0, c.w, c.h);
+    if (p.BackgroundImage) {
+      if (!c.bgImg || c.bgSrc !== p.BackgroundImage) {
+        c.bgImg = new Image(); c.bgSrc = p.BackgroundImage; c.bgImg.src = assetUrl(p.BackgroundImage);
+      }
+      if (c.bgImg.complete && c.bgImg.naturalWidth) ctx.drawImage(c.bgImg, 0, 0, c.w, c.h);
+    }
+    ctx.drawImage(c.paint, 0, 0);
+    c.sprites.slice().sort(function(a, b) { return num(a.props.Z || 1) - num(b.props.Z || 1); })
+      .forEach(function(s) {
+        if (!spriteVisible(s)) return;
+        if (s.type === 'Ball') {
+          var r = spriteR(s);
+          ctx.beginPath();
+          ctx.arc(s.sx + r, s.sy + r, r, 0, Math.PI * 2);
+          ctx.fillStyle = canvasColor(s.props.PaintColor, '#000000');
+          ctx.fill();
+        } else {
+          var w = spriteW(s), h = spriteH(s);
+          if (s.img && s.img.complete && s.img.naturalWidth) {
+            ctx.save();
+            ctx.translate(s.sx + w / 2, s.sy + h / 2);
+            if (bool(s.props.Rotates === undefined ? true : s.props.Rotates) && s.heading) {
+              ctx.rotate(-s.heading * Math.PI / 180);
+            }
+            ctx.drawImage(s.img, -w / 2, -h / 2, w, h);
+            ctx.restore();
+          } else {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.strokeRect(s.sx + 0.5, s.sy + 0.5, w - 1, h - 1);
+          }
+        }
+      });
+    var world = physicsOf(c);
+    if (world && bool(world.props.ShowCollisionBoxes)) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239,68,68,0.9)';
+      ctx.setLineDash([4, 3]);
+      world.bodies.forEach(function(b) {
+        if (b.s.canvas !== c) return;
+        ctx.beginPath();
+        if (b.circle) ctx.arc(bcx(b), bcy(b), br(b), 0, Math.PI * 2);
+        else ctx.rect(bcx(b) - bw(b) / 2, bcy(b) - bh(b) / 2, bw(b), bh(b));
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+  }
+
+  function paintCtx(c) {
+    c.ensureSize();
+    var g = c.paint.getContext('2d');
+    var col = canvasColor(c.props.PaintColor, '#000000');
+    g.strokeStyle = col; g.fillStyle = col;
+    g.lineWidth = num(c.props.LineWidth === undefined ? 2 : c.props.LineWidth);
+    g.lineCap = 'round';
+    g.font = num(c.props.FontSize || 14) + 'px sans-serif';
+    return g;
+  }
+
+  function canvasMethod(c, method, a) {
+    var g;
+    switch (method) {
+      case 'Clear': c.ensureSize(); c.paint.getContext('2d').clearRect(0, 0, c.w, c.h); return undefined;
+      case 'DrawLine':
+        g = paintCtx(c); g.beginPath(); g.moveTo(num(a[0]), num(a[1])); g.lineTo(num(a[2]), num(a[3])); g.stroke();
+        return undefined;
+      case 'DrawPoint': g = paintCtx(c); g.fillRect(num(a[0]), num(a[1]), 1, 1); return undefined;
+      case 'DrawCircle':
+        g = paintCtx(c); g.beginPath(); g.arc(num(a[0]), num(a[1]), num(a[2]), 0, Math.PI * 2);
+        if (a[3] === undefined || bool(a[3])) g.fill(); else g.stroke();
+        return undefined;
+      case 'DrawText': g = paintCtx(c); g.fillText(str(a[0]), num(a[1]), num(a[2])); return undefined;
+      case 'DrawTextAtAngle':
+        g = paintCtx(c); g.save(); g.translate(num(a[1]), num(a[2])); g.rotate(-num(a[3]) * Math.PI / 180);
+        g.fillText(str(a[0]), 0, 0); g.restore(); return undefined;
+      case 'DrawArc':
+        g = paintCtx(c); g.beginPath();
+        var l = num(a[0]), t = num(a[1]), r = num(a[2]), b = num(a[3]);
+        g.ellipse((l + r) / 2, (t + b) / 2, Math.abs(r - l) / 2, Math.abs(b - t) / 2, 0,
+          num(a[4]) * Math.PI / 180, (num(a[4]) + num(a[5])) * Math.PI / 180, num(a[5]) < 0);
+        if (bool(a[6])) g.lineTo((l + r) / 2, (t + b) / 2);
+        if (bool(a[7])) g.fill(); else g.stroke();
+        return undefined;
+      case 'GetBackgroundPixelColor': case 'GetPixelColor': {
+        c.ensureSize();
+        var d = (method === 'GetPixelColor' ? c.ctx : c.paint.getContext('2d')).getImageData(num(a[0]), num(a[1]), 1, 1).data;
+        return ((d[3] << 24) | (d[0] << 16) | (d[1] << 8) | d[2]) | 0;
+      }
+      case 'Save': case 'SaveAs': return '';
+    }
+    return null;
+  }
+
+  function setupSprite(st, c, canvas) {
+    c.canvas = canvas;
+    c.sprite = true;
+    var p = c.props;
+    c.sx = num(p.X || 0); c.sy = num(p.Y || 0);
+    c.heading = num(p.Heading || 0);
+    c.speed = num(p.Speed || 0);
+    c.last = performance.now();
+    c.colliding = {};
+    if (c.type === 'Ball' && bool(p.OriginAtCenter)) { c.sx -= spriteR(c); c.sy -= spriteR(c); }
+    if (c.type === 'ImageSprite') loadSpriteImg(c);
+    canvas.sprites.push(c);
+  }
+
+  function loadSpriteImg(c) {
+    c.img = null;
+    if (c.props.Picture) { c.img = new Image(); c.img.src = assetUrl(c.props.Picture); }
+  }
+
+  function spriteVisible(s) { return s.props.Visible === undefined ? true : bool(s.props.Visible); }
+  function spriteR(s) { return num(s.props.Radius === undefined ? 5 : s.props.Radius); }
+  function spriteW(s) {
+    if (s.type === 'Ball') return 2 * spriteR(s);
+    var w = num(s.props.Width || 0);
+    if (w > 0) return w;
+    return s.img && s.img.naturalWidth ? s.img.naturalWidth : 40;
+  }
+  function spriteH(s) {
+    if (s.type === 'Ball') return 2 * spriteR(s);
+    var h = num(s.props.Height || 0);
+    if (h > 0) return h;
+    return s.img && s.img.naturalHeight ? s.img.naturalHeight : 40;
+  }
+  function originOffset(s) { return s.type === 'Ball' && bool(s.props.OriginAtCenter) ? spriteR(s) : 0; }
+
+  function spritesAt(c, x, y) {
+    return c.sprites.filter(function(s) {
+      return spriteVisible(s) && x >= s.sx && x <= s.sx + spriteW(s) && y >= s.sy && y <= s.sy + spriteH(s);
+    });
+  }
+
+  function hitEdge(s) {
+    var c = s.canvas, w = spriteW(s), h = spriteH(s);
+    var n = s.sy < 0, so = s.sy + h > c.h, we = s.sx < 0, e = s.sx + w > c.w;
+    if (n && e) return 2; if (n && we) return -4; if (so && e) return 4; if (so && we) return -2;
+    if (n) return 1; if (so) return -1; if (e) return 3; if (we) return -3;
+    return 0;
+  }
+
+  function overlap(a, b) {
+    if (a.type === 'Ball' && b.type === 'Ball') {
+      var ra = spriteR(a), rb = spriteR(b);
+      var dx = (a.sx + ra) - (b.sx + rb), dy = (a.sy + ra) - (b.sy + rb);
+      return dx * dx + dy * dy <= (ra + rb) * (ra + rb);
+    }
+    return a.sx < b.sx + spriteW(b) && b.sx < a.sx + spriteW(a) && a.sy < b.sy + spriteH(b) && b.sy < a.sy + spriteH(a);
+  }
+
+  function stepSprites(c) {
+    var now = performance.now();
+    var world = physicsOf(c);
+    if (world) world.step(now);
+    c.sprites.forEach(function(s) {
+      var enabled = s.props.Enabled === undefined ? true : bool(s.props.Enabled);
+      var iv = Math.max(10, num(s.props.Interval === undefined ? 100 : s.props.Interval));
+      if (!enabled || !s.speed || now - s.last < iv) { if (!s.speed || !enabled) s.last = now; return; }
+      s.last = now;
+      var rad = s.heading * Math.PI / 180;
+      s.sx += s.speed * Math.cos(rad);
+      s.sy -= s.speed * Math.sin(rad);
+      var edge = hitEdge(s);
+      if (edge) fire(s, 'EdgeReached', [edge]);
+    });
+    var list = c.sprites.filter(spriteVisible);
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        var a = list[i], b = list[j], hit = overlap(a, b);
+        if (hit && !a.colliding[b.name]) {
+          a.colliding[b.name] = b.colliding[a.name] = true;
+          fire(a, 'CollidedWith', [b]); fire(b, 'CollidedWith', [a]);
+        } else if (!hit && a.colliding[b.name]) {
+          delete a.colliding[b.name]; delete b.colliding[a.name];
+          fire(a, 'NoLongerCollidingWith', [b]); fire(b, 'NoLongerCollidingWith', [a]);
+        }
+      }
+    }
+  }
+
+  function spriteSet(s, prop, value) {
+    var p = s.props;
+    switch (prop) {
+      case 'X': s.sx = num(value) - originOffset(s); return;
+      case 'Y': s.sy = num(value) - originOffset(s); return;
+      case 'Heading': s.heading = num(value); p.Heading = value; return;
+      case 'Speed': s.speed = num(value); p.Speed = value; return;
+      case 'Visible': case 'Enabled': case 'Rotates': case 'OriginAtCenter':
+        p[prop] = bool(value) ? 'True' : 'False'; return;
+      case 'PaintColor': p.PaintColor = typeof value === 'number' ? value : parseColor(value); return;
+      case 'Picture': p.Picture = value; loadSpriteImg(s); return;
+      default: p[prop] = value;
+    }
+  }
+
+  function spriteGet(s, prop) {
+    switch (prop) {
+      case 'X': return s.sx + originOffset(s);
+      case 'Y': return s.sy + originOffset(s);
+      case 'Heading': return s.heading;
+      case 'Speed': return s.speed;
+      case 'Width': return spriteW(s);
+      case 'Height': return spriteH(s);
+      case 'Radius': return spriteR(s);
+      case 'Interval': return num(s.props.Interval === undefined ? 100 : s.props.Interval);
+      case 'Visible': return spriteVisible(s);
+      case 'Enabled': return s.props.Enabled === undefined ? true : bool(s.props.Enabled);
+      case 'Z': return num(s.props.Z || 1);
+      case 'PaintColor': { var col = parseColor(s.props.PaintColor); return col === null ? 0xFF000000 | 0 : col; }
+    }
+    var v = s.props[prop];
+    return v === undefined ? '' : v === 'True' ? true : v === 'False' ? false : v;
+  }
+
+  function spriteMethod(s, method, a) {
+    var c = s.canvas;
+    switch (method) {
+      case 'MoveTo': s.sx = num(a[0]) - originOffset(s); s.sy = num(a[1]) - originOffset(s); return undefined;
+      case 'MoveToPoint': s.sx = num(a[0]) - spriteW(s) / 2; s.sy = num(a[1]) - spriteH(s) / 2; return undefined;
+      case 'MoveIntoBounds':
+        s.sx = Math.max(0, Math.min(c.w - spriteW(s), s.sx));
+        s.sy = Math.max(0, Math.min(c.h - spriteH(s), s.sy));
+        return undefined;
+      case 'Bounce': {
+        var e = num(a[0]);
+        s.sx = Math.max(0, Math.min(c.w - spriteW(s), s.sx));
+        s.sy = Math.max(0, Math.min(c.h - spriteH(s), s.sy));
+        if (e === 1 || e === -1) s.heading = -s.heading;
+        else if (e === 3 || e === -3) s.heading = 180 - s.heading;
+        else if (e) s.heading = s.heading + 180;
+        s.heading = ((s.heading % 360) + 360) % 360;
+        return undefined;
+      }
+      case 'PointTowards': {
+        var o = a[0];
+        if (o && o.sprite) {
+          s.heading = -Math.atan2((o.sy + spriteH(o) / 2) - (s.sy + spriteH(s) / 2),
+            (o.sx + spriteW(o) / 2) - (s.sx + spriteW(s) / 2)) * 180 / Math.PI;
+        }
+        return undefined;
+      }
+      case 'PointInDirection':
+        s.heading = -Math.atan2(num(a[1]) - (s.sy + spriteH(s) / 2), num(a[0]) - (s.sx + spriteW(s) / 2)) * 180 / Math.PI;
+        return undefined;
+      case 'CollidingWith': return !!(a[0] && a[0].sprite && overlap(s, a[0]));
+    }
+    return null;
+  }
+
+  // PhysicsWorld: same rules as the Android component.
+  function physicsOf(canvas) {
+    var st = current;
+    if (!st) return null;
+    for (var k in st.comps) {
+      var w = st.comps[k];
+      if (w.type === 'PhysicsWorld' && w.bodies.some(function(b) { return b.s.canvas === canvas; })) return w;
+    }
+    return null;
+  }
+  function bw(b) { return b.boxW > 0 ? b.boxW : spriteW(b.s); }
+  function bh(b) { return b.boxH > 0 ? b.boxH : spriteH(b.s); }
+  function bcx(b) { return b.s.sx + spriteW(b.s) / 2 + b.offX; }
+  function bcy(b) { return b.s.sy + spriteH(b.s) / 2 + b.offY; }
+  function br(b) { return Math.min(bw(b), bh(b)) / 2; }
+
+  function setupPhysics(st, c) {
+    c.bodies = [];
+    c.contacts = {};
+    c.lastStep = 0;
+    var p = c.props;
+    function P(name, d) { return p[name] === undefined || p[name] === '' ? d : num(p[name]); }
+    function find(s) { for (var i = 0; i < c.bodies.length; i++) if (c.bodies[i].s === s) return c.bodies[i]; return null; }
+    c.find = find;
+    function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+    function setMass(b, m) { b.mass = m > 0 ? m : 1; b.inv = b.type === 0 ? 1 / b.mass : 0; }
+    c.setMass = setMass;
+    function moveBy(b, dx, dy) { b.s.sx += dx; b.s.sy += dy; }
+    function resolve(a, b) {
+      var ax = bcx(a), ay = bcy(a), bx = bcx(b), by = bcy(b), nx, ny, pen;
+      if (a.circle && b.circle) {
+        var dx = bx - ax, dy = by - ay, rs = br(a) + br(b), d2 = dx * dx + dy * dy;
+        if (d2 >= rs * rs) return false;
+        var d = Math.sqrt(d2);
+        if (d < 1e-6) { nx = 0; ny = 1; pen = rs; } else { nx = dx / d; ny = dy / d; pen = rs - d; }
+      } else if (!a.circle && !b.circle) {
+        var ox = (bw(a) + bw(b)) / 2 - Math.abs(bx - ax), oy = (bh(a) + bh(b)) / 2 - Math.abs(by - ay);
+        if (ox <= 0 || oy <= 0) return false;
+        if (ox < oy) { nx = bx >= ax ? 1 : -1; ny = 0; pen = ox; } else { nx = 0; ny = by >= ay ? 1 : -1; pen = oy; }
+      } else {
+        var flip = !a.circle, ci = flip ? b : a, q = flip ? a : b;
+        var cx = bcx(ci), cy = bcy(ci), qx = bcx(q), qy = bcy(q), hw = bw(q) / 2, hh = bh(q) / 2;
+        var px = clamp(cx, qx - hw, qx + hw), py = clamp(cy, qy - hh, qy + hh);
+        var ddx = cx - px, ddy = cy - py, dd2 = ddx * ddx + ddy * ddy, r = br(ci), nqx, nqy;
+        if (dd2 > r * r) return false;
+        if (dd2 > 1e-9) { var dd = Math.sqrt(dd2); nqx = ddx / dd; nqy = ddy / dd; pen = r - dd; }
+        else {
+          var L = cx - (qx - hw), R = qx + hw - cx, T2 = cy - (qy - hh), B = qy + hh - cy, m = Math.min(L, R, T2, B);
+          if (m === L) { nqx = -1; nqy = 0; } else if (m === R) { nqx = 1; nqy = 0; }
+          else if (m === T2) { nqx = 0; nqy = -1; } else { nqx = 0; nqy = 1; }
+          pen = r + m;
+        }
+        if (flip) { nx = nqx; ny = nqy; } else { nx = -nqx; ny = -nqy; }
+      }
+      var inv = a.inv + b.inv;
+      if (ny > 0.5) a.onGround = true; else if (ny < -0.5) b.onGround = true;
+      if (inv === 0) return true;
+      var corr = Math.max(pen - 0.5, 0) / inv * 0.8;
+      moveBy(a, -nx * corr * a.inv, -ny * corr * a.inv);
+      moveBy(b, nx * corr * b.inv, ny * corr * b.inv);
+      var rvx = b.vx - a.vx, rvy = b.vy - a.vy, vn = rvx * nx + rvy * ny;
+      if (vn > 0) return true;
+      var e = Math.min(a.bounce, b.bounce);
+      if (-vn < 30) e = 0;
+      var j = -(1 + e) * vn / inv;
+      a.vx -= j * nx * a.inv; a.vy -= j * ny * a.inv; b.vx += j * nx * b.inv; b.vy += j * ny * b.inv;
+      rvx = b.vx - a.vx; rvy = b.vy - a.vy;
+      var dot = rvx * nx + rvy * ny, tx = rvx - dot * nx, ty = rvy - dot * ny, tl = Math.sqrt(tx * tx + ty * ty);
+      if (tl > 1e-6) {
+        tx /= tl; ty /= tl;
+        var mu = Math.sqrt(a.friction * b.friction);
+        var jt = clamp(-(rvx * tx + rvy * ty) / inv, -j * mu, j * mu);
+        a.vx -= jt * tx * a.inv; a.vy -= jt * ty * a.inv; b.vx += jt * tx * b.inv; b.vy += jt * ty * b.inv;
+      }
+      return true;
+    }
+    function edges(b) {
+      var cw = b.s.canvas.w, ch = b.s.canvas.h;
+      if (!cw || !ch) return 0;
+      var hw = b.circle ? br(b) : bw(b) / 2, hh = b.circle ? br(b) : bh(b) / 2, cx = bcx(b), cy = bcy(b), hit = 0, e = b.bounce;
+      if (cx - hw < 0) { moveBy(b, hw - cx, 0); if (b.vx < 0) { if (b.vx < -20) hit = -3; b.vx = -b.vx * e; b.vy *= 1 - b.friction * 0.1; } }
+      else if (cx + hw > cw) { moveBy(b, cw - (cx + hw), 0); if (b.vx > 0) { if (b.vx > 20) hit = 3; b.vx = -b.vx * e; b.vy *= 1 - b.friction * 0.1; } }
+      if (cy - hh < 0) { moveBy(b, 0, hh - cy); if (b.vy < 0) { if (b.vy < -20) hit = 1; b.vy = -b.vy * e; b.vx *= 1 - b.friction * 0.1; } }
+      else if (cy + hh > ch) {
+        moveBy(b, 0, ch - (cy + hh)); b.onGround = true;
+        if (b.vy > 0) { if (b.vy > 20) hit = -1; b.vy = b.vy * e > 15 ? -b.vy * e : 0; b.vx *= 1 - b.friction * 0.1; }
+      }
+      return hit;
+    }
+    function sub(dt) {
+      var gx = P('GravityX', 0) * P('PixelsPerMeter', 50), gy = P('GravityY', 9.8) * P('PixelsPerMeter', 50);
+      c.bodies.forEach(function(b) {
+        b.onGround = false;
+        if (b.type === 1) return;
+        if (b.type === 0) { b.vx += gx * dt; b.vy += gy * dt; }
+        moveBy(b, b.vx * dt, b.vy * dt);
+      });
+      var now = {}, started = [], list = c.bodies;
+      for (var i = 0; i < list.length; i++) {
+        for (var k = i + 1; k < list.length; k++) {
+          var a = list[i], b = list[k];
+          if (a.inv === 0 && b.inv === 0) continue;
+          if (!spriteVisible(a.s) || !spriteVisible(b.s) || a.s.canvas !== b.s.canvas) continue;
+          if (resolve(a, b)) {
+            var key = a.s.name < b.s.name ? a.s.name + '|' + b.s.name : b.s.name + '|' + a.s.name;
+            now[key] = true;
+            if (!c.contacts[key]) started.push([a.s, b.s]);
+          }
+        }
+      }
+      c.contacts = now;
+      var hits = [];
+      if (p.SolidEdges === undefined || bool(p.SolidEdges)) {
+        list.forEach(function(b) { if (b.type !== 1) { var h = edges(b); if (h) hits.push([b.s, h]); } });
+      }
+      started.forEach(function(x) { fire(c, 'Collision', x); });
+      hits.forEach(function(x) { fire(c, 'HitEdge', x); });
+    }
+    c.step = function(t) {
+      if (c.lastStep === t) return;
+      var dt = c.lastStep ? Math.min(0.05, Math.max(0.001, (t - c.lastStep) / 1000)) : 0.016;
+      c.lastStep = t;
+      if (!(p.Enabled === undefined || bool(p.Enabled)) || !c.bodies.length) return;
+      sub(dt / 2); sub(dt / 2);
+    };
+  }
+
+  function physicsMethod(w, method, a) {
+    var s = a[0], b = s && s.sprite ? w.find(s) : null;
+    switch (method) {
+      case 'AddBody': {
+        if (!s || !s.sprite) return undefined;
+        if (!b) { b = {s: s, vx: 0, vy: 0, mass: 1, inv: 1, bounce: 0.3, friction: 0.2, circle: s.type === 'Ball',
+                       boxW: -1, boxH: -1, offX: 0, offY: 0, onGround: false}; w.bodies.push(b); }
+        var t = str(a[1]).trim().toLowerCase();
+        b.type = t.charAt(0) === 's' ? 1 : t.charAt(0) === 'k' ? 2 : 0;
+        w.setMass(b, b.mass);
+        if (b.type !== 2) { b.vx = 0; b.vy = 0; }
+        s.speed = 0;
+        return undefined;
+      }
+      case 'RemoveBody': if (b) w.bodies.splice(w.bodies.indexOf(b), 1); return undefined;
+      case 'Clear': w.bodies = []; w.contacts = {}; return undefined;
+      case 'SetMass': if (b) w.setMass(b, num(a[1])); return undefined;
+      case 'SetBounciness': if (b) b.bounce = Math.max(0, Math.min(1, num(a[1]))); return undefined;
+      case 'SetFriction': if (b) b.friction = Math.max(0, Math.min(1, num(a[1]))); return undefined;
+      case 'SetCollisionBox':
+        if (b) {
+          b.circle = str(a[1]).trim().toLowerCase().charAt(0) === 'c';
+          b.boxW = num(a[2]) > 0 ? num(a[2]) : -1; b.boxH = num(a[3]) > 0 ? num(a[3]) : -1;
+          b.offX = num(a[4]); b.offY = num(a[5]);
+        }
+        return undefined;
+      case 'SetVelocity': if (b) { b.vx = num(a[1]); b.vy = num(a[2]); } return undefined;
+      case 'ApplyImpulse': if (b && b.type === 0) { b.vx += num(a[1]) * b.inv; b.vy += num(a[2]) * b.inv; } return undefined;
+      case 'VelocityX': return b ? b.vx : 0;
+      case 'VelocityY': return b ? b.vy : 0;
+      case 'IsOnGround': return !!(b && b.onGround);
+      case 'HasBody': return !!b;
+    }
+    return null;
   }
 
   window.addEventListener('keydown', function(e) {

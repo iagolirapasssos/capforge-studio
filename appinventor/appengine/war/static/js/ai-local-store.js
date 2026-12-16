@@ -330,6 +330,13 @@
     },
 
     unzip: function(bytes) {
+      // Bytes made in the GWT frame are a Uint8Array of another window, which
+      // JSZip does not recognize. Copy them into this window's type.
+      if (bytes && typeof bytes.length === 'number' && !(bytes instanceof Uint8Array)) {
+        var copy = new Uint8Array(bytes.length);
+        copy.set(bytes);
+        bytes = copy;
+      }
       return JSZip.loadAsync(bytes).then(function(zip) {
         var names = [];
         zip.forEach(function(name, entry) { if (!entry.dir) names.push(name); });

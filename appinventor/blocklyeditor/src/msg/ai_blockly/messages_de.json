@@ -574,7 +574,7 @@
 	"Blockly.Msg.REPL_PLUGGED_IN_Q": "Angeschlossen?",
 	"Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "AI2 kann Dein Gerät nicht sehen. Bitte versichere, dass das Kabel eingesteckt ist und alle Treiber richtig installiert sind.",
 	"Blockly.Msg.REPL_HELPER_Q": "Helper?",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Der aiStarter helper scheint nicht zu laufen<br /><a href='http://appinventor.mit.edu' target='_blank'>Hilfe benötigt?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Der CapForge Starter helper scheint nicht zu laufen<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Hilfe benötigt?</a>",
 	"Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB verbunden, wartet ",
 	"Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " Sekunden um sicherzustellen, dass alles läuft.",
 	"Blockly.Msg.REPL_EMULATOR_STARTED": "Emulator gestartet, wartet ",

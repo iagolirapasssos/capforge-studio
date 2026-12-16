@@ -49,7 +49,7 @@
       <ca:SendToGalleryAction/>
     </ai:ToolbarItem>
 
-    <ai:ToolbarItem name="ToggleConsole" icon="view_sidebar" 
+    <ai:ToolbarItem name="ToggleConsole" icon="terminal" tooltip="{messages.consoleButtonTooltip}" 
                     ui:field="toggleConsoleItem" align="right" styleName="ode-ProjectListButton bleft primary">
       <ya:ToggleConsoleAction/>
     </ai:ToolbarItem>

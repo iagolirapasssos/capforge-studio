@@ -460,7 +460,7 @@
     "Blockly.Msg.LANG_CONTROLS_FOREACH_TOOLTIP": "Ցանկի յուրաքանչյուր օրինակի համար գործարկում է «կատարել» բաժնի բլոկները։ Օգտագործել այս փոփոխականի անունը ցուցակի ներկայիս օրինակը հղելու համար:",
     "Blockly.Msg.REPL_HELPER_Q": "Օգնակա՞ն:",
     "Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " Ամեն ինչ երաշխավորելու վայրկյանները սկսված են։",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "The aiStarter օգնականը չի աշխատում<br /><a href='http://appinventor.mit.edu' target='_blank'>Կարիք կա՞ օգնության։</a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "The CapForge Starter օգնականը չի աշխատում<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Կարիք կա՞ օգնության։</a>",
     "Blockly.Msg.REPL_CONNECTION_FAILURE1": "Կապի ձախողում",
     "Blockly.Msg.REPL_KEEP_TRYING": "շարունակել փորձել",
     "Blockly.Msg.REPL_DISMISS": "Բաց թողնել",

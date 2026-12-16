@@ -617,7 +617,7 @@
   "COPY_TO_BACKPACK": "הוסף לתרמיל",
   "BACKPACK_EMPTY": "רוקן את התרמיל",
   "LANG_MATH_ARITHMETIC_TOOLTIP_ADD": "מחזיר חיבור שני המספרים.",
-  "REPL_HELPER_NOT_RUNNING": "נראה כי עוזר ה- aiStarter פועל <br /> <a href='http://appinventor.mit.edu' target='_blank'> זקוק לעזרה? <\/a>",
+  "REPL_HELPER_NOT_RUNNING": "נראה כי עוזר ה- CapForge Starter פועל <br /> <a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'> זקוק לעזרה? <\/a>",
   "LANG_MATH_COMPARE_GTE": "גדול מ- או שווה ל-",
   "LOGIC_OPERATION_AND": "ו",
   "LANG_PROCEDURES_DEFNORETURN_DO": "עשה",

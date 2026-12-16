@@ -550,7 +550,7 @@
 	"Blockly.Msg.REPL_PLUGGED_IN_Q": "是否已接好 USB 傳輸線？",
 	"Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "AI2 沒有偵測到裝置，請確認 USB 傳輸線是否接好，以及驅動程式是否正確安裝。",
 	"Blockly.Msg.REPL_HELPER_Q": "是否已執行aiStarter程式？",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "aiStarter 程式並未執行中，<br /><a href='http://appinventor.mit.edu' target='_blank'>更多說明請點我</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "CapForge Starter 程式並未執行中，<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>更多說明請點我</a>",
 	"Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB 傳輸線已連接，請等待 ",
 	"Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " 秒，確保所有東西都順利執行起來。",
 	"Blockly.Msg.REPL_EMULATOR_STARTED": "模擬器已啟動，請稍候 ",

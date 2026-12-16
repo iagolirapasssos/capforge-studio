@@ -501,7 +501,7 @@
 	"Blockly.Msg.LANG_MATH_TRIG_ATAN2_Y": "y",
 	"Blockly.Msg.LANG_PROCEDURES_CALLRETURN_PROCEDURE": "procedur",
 	"Blockly.Msg.LANG_PROCEDURES_DEFRETURN_DO": "gör",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Hjälpappen aiStarter verkar inte vara igång<br /><a href='http://appinventor.mit.edu' target='_blank'>Behöver du hjälp?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Hjälpappen CapForge Starter verkar inte vara igång<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Behöver du hjälp?</a>",
 	"Blockly.Msg.LANG_TEXT_SEGMENT_AT_TOOLTIP": "Plockar ut ett segment av given längd från den givna texten\nmed början från den givna texten och givna positionen. Position 1\nanger början på texten.",
 	"Blockly.Msg.LANG_LOGIC_OPERATION_OR": "eller",
 	"Blockly.Msg.WRONG_TYPE_BLOCK_WARINGS": "Blocket behöver kopplas till ett händelseblock eller en procedurdefinition",

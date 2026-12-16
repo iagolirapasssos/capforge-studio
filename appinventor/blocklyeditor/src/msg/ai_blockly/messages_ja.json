@@ -580,7 +580,7 @@
     "Blockly.Msg.REPL_EMULATOR_STARTED": "エミュレーターが起動しました、待機しています。 ",
     "Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " 数秒後にすべてが動作していることを確認します。",
     "Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USBを接続中です、待機しています。 ",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "aiStarter ヘルパーが実行されていないようです。<br /><a href='http://appinventor.mit.edu' target='_blank'> 何かお困りですか？</a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "CapForge Starter ヘルパーが実行されていないようです。<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'> 何かお困りですか？</a>",
     "Blockly.Msg.REPL_HELPER_Q": "ヘルパー？",
     "Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "AI2にデバイスが表示されない場合は、ケーブルが接続されドライバーが正しいことを確認してください。",
     "Blockly.Msg.REPL_PLUGGED_IN_Q": "プラグに差し込む",

@@ -28,18 +28,18 @@ public class ConsolePanel extends FlowPanel {
   }
 
   private static native void exportMethodsToJavascript() /*-{
+    // The panel's look lives in static/js/ai-console.js (CapForgeConsole).
     top.ConsolePanel_addLog = function(type, msg) {
+      if (top.CapForgeConsole) { top.CapForgeConsole.add(type, msg); return; }
       var container = top.document.getElementById('aiConsolePanel');
-      var entry, category;
-      entry = top.document.createElement('div');
+      if (!container) return;
+      var entry = top.document.createElement('div');
       entry.classList.add(type);
-      category = top.document.createElement('span');
-      category.classList.add(type);
-      category.innerText = type;
-      entry.appendChild(category);
-      entry.appendChild(top.document.createTextNode(": " + msg));
+      entry.appendChild(top.document.createTextNode(type + ": " + msg));
       container.appendChild(entry);
-    }
-   
+    };
+    top.ConsolePanel_hide = $entry(function() {
+      @com.google.appinventor.client.Ode::getInstance()().@com.google.appinventor.client.Ode::setConsoleVisible(Z)(false);
+    });
   }-*/;
 }

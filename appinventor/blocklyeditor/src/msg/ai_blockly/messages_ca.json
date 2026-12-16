@@ -675,7 +675,7 @@
     "Blockly.Msg.REPL_NO_START_EMULATOR": "No s'ha pogut iniciar el MIT AI Companion en l'emulador.",
     "Blockly.Msg.REPL_PLUGGED_IN_Q": "Està connectat?",
     "Blockly.Msg.REPL_HELPER_Q": "Assistent?",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'assistent aiStarter no està en funcionament<br /><a href='http://appinventor.mit.edu' target='_blank'>Necessites ajuda?</a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'assistent CapForge Starter no està en funcionament<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Necessites ajuda?</a>",
     "Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB Connectat, esperant ",
     "Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " segons per garantir que tot està funcionant.",
     "Blockly.Msg.REPL_EMULATOR_STARTED": "Emulador iniciat, esperant ",

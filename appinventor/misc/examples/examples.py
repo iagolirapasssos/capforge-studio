@@ -1,0 +1,445 @@
+# CapForge Studio examples. Each example: id (project name), category, icon, screen, blocks, strings used.
+from dsl import *
+from dsl import _stmts
+
+H = 'HorizontalArrangement'
+V = 'VerticalArrangement'
+FILL = '-2'
+BTN = dict(Shape='1', FontSize='16')
+
+
+def btn(name, key, **kw):
+    p = dict(BTN)
+    p.update(kw)
+    return C('Button', name, Text='{{%s}}' % key, **p)
+
+
+def label(name, text='', **kw):
+    return C('Label', name, Text=text, **kw)
+
+
+EX = []
+
+
+def ex(id_, cat, icon, comps, blocks, form=None):
+    EX.append({'id': id_, 'cat': cat, 'icon': icon,
+               'scm': screen(id_, comps, **(form or {})), 'bky': bky(*blocks)})
+
+
+# 1. Hello world
+ex('HelloWorld', 'basics', '👋',
+   [label('Label1', '{{tap}}', FontSize='22', Width=FILL, TextAlignment='1', HasMargins='True'),
+    btn('Button1', 'sayHello', Width=FILL),
+    C('TextToSpeech', 'TextToSpeech1')],
+   [event('Button', 'Button1', 'Click',
+          set_('Label', 'Label1', 'Text', T('hello')),
+          call('TextToSpeech', 'TextToSpeech1', 'Speak', T('hello')))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 2. Counter
+ex('Counter', 'basics', '🔢',
+   [label('Label1', '0', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
+    C(H, 'HorizontalArrangement1', btn('PlusButton', 'plusOne'), btn('ResetButton', 'reset'),
+      AlignHorizontal='3', Width=FILL)],
+   [gdecl('count', num(0)),
+    event('Button', 'PlusButton', 'Click',
+          gset('count', add(gget('count'), num(1))),
+          set_('Label', 'Label1', 'Text', gget('count'))),
+    event('Button', 'ResetButton', 'Click',
+          gset('count', num(0)),
+          set_('Label', 'Label1', 'Text', gget('count')))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 3. Calculator
+def calc_op(name, expr):
+    return event('Button', name, 'Click',
+                 set_('Label', 'ResultLabel', 'Text', expr))
+A = lambda: get('TextBox', 'NumberA', 'Text')
+B = lambda: get('TextBox', 'NumberB', 'Text')
+ex('Calculator', 'basics', '🧮',
+   [C('TextBox', 'NumberA', Hint='{{firstNumber}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+    C('TextBox', 'NumberB', Hint='{{secondNumber}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+    C(H, 'Operations', C('Button', 'AddButton', Text='+', FontSize='22', Width=FILL),
+      C('Button', 'SubButton', Text='−', FontSize='22', Width=FILL),
+      C('Button', 'MulButton', Text='×', FontSize='22', Width=FILL),
+      C('Button', 'DivButton', Text='÷', FontSize='22', Width=FILL), Width=FILL),
+    label('ResultLabel', '=', FontSize='32', FontBold='True', Width=FILL, TextAlignment='1')],
+   [calc_op('AddButton', add(A(), B())),
+    calc_op('SubButton', sub(A(), B())),
+    calc_op('MulButton', mul(A(), B())),
+    event('Button', 'DivButton', 'Click',
+          if_(eq(B(), num(0)),
+              set_('Label', 'ResultLabel', 'Text', T('divZero')),
+              set_('Label', 'ResultLabel', 'Text', fmt(div(A(), B()), 4))))])
+
+# 4. Temperature converter
+ex('Temperature', 'basics', '🌡️',
+   [C('TextBox', 'ValueBox', Hint='{{temperature}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+    C(H, 'Buttons', btn('ToFButton', 'cToF', Width=FILL), btn('ToCButton', 'fToC', Width=FILL), Width=FILL),
+    label('ResultLabel', '', FontSize='28', FontBold='True', Width=FILL, TextAlignment='1')],
+   [event('Button', 'ToFButton', 'Click',
+          set_('Label', 'ResultLabel', 'Text',
+               join(fmt(add(mul(get('TextBox', 'ValueBox', 'Text'), num(1.8)), num(32)), 1), text(' °F')))),
+    event('Button', 'ToCButton', 'Click',
+          set_('Label', 'ResultLabel', 'Text',
+               join(fmt(div(sub(get('TextBox', 'ValueBox', 'Text'), num(32)), num(1.8)), 1), text(' °C'))))])
+
+# 5. BMI
+ex('BodyMassIndex', 'basics', '⚖️',
+   [C('TextBox', 'WeightBox', Hint='{{weightKg}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+    C('TextBox', 'HeightBox', Hint='{{heightCm}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+    btn('CalcButton', 'calculate', Width=FILL),
+    label('ResultLabel', '', FontSize='26', FontBold='True', Width=FILL, TextAlignment='1')],
+   [event('Button', 'CalcButton', 'Click',
+          if_(eq(get('TextBox', 'HeightBox', 'Text'), num(0)),
+              call('Notifier', 'Notifier1', 'ShowAlert', T('fillBoth')),
+              set_('Label', 'ResultLabel', 'Text',
+                   join(T('bmiIs'), text(' '),
+                        fmt(div(get('TextBox', 'WeightBox', 'Text'),
+                                power(div(get('TextBox', 'HeightBox', 'Text'), num(100)), num(2))), 1)))))]
+   , None)
+EX[-1]['scm']['Properties']['$Components'].append(C('Notifier', 'Notifier1').json(9001))
+
+# 6. To-do list
+ex('ToDoList', 'data', '✅',
+   [C(H, 'AddRow', C('TextBox', 'TaskBox', Hint='{{newTask}}', Width=FILL, FontSize='16'),
+      btn('AddButton', 'add'), Width=FILL, AlignVertical='2'),
+    label('HintLabel', '{{tapToRemove}}', FontSize='12'),
+    C('ListView', 'TaskList', Width=FILL, Height=FILL),
+    C('TinyDB', 'TinyDB1')],
+   [gdecl('tasks', empty_list()),
+    event('Form', 'Screen1', 'Initialize',
+          gset('tasks', call('TinyDB', 'TinyDB1', 'GetValue', text('tasks'), empty_list())),
+          set_('ListView', 'TaskList', 'Elements', gget('tasks'))),
+    event('Button', 'AddButton', 'Click',
+          if_(not_(is_empty(get('TextBox', 'TaskBox', 'Text'))),
+              [list_add(gget('tasks'), get('TextBox', 'TaskBox', 'Text')),
+               set_('TextBox', 'TaskBox', 'Text', text('')),
+               set_('ListView', 'TaskList', 'Elements', gget('tasks')),
+               call('TinyDB', 'TinyDB1', 'StoreValue', text('tasks'), gget('tasks'))])),
+    event('ListView', 'TaskList', 'AfterPicking',
+          list_remove(gget('tasks'), get('ListView', 'TaskList', 'SelectionIndex')),
+          set_('ListView', 'TaskList', 'Elements', gget('tasks')),
+          call('TinyDB', 'TinyDB1', 'StoreValue', text('tasks'), gget('tasks')))])
+
+# 7. Notes
+ex('Notes', 'data', '📝',
+   [C('TextBox', 'NoteBox', MultiLine='True', Hint='{{writeHere}}', Width=FILL, Height=FILL, FontSize='16'),
+    btn('SaveButton', 'save', Width=FILL),
+    C('TinyDB', 'TinyDB1'), C('Notifier', 'Notifier1')],
+   [event('Form', 'Screen1', 'Initialize',
+          set_('TextBox', 'NoteBox', 'Text', call('TinyDB', 'TinyDB1', 'GetValue', text('note'), text('')))),
+    event('Button', 'SaveButton', 'Click',
+          call('TinyDB', 'TinyDB1', 'StoreValue', text('note'), get('TextBox', 'NoteBox', 'Text')),
+          call('Notifier', 'Notifier1', 'ShowAlert', T('saved')))])
+
+# 8. Dice
+ex('Dice', 'games', '🎲',
+   [label('DiceLabel', '🎲', FontSize='96', Width=FILL, TextAlignment='1'),
+    btn('RollButton', 'roll', Width=FILL),
+    C('Sound', 'Sound1')],
+   [event('Button', 'RollButton', 'Click',
+          set_('Label', 'DiceLabel', 'Text', rand(num(1), num(6))),
+          call('Sound', 'Sound1', 'Vibrate', num(80)))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 9. Coin flip
+ex('CoinFlip', 'games', '🪙',
+   [label('ResultLabel', '🪙', FontSize='48', FontBold='True', Width=FILL, TextAlignment='1'),
+    btn('FlipButton', 'flip', Width=FILL)],
+   [event('Button', 'FlipButton', 'Click',
+          set_('Label', 'ResultLabel', 'Text', choose(eq(rand(num(1), num(2)), num(1)), T('heads'), T('tails'))))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 10. True or false quiz
+ex('Quiz', 'games', '❓',
+   [label('QuestionLabel', '', FontSize='22', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C(H, 'Answers', btn('TrueButton', 'trueWord', Width=FILL, BackgroundColor='&HFF4CAF50'),
+      btn('FalseButton', 'falseWord', Width=FILL, BackgroundColor='&HFFF44336'), Width=FILL),
+    label('ScoreLabel', '', FontSize='18', Width=FILL, TextAlignment='1'),
+    C('Notifier', 'Notifier1')],
+   [gdecl('questions', make_list(T('q1'), T('q2'), T('q3'), T('q4'))),
+    gdecl('answers', make_list(true(), false(), true(), false())),
+    gdecl('index', num(1)),
+    gdecl('score', num(0)),
+    event('Form', 'Screen1', 'Initialize',
+          set_('Label', 'QuestionLabel', 'Text', list_select(gget('questions'), gget('index')))),
+    '<block type="procedures_defnoreturn" id="%s" x="20" y="900"><mutation><arg name="answer"></arg></mutation>'
+    '<field name="NAME">check</field><field name="VAR0">answer</field><statement name="STACK">%s</statement></block>'
+    % (bid(), _stmts([
+        if_(eq(lget('answer'), list_select(gget('answers'), gget('index'))),
+            [gset('score', add(gget('score'), num(1))),
+             call('Notifier', 'Notifier1', 'ShowAlert', T('correct'))],
+            call('Notifier', 'Notifier1', 'ShowAlert', T('wrong'))),
+        set_('Label', 'ScoreLabel', 'Text', join(T('scoreWord'), text(': '), gget('score'))),
+        if_(cmp('LT', gget('index'), list_length(gget('questions'))),
+            [gset('index', add(gget('index'), num(1))),
+             set_('Label', 'QuestionLabel', 'Text', list_select(gget('questions'), gget('index')))],
+            [set_('Label', 'QuestionLabel', 'Text', T('finished')), gset('index', num(1)),
+             gset('score', num(0))])])),
+    event('Button', 'TrueButton', 'Click',
+          '<block type="procedures_callnoreturn" id="%s"><mutation name="check"><arg name="answer"></arg></mutation>'
+          '<field name="PROCNAME">check</field><value name="ARG0">%s</value></block>' % (bid(), true())),
+    event('Button', 'FalseButton', 'Click',
+          '<block type="procedures_callnoreturn" id="%s"><mutation name="check"><arg name="answer"></arg></mutation>'
+          '<field name="PROCNAME">check</field><value name="ARG0">%s</value></block>' % (bid(), false()))])
+
+# 11. Paint
+ex('Paint', 'drawing', '🎨',
+   [C(H, 'Colors', C('Button', 'RedButton', Text='{{red}}', BackgroundColor='&HFFF44336', TextColor='&HFFFFFFFF', Width=FILL),
+      C('Button', 'BlueButton', Text='{{blue}}', BackgroundColor='&HFF2196F3', TextColor='&HFFFFFFFF', Width=FILL),
+      C('Button', 'GreenButton', Text='{{green}}', BackgroundColor='&HFF4CAF50', TextColor='&HFFFFFFFF', Width=FILL),
+      btn('ClearButton', 'clear', Width=FILL), Width=FILL),
+    C('Canvas', 'Canvas1', Width=FILL, Height=FILL, LineWidth='6', PaintColor='&HFFF44336', BackgroundColor='&HFFFFFFFF')],
+   [event('Canvas', 'Canvas1', 'Dragged',
+          call('Canvas', 'Canvas1', 'DrawLine', lget('prevX'), lget('prevY'), lget('currentX'), lget('currentY'))),
+    event('Button', 'RedButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', color('#ff0000'))),
+    event('Button', 'BlueButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', color('#0000ff'))),
+    event('Button', 'GreenButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', color('#00ff00'))),
+    event('Button', 'ClearButton', 'Click', call('Canvas', 'Canvas1', 'Clear'))])
+
+# 12. Bouncing ball
+ex('BouncingBall', 'drawing', '🏀',
+   [C('Canvas', 'Canvas1', C('Ball', 'Ball1', X='60', Y='80', Radius='18', Heading='45', Speed='8', Interval='20',
+                             PaintColor='&HFFFF5722'),
+      Width=FILL, Height=FILL, BackgroundColor='&HFFE3F2FD'),
+    btn('FasterButton', 'faster', Width=FILL)],
+   [event('Ball', 'Ball1', 'EdgeReached', call('Ball', 'Ball1', 'Bounce', lget('edge'))),
+    event('Button', 'FasterButton', 'Click',
+          set_('Ball', 'Ball1', 'Speed', add(get('Ball', 'Ball1', 'Speed'), num(2))))])
+
+# 13. Tilt ball
+ex('TiltBall', 'sensors', '📱',
+   [label('HintLabel', '{{tiltPhone}}', Width=FILL, TextAlignment='1'),
+    C('Canvas', 'Canvas1', C('Ball', 'Ball1', X='140', Y='200', Radius='20', PaintColor='&HFF673AB7'),
+      Width=FILL, Height=FILL, BackgroundColor='&HFFF3E5F5'),
+    C('AccelerometerSensor', 'AccelerometerSensor1')],
+   [event('AccelerometerSensor', 'AccelerometerSensor1', 'AccelerationChanged',
+          call('Ball', 'Ball1', 'MoveTo',
+               sub(get('Ball', 'Ball1', 'X'), mul(lget('xAccel'), num(2))),
+               add(get('Ball', 'Ball1', 'Y'), mul(lget('yAccel'), num(2)))))])
+
+# 14. Stopwatch
+ex('Stopwatch', 'basics', '⏱️',
+   [label('TimeLabel', '0.0', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
+    C(H, 'Buttons', btn('StartButton', 'start', Width=FILL), btn('StopButton', 'stop', Width=FILL),
+      btn('ResetButton', 'reset', Width=FILL), Width=FILL),
+    C('Clock', 'Clock1', TimerInterval='100', TimerEnabled='False')],
+   [gdecl('tenths', num(0)),
+    event('Clock', 'Clock1', 'Timer',
+          gset('tenths', add(gget('tenths'), num(1))),
+          set_('Label', 'TimeLabel', 'Text', fmt(div(gget('tenths'), num(10)), 1))),
+    event('Button', 'StartButton', 'Click', set_('Clock', 'Clock1', 'TimerEnabled', true())),
+    event('Button', 'StopButton', 'Click', set_('Clock', 'Clock1', 'TimerEnabled', false())),
+    event('Button', 'ResetButton', 'Click', gset('tenths', num(0)),
+          set_('Label', 'TimeLabel', 'Text', text('0.0')))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 15. Talk to me
+ex('TalkToMe', 'media', '🗣️',
+   [C('TextBox', 'SpeechBox', Hint='{{typeSomething}}', Width=FILL, FontSize='18', MultiLine='True'),
+    btn('SpeakButton', 'speak', Width=FILL),
+    C('TextToSpeech', 'TextToSpeech1')],
+   [event('Button', 'SpeakButton', 'Click',
+          call('TextToSpeech', 'TextToSpeech1', 'Speak', get('TextBox', 'SpeechBox', 'Text')))])
+
+# 16. Voice notes
+ex('VoiceToText', 'media', '🎤',
+   [btn('ListenButton', 'listen', Width=FILL),
+    label('ResultLabel', '{{tapAndSpeak}}', FontSize='20', Width=FILL, HasMargins='True'),
+    C('SpeechRecognizer', 'SpeechRecognizer1')],
+   [event('Button', 'ListenButton', 'Click', call('SpeechRecognizer', 'SpeechRecognizer1', 'GetText')),
+    event('SpeechRecognizer', 'SpeechRecognizer1', 'AfterGettingText',
+          set_('Label', 'ResultLabel', 'Text', lget('result')))])
+
+# 17. Compass
+ex('Compass', 'sensors', '🧭',
+   [label('AngleLabel', '0°', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
+    label('HintLabel', '{{pointNorth}}', Width=FILL, TextAlignment='1'),
+    C('OrientationSensor', 'OrientationSensor1')],
+   [event('OrientationSensor', 'OrientationSensor1', 'OrientationChanged',
+          set_('Label', 'AngleLabel', 'Text', join(round_(lget('azimuth')), text('°'))))],
+   dict(AlignHorizontal='3', AlignVertical='2'))
+
+# 18. GPS
+ex('WhereAmI', 'sensors', '📍',
+   [label('InfoLabel', '{{waitingGps}}', FontSize='20', Width=FILL, HasMargins='True'),
+    C('LocationSensor', 'LocationSensor1', TimeInterval='5000')],
+   [event('LocationSensor', 'LocationSensor1', 'LocationChanged',
+          set_('Label', 'InfoLabel', 'Text',
+               join(T('latitude'), text(': '), lget('latitude'), text('\\n'), T('longitude'), text(': '),
+                    lget('longitude'))))])
+
+# 19. Camera
+ex('Photo', 'media', '📷',
+   [btn('TakeButton', 'takePhoto', Width=FILL),
+    C('Image', 'Photo', Width=FILL, Height=FILL, ScalePictureToFit='True'),
+    C('Camera', 'Camera1')],
+   [event('Button', 'TakeButton', 'Click', call('Camera', 'Camera1', 'TakePicture')),
+    event('Camera', 'Camera1', 'AfterPicture', set_('Image', 'Photo', 'Picture', lget('image')))])
+
+# 20. Mini browser
+ex('MiniBrowser', 'web', '🌐',
+   [C(H, 'Bar', C('TextBox', 'UrlBox', Text='https://www.wikipedia.org', Width=FILL),
+      btn('GoButton', 'go'), Width=FILL, AlignVertical='2'),
+    C('WebViewer', 'WebViewer1', Width=FILL, Height=FILL, HomeUrl='https://www.wikipedia.org')],
+   [event('Button', 'GoButton', 'Click',
+          call('WebViewer', 'WebViewer1', 'GoToUrl', get('TextBox', 'UrlBox', 'Text')))])
+
+# 21. Bluetooth robot controller
+def send(cmd):
+    return if_(get('BluetoothClient', 'BluetoothClient1', 'IsConnected'),
+               call('BluetoothClient', 'BluetoothClient1', 'SendText', text(cmd)),
+               call('Notifier', 'Notifier1', 'ShowAlert', T('connectFirst')))
+DIR = dict(FontSize='28', Width='90', Height='70', Shape='1')
+ex('BluetoothRobot', 'robots', '🤖',
+   [C(H, 'Top', C('ListPicker', 'ConnectPicker', Text='{{connect}}', Width=FILL, Shape='1'),
+      btn('DisconnectButton', 'disconnect', Width=FILL), Width=FILL),
+    label('StatusLabel', '{{notConnected}}', Width=FILL, TextAlignment='1', FontBold='True'),
+    C(V, 'Pad',
+      C('Button', 'ForwardButton', Text='▲', **DIR),
+      C(H, 'Middle', C('Button', 'LeftButton', Text='◀', **DIR), C('Button', 'StopButton', Text='■', **DIR),
+        C('Button', 'RightButton', Text='▶', **DIR)),
+      C('Button', 'BackButton', Text='▼', **DIR),
+      AlignHorizontal='3', Width=FILL),
+    label('SpeedLabel', '{{speed}}', Width=FILL, TextAlignment='1'),
+    C('Slider', 'SpeedSlider', MinValue='0', MaxValue='255', ThumbPosition='180', Width=FILL),
+    label('HelpLabel', '{{robotHelp}}', FontSize='12', Width=FILL),
+    C('BluetoothClient', 'BluetoothClient1'), C('Notifier', 'Notifier1')],
+   [event('ListPicker', 'ConnectPicker', 'BeforePicking',
+          set_('ListPicker', 'ConnectPicker', 'Elements', get('BluetoothClient', 'BluetoothClient1', 'AddressesAndNames'))),
+    event('ListPicker', 'ConnectPicker', 'AfterPicking',
+          if_(call('BluetoothClient', 'BluetoothClient1', 'Connect', get('ListPicker', 'ConnectPicker', 'Selection')),
+              set_('Label', 'StatusLabel', 'Text', T('connected')),
+              set_('Label', 'StatusLabel', 'Text', T('notConnected')))),
+    event('Button', 'DisconnectButton', 'Click',
+          call('BluetoothClient', 'BluetoothClient1', 'Disconnect'),
+          set_('Label', 'StatusLabel', 'Text', T('notConnected'))),
+    event('Button', 'ForwardButton', 'Click', send('F')),
+    event('Button', 'BackButton', 'Click', send('B')),
+    event('Button', 'LeftButton', 'Click', send('L')),
+    event('Button', 'RightButton', 'Click', send('R')),
+    event('Button', 'StopButton', 'Click', send('S')),
+    event('Slider', 'SpeedSlider', 'PositionChanged',
+          if_(get('BluetoothClient', 'BluetoothClient1', 'IsConnected'),
+              call('BluetoothClient', 'BluetoothClient1', 'SendText',
+                   join(text('V'), round_(lget('thumbPosition')), text('\\n')))))],
+   dict(AlignHorizontal='3'))
+
+# 22. Catch game
+ex('CatchGame', 'games', '🎯',
+   [label('ScoreLabel', '0', FontSize='22', FontBold='True', Width=FILL, TextAlignment='1'),
+    C('Canvas', 'Canvas1',
+      C('Ball', 'Target', X='100', Y='0', Radius='14', Heading='270', Speed='6', Interval='30', PaintColor='&HFFFF9800'),
+      C('Ball', 'Paddle', X='120', Y='380', Radius='26', PaintColor='&HFF3F51B5'),
+      Width=FILL, Height=FILL, BackgroundColor='&HFFFFF8E1'),
+    label('HintLabel', '{{dragToCatch}}', FontSize='12', Width=FILL, TextAlignment='1'),
+    C('Notifier', 'Notifier1')],
+   [gdecl('score', num(0)),
+    event('Form', 'Screen1', 'Initialize',
+          set_('Ball', 'Paddle', 'Y', sub(get('Canvas', 'Canvas1', 'Height'), num(60)))),
+    event('Canvas', 'Canvas1', 'Dragged',
+          set_('Ball', 'Paddle', 'X', sub(lget('currentX'), num(26)))),
+    event('Ball', 'Target', 'CollidedWith',
+          gset('score', add(gget('score'), num(1))),
+          set_('Label', 'ScoreLabel', 'Text', gget('score')),
+          set_('Ball', 'Target', 'Speed', add(get('Ball', 'Target', 'Speed'), num(0.5))),
+          call('Ball', 'Target', 'MoveTo', rand(num(0), sub(get('Canvas', 'Canvas1', 'Width'), num(30))), num(0))),
+    event('Ball', 'Target', 'EdgeReached',
+          if_(eq(lget('edge'), num(-1)),
+              [call('Notifier', 'Notifier1', 'ShowAlert', join(T('gameOver'), text(' '), gget('score'))),
+               gset('score', num(0)),
+               set_('Label', 'ScoreLabel', 'Text', gget('score')),
+               set_('Ball', 'Target', 'Speed', num(6)),
+               call('Ball', 'Target', 'MoveTo', rand(num(0), sub(get('Canvas', 'Canvas1', 'Width'), num(30))), num(0))],
+              call('Ball', 'Target', 'Bounce', lget('edge'))))])
+
+# 23. Password generator
+CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*'
+ex('PasswordGenerator', 'basics', '🔐',
+   [label('LengthLabel', '{{length}}: 12', Width=FILL),
+    C('Slider', 'LengthSlider', MinValue='6', MaxValue='32', ThumbPosition='12', Width=FILL),
+    btn('GenerateButton', 'generate', Width=FILL),
+    C('TextBox', 'PasswordBox', Width=FILL, FontSize='20', FontTypeface='3')],
+   [gdecl('chars', text(CHARS)),
+    event('Slider', 'LengthSlider', 'PositionChanged',
+          set_('Label', 'LengthLabel', 'Text', join(T('length'), text(': '), round_(lget('thumbPosition'))))),
+    event('Button', 'GenerateButton', 'Click',
+          set_('TextBox', 'PasswordBox', 'Text', text('')),
+          for_range('i', num(1), round_(get('Slider', 'LengthSlider', 'ThumbPosition')),
+                    set_('TextBox', 'PasswordBox', 'Text',
+                         join(get('TextBox', 'PasswordBox', 'Text'),
+                              segment(gget('chars'), rand(num(1), text_length(gget('chars'))), num(1))))))])
+
+# 24. Times table
+ex('TimesTable', 'basics', '✖️',
+   [C(H, 'Row', C('TextBox', 'NumberBox', Hint='{{number}}', NumbersOnly='True', Width=FILL, FontSize='18'),
+      btn('ShowButton', 'show'), Width=FILL, AlignVertical='2'),
+    C('ListView', 'TableList', Width=FILL, Height=FILL, FontSize='20')],
+   [event('Button', 'ShowButton', 'Click',
+          '<block type="local_declaration_statement" id="%s"><mutation><localname name="rows"></localname></mutation>'
+          '<field name="VAR0">rows</field><value name="DECL0">%s</value><statement name="STACK">%s</statement></block>'
+          % (bid(), empty_list(), _stmts([
+              for_range('i', num(1), num(10),
+                        list_add(lget('rows'),
+                                 join(get('TextBox', 'NumberBox', 'Text'), text(' × '), lget('i'), text(' = '),
+                                      mul(get('TextBox', 'NumberBox', 'Text'), lget('i'))))),
+              set_('ListView', 'TableList', 'Elements', lget('rows'))])))])
+
+# 25. Map marker
+ex('MapMarker', 'web', '🗺️',
+   [label('InfoLabel', '{{longPressMap}}', Width=FILL, HasMargins='True'),
+    C('Map', 'Map1', C('Marker', 'Marker1', Latitude='-5.0892', Longitude='-42.8019'),
+      Width=FILL, Height=FILL, CenterFromString='-5.0892, -42.8019', ZoomLevel='13', ShowZoom='True')],
+   [event('Map', 'Map1', 'LongPressAtPoint',
+          call('Marker', 'Marker1', 'SetLocation', lget('latitude'), lget('longitude')),
+          set_('Label', 'InfoLabel', 'Text', join(fmt(lget('latitude'), 5), text(', '), fmt(lget('longitude'), 5))))])
+
+# 26. Dialogs
+ex('Dialogs', 'basics', '💬',
+   [btn('AlertButton', 'showAlert', Width=FILL),
+    btn('ChooseButton', 'askQuestion', Width=FILL),
+    btn('TextButton', 'askName', Width=FILL),
+    label('AnswerLabel', '', FontSize='20', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C('Notifier', 'Notifier1')],
+   [event('Button', 'AlertButton', 'Click', call('Notifier', 'Notifier1', 'ShowAlert', T('hello'))),
+    event('Button', 'ChooseButton', 'Click',
+          call('Notifier', 'Notifier1', 'ShowChooseDialog', T('likeApp'), T('question'), T('yes'), T('no'), true())),
+    event('Button', 'TextButton', 'Click',
+          call('Notifier', 'Notifier1', 'ShowTextDialog', T('whatName'), T('question'), true())),
+    event('Notifier', 'Notifier1', 'AfterChoosing', set_('Label', 'AnswerLabel', 'Text', lget('choice'))),
+    event('Notifier', 'Notifier1', 'AfterTextInput',
+          set_('Label', 'AnswerLabel', 'Text', join(T('hello'), text(' '), lget('response'))))])
+
+# 27. Physics playground (PhysicsWorld)
+PW = ('PhysicsWorld', 'PhysicsWorld1')
+ex('PhysicsPlayground', 'drawing', '🧲',
+   [label('HintLabel', '{{tapToJump}}', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C('Canvas', 'Canvas1',
+      C('Ball', 'Player', X='60', Y='40', Radius='22', PaintColor='&HFF3B6CF6'),
+      C('Ball', 'BigBall', X='200', Y='10', Radius='32', PaintColor='&HFFFF9800'),
+      C('Ball', 'BouncyBall', X='140', Y='0', Radius='14', PaintColor='&HFFE91E63'),
+      Width=FILL, Height=FILL, BackgroundColor='&HFFE8F5E9'),
+    btn('DropButton', 'dropAgain', Width=FILL),
+    C('PhysicsWorld', 'PhysicsWorld1', GravityY='9.8')],
+   [gdecl('hits', num(0)),
+    event('Form', 'Screen1', 'Initialize',
+          call(*PW, 'AddBody', comp('Ball', 'Player'), text('dynamic')),
+          call(*PW, 'AddBody', comp('Ball', 'BigBall'), text('dynamic')),
+          call(*PW, 'AddBody', comp('Ball', 'BouncyBall'), text('dynamic')),
+          call(*PW, 'SetMass', comp('Ball', 'BigBall'), num(3)),
+          call(*PW, 'SetBounciness', comp('Ball', 'BouncyBall'), num(0.85))),
+    event('Canvas', 'Canvas1', 'Touched',
+          if_(call(*PW, 'IsOnGround', comp('Ball', 'Player')),
+              [call(*PW, 'ApplyImpulse', comp('Ball', 'Player'),
+                    mul(sub(lget('x'), get('Ball', 'Player', 'X')), num(2)), num(-450))])),
+    event(*PW, 'Collision',
+          gset('hits', add(gget('hits'), num(1))),
+          set_('Label', 'HintLabel', 'Text', join(T('collisions'), text(' '), gget('hits')))),
+    event('Button', 'DropButton', 'Click',
+          call('Ball', 'Player', 'MoveTo', num(60), num(20)),
+          call('Ball', 'BigBall', 'MoveTo', rand(num(20), num(200)), num(0)),
+          call('Ball', 'BouncyBall', 'MoveTo', rand(num(20), num(240)), num(0)),
+          call(*PW, 'SetVelocity', comp('Ball', 'Player'), num(0), num(0)),
+          call(*PW, 'SetVelocity', comp('Ball', 'BigBall'), num(0), num(0)),
+          call(*PW, 'SetVelocity', comp('Ball', 'BouncyBall'), num(0), num(0)))])

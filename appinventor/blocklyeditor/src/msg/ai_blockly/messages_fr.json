@@ -514,7 +514,7 @@
 	"Blockly.Msg.REPL_FACTORY_RESET": "Ceci va essayer de réinitialiser votre Émulateur à son état d'usine. Si vous avez auparavant mis à jour le Compagnon installé dans l'émulateur, vous allez probablement devoir le faire une autre fois. ",
 	"Blockly.Msg.REPL_GIVE_UP": "Abandonner",
 	"Blockly.Msg.REPL_GOT_IT": "Entendu",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'assistant aiStarter semble ne pas fonctionné<br /><a href='http://appinventor.mit.edu' target='_blank'>Besoin d'aide?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'assistant CapForge Starter semble ne pas fonctionné<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Besoin d'aide?</a>",
 	"Blockly.Msg.REPL_HELPER_Q": "Assistant?",
 	"Blockly.Msg.REPL_KEEP_TRYING": "Continuer à essayer",
 	"Blockly.Msg.REPL_NETWORK_CONNECTION_ERROR": "Erreur de connexion réseau",

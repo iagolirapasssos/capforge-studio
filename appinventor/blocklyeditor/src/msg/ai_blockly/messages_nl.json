@@ -500,7 +500,7 @@
     "Blockly.Msg.LANG_MATH_TRIG_ATAN2_Y": "j",
     "Blockly.Msg.LANG_PROCEDURES_CALLRETURN_PROCEDURE": "procedure",
     "Blockly.Msg.LANG_PROCEDURES_DEFRETURN_DO": "doe",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "De aiStarter helper lijkt niet opgestart<br /><a href='http://appinventor.mit.edu' target='_blank'>hulp nodig?</a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "De CapForge Starter helper lijkt niet opgestart<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>hulp nodig?</a>",
     "Blockly.Msg.LANG_TEXT_SEGMENT_AT_TOOLTIP": "Haalt een deel van gegeven lengte uit de gegeven tekst\nstartend van de gegeven tekst op de gegeven positie. Positie \n1 betekent het begin van de tekst.",
     "Blockly.Msg.LANG_LOGIC_OPERATION_OR": "of",
     "Blockly.Msg.WRONG_TYPE_BLOCK_WARINGS": "Dit blok moet worden geconnecteerd met een gebeurtenisblok of de definitie van een procedure",

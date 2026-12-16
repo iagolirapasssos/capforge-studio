@@ -337,7 +337,7 @@
     "Blockly.Msg.LANG_MATH_TRIG_COS": "cos",
     "Blockly.Msg.LANG_LISTS_SELECT_ITEM_TITLE_SELECT": "Liste öğesini seç",
     "Blockly.Msg.LANG_MATH_CONVERT_ANGLES_TITLE_CONVERT": "Dönüştür",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "AiStarter yardımcısı çalışmıyor gibi görünüyor <br /> <a href='http://appinventor.mit.edu' target='_blank'> Yardıma mı ihtiyacınız var? </a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "CapForge Starter yardımcısı çalışmıyor gibi görünüyor <br /> <a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'> Yardıma mı ihtiyacınız var? </a>",
     "Blockly.Msg.LANG_COMPONENT_BLOCK_SETTER_TITLE_SET": "ayarla ",
     "Blockly.Msg.LANG_LISTS_INSERT_INPUT": "Liste öğesi ekle liste %1 indeks %2 madde %3",
     "Blockly.Msg.LANG_COLOUR_MAKE_COLOUR_TOOLTIP": "Verilen kırmızı, yeşil, mavi ve isteğe bağlı olarak alfa bileşenlerini içeren bir renk",

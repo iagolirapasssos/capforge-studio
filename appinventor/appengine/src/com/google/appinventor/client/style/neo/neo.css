@@ -2182,3 +2182,11 @@ a.cf-dl-btn { margin-top: auto; display: block; text-align: center; padding: 10p
 a.cf-dl-btn:hover { filter: brightness(1.08); }
 a.cf-dl-btn-alt { background: #1f2937; }
 .cf-dl-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+.cf-dl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+a.cf-dl-btn-small { margin-top: 0; padding: 8px 10px; font-size: 13px; background: #0f766e; }
+
+/* Palette category names: readable on light and dark backgrounds */
+.ode-PaletteCategoryHeader {
+  color: v-black;
+  font-weight: 600;
+}

@@ -493,7 +493,7 @@
 	"Blockly.Msg.REPL_PLUGGED_IN_Q": "Sei collegato?",
 	"Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "AI2 non rileva il tuo dispositivo, controlla che il cavo sia collegato ed i driver siano quelli corretti.",
 	"Blockly.Msg.REPL_HELPER_Q": "Aiuto?",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'aiutante pare non essere in esecuzione<br /><a href='http://appinventor.mit.edu' target='_blank'>Necessiti di aiuto?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "L'aiutante pare non essere in esecuzione<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Necessiti di aiuto?</a>",
 	"Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB Connesso, attendere ",
 	"Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " secondi affinché sia tutto avviato.",
 	"Blockly.Msg.REPL_EMULATOR_STARTED": "Emulatore avviato, attendere ",

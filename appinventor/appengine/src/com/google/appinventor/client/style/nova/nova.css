@@ -534,3 +534,14 @@ input[type="radio"] {
     transition: none !important;
   }
 }
+
+/* Palette category names: strong contrast in light and dark */
+.ode-PaletteCategoryHeader {
+  color: gray-900;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ode-PaletteCategoryHeader:hover {
+  color: selected-color;
+}

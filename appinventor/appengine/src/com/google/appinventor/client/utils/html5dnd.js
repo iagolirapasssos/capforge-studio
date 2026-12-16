@@ -166,9 +166,11 @@ function uploadExtension(droppedItem) {
   handleDroppedItem(droppedItem, doUploadExtension);
 }
 
-function uploadAsset(droppedItem) {
+function uploadAsset(droppedItem, next) {
+  next = next || function() {};
   if (!top.HTML5DragDrop_isProjectEditorOpen()) {
     top.HTML5DragDrop_reportError(1);
+    next();
     return;
   }
   var projectId = top.HTML5DragDrop_getOpenProjectId();
@@ -179,13 +181,57 @@ function uploadAsset(droppedItem) {
       } else {
         top.HTML5DragDrop_reportError(status);
       }
+      next();
     });
   }
+  var handled = false;
   handleDroppedItem(droppedItem, function(blob) {
+    handled = true;
+    var started = false;
     top.HTML5DragDrop_confirmOverwriteAsset(projectId, blob.name, function() {
+      started = true;
       doUploadAsset(blob);
     });
+    if (!started) {
+      next();  // The user kept the existing file.
+    }
   });
+  if (!handled && !isUrl(droppedItem.name)) {
+    next();  // Not a file we can upload.
+  }
+}
+
+// Several files dropped at once are stored one after another, so each one is
+// saved in the project before the next one starts.
+var assetQueue = [];
+var assetBusy = false;
+
+function queueAsset(item) {
+  assetQueue.push(item);
+  pumpAssets();
+}
+
+function pumpAssets() {
+  if (assetBusy) {
+    return;
+  }
+  var item = assetQueue.shift();
+  if (!item) {
+    return;
+  }
+  assetBusy = true;
+  var finished = false;
+  var timer = setTimeout(done, 120000);
+  function done() {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    clearTimeout(timer);
+    assetBusy = false;
+    setTimeout(pumpAssets, 0);
+  }
+  uploadAsset(item, done);
 }
 
 function uploadKeystore(droppedItem) {
@@ -245,7 +291,7 @@ function checkValidDrop(e) {
     } else if (item.name.endsWith('.apk') || item.name.endsWith('.aab')) {
       top.HTML5DragDrop_reportError(2);
     } else if (top.HTML5DragDrop_isProjectEditorOpen()) {
-      uploadAsset(item);
+      queueAsset(item);
     } else {
       top.HTML5DragDrop_reportError(1);
     }

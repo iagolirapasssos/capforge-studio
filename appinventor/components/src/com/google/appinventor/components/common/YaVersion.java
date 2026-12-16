@@ -1474,6 +1474,10 @@ public class YaVersion {
   // - The Shape property was added.
   public static final int PHONENUMBERPICKER_COMPONENT_VERSION = 4;
 
+  // For PHYSICSWORLD_COMPONENT_VERSION:
+  // Initial version (CapForge Studio).
+  public static final int PHYSICSWORLD_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

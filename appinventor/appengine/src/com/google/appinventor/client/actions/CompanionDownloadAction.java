@@ -26,6 +26,13 @@ public class CompanionDownloadAction implements Command {
       "https://github.com/iagolirapasssos/capforge-studio/releases/download/companion/";
   public static final String ANDROID_URL = RELEASE + "AICompanion.apk";
   public static final String IOS_URL = RELEASE + "AICompanion-unsigned.ipa";
+  private static final String STARTER =
+      "https://github.com/iagolirapasssos/capforge-studio/releases/download/capforge-starter/CapForgeStarter-";
+  private static final String[][] STARTER_FILES = {
+      {"Windows", "windows-x64.zip"},
+      {"Linux", "linux-x64.zip"},
+      {"macOS (Apple M)", "macos-arm64.zip"},
+      {"macOS (Intel)", "macos-x64.zip"}};
 
   @Override
   public void execute() {
@@ -55,6 +62,16 @@ public class CompanionDownloadAction implements Command {
         .append("<a class=\"cf-dl-btn cf-dl-btn-alt\" href=\"").append(IOS_URL)
         .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ")
         .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIos())).append("</a></div>");
+    // USB and emulator: CapForge Starter for the computer.
+    html.append("<div class=\"cf-dl-card\"><div class=\"cf-dl-title\">&#128187; ")
+        .append(SafeHtmlUtils.htmlEscape(MESSAGES.starterDownloadTitle())).append("</div>")
+        .append("<small>").append(SafeHtmlUtils.htmlEscape(MESSAGES.starterDownloadHint()))
+        .append("</small><div class=\"cf-dl-row\">");
+    for (String[] f : STARTER_FILES) {
+      html.append("<a class=\"cf-dl-btn cf-dl-btn-small\" href=\"").append(STARTER).append(f[1])
+          .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ").append(f[0]).append("</a>");
+    }
+    html.append("</div></div>");
     html.append("</div>");
 
     FlowPanel contents = new FlowPanel();

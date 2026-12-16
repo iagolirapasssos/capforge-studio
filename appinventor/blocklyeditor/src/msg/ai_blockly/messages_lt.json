@@ -686,7 +686,7 @@
 	"Blockly.Msg.REPL_PLUGGED_IN_Q": "Prijungtas?",
 	"Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "„App Inventor“ nemato jūsų įrenginio, įsitikinkite, kad kabelis prijungtas ir tvarkyklės yra teisingos.",
 	"Blockly.Msg.REPL_HELPER_Q": "Pagelbiklis?",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Neatrodo, kad yra paleistas „aiStarter“ pagelbiklis <a href='http://appinventor.mit.edu' target='_blank'>Reikia pagalbos?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Neatrodo, kad yra paleistas „CapForge Starter“ pagelbiklis <a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Reikia pagalbos?</a>",
 	"Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB prijungtas, laukite ",
 	"Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " sekundes (-džių), kad įsitikintumėte, jog viskas veikia.",
 	"Blockly.Msg.REPL_EMULATOR_STARTED": "Emuliatorius paleistas, laukite ",

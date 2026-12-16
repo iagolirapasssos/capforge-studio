@@ -35,7 +35,7 @@
     "Blockly.Msg.REPL_EMULATOR_STARTED": "Емулятор запущено, чекайте ",
     "Blockly.Msg.REPL_SECONDS_ENSURE_RUNNING": " секунд, щоб переконатися, що все працює.",
     "Blockly.Msg.REPL_USB_CONNECTED_WAIT": "USB підключено, зачекайте ",
-    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Здається, помічник aiStarter не працює<br /><a href='http://appinventor.mit.edu' target='_blank'>Потрібна допомога?</a>",
+    "Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Здається, помічник CapForge Starter не працює<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Потрібна допомога?</a>",
     "Blockly.Msg.REPL_HELPER_Q": "Допомогти?",
     "Blockly.Msg.REPL_AI_NO_SEE_DEVICE": "AI2 не бачить ваш пристрій, переконайтеся, що кабель підключено та драйвери встановлені.",
     "Blockly.Msg.REPL_PLUGGED_IN_Q": "Підключений?",

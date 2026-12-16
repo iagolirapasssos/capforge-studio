@@ -11,6 +11,7 @@ Table of Contents:
 * [Ball](#Ball)
 * [Canvas](#Canvas)
 * [ImageSprite](#ImageSprite)
+* [PhysicsWorld](#PhysicsWorld)
 
 ## Ball  {#Ball}
 
@@ -519,3 +520,86 @@ A 'sprite' that can be placed on a [`Canvas`](#Canvas), where it can react to to
 
 {:id="ImageSprite.ResetAnimation" class="method"} <i/> ResetAnimation()
 : Resets the animation of an animated GIF image to the first frame. If the animation is playing it continues playing from the beginning; if paused it remains paused on the first frame.
+
+## PhysicsWorld  {#PhysicsWorld}
+
+Simple 2D physics for the sprites (Ball and ImageSprite) of a Canvas:
+ gravity, mass, bounciness, friction, collision boxes and solid walls.
+
+ Add a sprite with AddBody, choose its body type ("dynamic" falls and is
+ pushed, "static" never moves, "kinematic" moves only by its velocity), and
+ the world moves it about 60 times a second. Bodies do not rotate.
+
+
+
+### Properties  {#PhysicsWorld-Properties}
+
+{:.properties}
+
+{:id="PhysicsWorld.Enabled" .boolean} *Enabled*
+: When false, the world pauses and no body moves.
+
+{:id="PhysicsWorld.GravityX" .number} *GravityX*
+: Sideways gravity, in meters per second squared. Positive pulls right, like wind.
+
+{:id="PhysicsWorld.GravityY" .number} *GravityY*
+: Gravity pulling down, in meters per second squared. Earth is 9.8. Use 0 for a top-down game and a negative number to fall up.
+
+{:id="PhysicsWorld.PixelsPerMeter" .number} *PixelsPerMeter*
+: How many pixels make one meter. Bigger numbers make everything fall faster on screen.
+
+{:id="PhysicsWorld.SolidEdges" .boolean} *SolidEdges*
+: When true, bodies stay inside the Canvas and bounce off its edges.
+
+### Events  {#PhysicsWorld-Events}
+
+{:.events}
+
+{:id="PhysicsWorld.Collision"} Collision(*spriteA*{:.component},*spriteB*{:.component})
+: Two bodies started touching.
+
+{:id="PhysicsWorld.HitEdge"} HitEdge(*sprite*{:.component},*edge*{:.number})
+: A body touched an edge of the Canvas. Edge is 1 for the top, -1 for the bottom, 3 for the right and -3 for the left.
+
+### Methods  {#PhysicsWorld-Methods}
+
+{:.methods}
+
+{:id="PhysicsWorld.AddBody" class="method"} <i/> AddBody(*sprite*{:.component},*bodyType*{:.text})
+: Adds a Ball or ImageSprite to the world. Body type is "dynamic" (falls and gets pushed), "static" (never moves, for floors and walls) or "kinematic" (moves only by its velocity, for moving platforms).
+
+{:id="PhysicsWorld.ApplyImpulse" class="method"} <i/> ApplyImpulse(*sprite*{:.component},*x*{:.number},*y*{:.number})
+: Gives a body a push, for example a jump. The change in velocity is the push divided by the mass.
+
+{:id="PhysicsWorld.Clear" class="method"} <i/> Clear()
+: Removes every body from the world.
+
+{:id="PhysicsWorld.HasBody" class="method returns boolean"} <i/> HasBody(*sprite*{:.component})
+: True when the sprite has been added to the world.
+
+{:id="PhysicsWorld.IsOnGround" class="method returns boolean"} <i/> IsOnGround(*sprite*{:.component})
+: True when a body is standing on something, such as a floor or the bottom edge. Useful to allow a jump only from the ground.
+
+{:id="PhysicsWorld.RemoveBody" class="method"} <i/> RemoveBody(*sprite*{:.component})
+: Takes a sprite out of the world. It stays where it is.
+
+{:id="PhysicsWorld.SetBounciness" class="method"} <i/> SetBounciness(*sprite*{:.component},*bounciness*{:.number})
+: Sets how much a body bounces, from 0 (no bounce) to 1 (bounces back at full speed). The default is 0.3.
+
+{:id="PhysicsWorld.SetCollisionBox" class="method"} <i/> SetCollisionBox(*sprite*{:.component},*shape*{:.text},*width*{:.number},*height*{:.number},*offsetX*{:.number},*offsetY*{:.number})
+: Sets the collision box of a body. Shape is "box" or "circle". Width and height are in pixels; use 0 to take the sprite's size. The offsets move the box from the center of the sprite.
+
+{:id="PhysicsWorld.SetFriction" class="method"} <i/> SetFriction(*sprite*{:.component},*friction*{:.number})
+: Sets how much a body slows down when it slides on another, from 0 (ice) to 1 (rubber). The default is 0.2.
+
+{:id="PhysicsWorld.SetMass" class="method"} <i/> SetMass(*sprite*{:.component},*mass*{:.number})
+: Sets how heavy a body is, in kilograms. Heavy bodies push light ones. The default is 1.
+
+{:id="PhysicsWorld.SetVelocity" class="method"} <i/> SetVelocity(*sprite*{:.component},*vx*{:.number},*vy*{:.number})
+: Sets the velocity of a body in pixels per second. Positive X goes right and positive Y goes down.
+
+{:id="PhysicsWorld.VelocityX" class="method returns number"} <i/> VelocityX(*sprite*{:.component})
+: The horizontal velocity of a body, in pixels per second.
+
+{:id="PhysicsWorld.VelocityY" class="method returns number"} <i/> VelocityY(*sprite*{:.component})
+: The vertical velocity of a body, in pixels per second.

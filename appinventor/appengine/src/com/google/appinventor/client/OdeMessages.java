@@ -6267,4 +6267,20 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @DefaultMessage("A tag with this name already exists. Saving will overwrite its current value.")
   @Description("Inline warning shown in add-entry dialog when the typed tag name matches an existing CloudDB entry.")
   String clouddbVizTagExistsWarning();
+
+  @DefaultMessage("Console: messages from your running app")
+  @Description("Tooltip of the toolbar button that shows the console with app messages")
+  String consoleButtonTooltip();
+
+  @DefaultMessage("USB and emulator")
+  @Description("Title of the download card for CapForge Starter (USB and emulator helper)")
+  String starterDownloadTitle();
+
+  @DefaultMessage("Install CapForge Starter on this computer to test your app on a phone plugged in by USB or in an Android emulator. Keep it open while you test.")
+  @Description("Explains what CapForge Starter is for, in the Companion download dialog")
+  String starterDownloadHint();
+
+  @DefaultMessage("Examples")
+  @Description("Projects menu item that opens the examples gallery")
+  String examplesMenuItem();
 }

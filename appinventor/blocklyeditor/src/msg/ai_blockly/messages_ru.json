@@ -534,7 +534,7 @@
 	"Blockly.Msg.REPL_FACTORY_RESET": "Мы попробуем вернуть эмулятор к фабричным настройкам. Если вы недавно обновляли Companion, вам, скорее всего придется сделать это снова.",
 	"Blockly.Msg.REPL_GIVE_UP": "Отказаться",
 	"Blockly.Msg.REPL_GOT_IT": "Согласен.",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Запуск AI не работает <br /><a href='http://appinventor.mit.edu' target='_blank'>Нужна помощь?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "Запуск AI не работает <br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Нужна помощь?</a>",
 	"Blockly.Msg.REPL_HELPER_Q": "Нужна справка?",
 	"Blockly.Msg.REPL_KEEP_TRYING": "Продолжить ожидание",
 	"Blockly.Msg.REPL_NETWORK_CONNECTION_ERROR": "Ошибка сетевого соединения",

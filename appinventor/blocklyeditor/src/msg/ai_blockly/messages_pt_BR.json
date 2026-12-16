@@ -502,7 +502,7 @@
 	"Blockly.Msg.LANG_MATH_TRIG_ATAN2_Y": "y",
 	"Blockly.Msg.LANG_PROCEDURES_CALLRETURN_PROCEDURE": "procedimento",
 	"Blockly.Msg.LANG_PROCEDURES_DEFRETURN_DO": "fazer",
-	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "O auxiliar aiStarter não está executando<br /><a href='http://appinventor.mit.edu' target='_blank'>Quer Ajuda?</a>",
+	"Blockly.Msg.REPL_HELPER_NOT_RUNNING": "O auxiliar CapForge Starter não está executando<br /><a href='https://github.com/iagolirapasssos/capforge-studio/releases/tag/capforge-starter' target='_blank'>Quer Ajuda?</a>",
 	"Blockly.Msg.LANG_TEXT_SEGMENT_AT_TOOLTIP": "Extrai o segmento de comprimento especificado do texto dado\ncomeçando da posição informada. A posição 1 significa o\ninício do texto.",
 	"Blockly.Msg.LANG_LOGIC_OPERATION_OR": "ou",
 	"Blockly.Msg.WRONG_TYPE_BLOCK_WARINGS": "Este bloco deve estar conectado a um bloco de evento ou a uma definição de procedimento",
