@@ -40,10 +40,8 @@ import org.json.JSONException;
  * and retrieve information.  Although this component is usable, it is
  * very limited and meant primarily as a demonstration for people who
  * would like to create their own components that talk to the Web.
- * In CapForge Studio the Web service is your own CapForge TinyWebDB, a
- * Cloudflare Worker that keeps the data in your Cloudflare account, and the
- * {@link #ApiKey(String)} property is the access key that keeps each app's
- * data apart.  The component has methods to
+ * CapForge Studio no longer offers this component on the palette; it stays
+ * only so that older projects that use it still open.  The component has methods to
  * [store a value](#TinyWebDB.StoreValue) under a tag and to
  * [retrieve the value](#TinyWebDB.GetValue) associated with
  * the tag.  The interpretation of what "store" and "retrieve" means
@@ -68,6 +66,7 @@ import org.json.JSONException;
     "retrieve information.",
     category = ComponentCategory.STORAGE,
     nonVisible = true,
+    showOnPalette = false,
     iconName = "images/tinyWebDB.png")
 @SimpleObject
 @UsesPermissions(permissionNames = "android.permission.INTERNET")
@@ -97,8 +96,7 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
     // back in the UI thread.  They do this by posting those actions
     // to androidUIHandler.
     androidUIHandler = new Handler();
-    // There is no shared demo service: each app points ServiceURL at its
-    // own CapForge TinyWebDB.
+    // There is no default service.
     serviceURL = "";
   }
 
@@ -127,7 +125,7 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
 
   /**
    * Specifies the URL of the  Web service.
-   * Use the address of your CapForge TinyWebDB (a Cloudflare Worker).
+   * Use the address of a TinyWebDB service.
    */
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
       defaultValue = "")
@@ -137,9 +135,8 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
   }
 
   /**
-   * The access key sent to the Web service with each request. A CapForge
-   * TinyWebDB keeps the data of each key apart, so use a long random key for
-   * each app (at least 20 characters).
+   * The access key sent to the Web service with each request, when the
+   * service asks for one.
    */
   @SimpleProperty(
       category = PropertyCategory.BEHAVIOR,
@@ -172,8 +169,7 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
     }
     androidUIHandler.post(new Runnable() {
       public void run() {
-        WebServiceError("Set the ServiceURL property to the address of your "
-            + "CapForge TinyWebDB.");
+        WebServiceError("Set the ServiceURL property to the address of a TinyWebDB service.");
       }
     });
     return true;

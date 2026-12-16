@@ -574,10 +574,8 @@ The `TinyWebDB` component communicates with a Web service to store
  and retrieve information.  Although this component is usable, it is
  very limited and meant primarily as a demonstration for people who
  would like to create their own components that talk to the Web.
- In CapForge Studio the Web service is your own CapForge TinyWebDB, a
- Cloudflare Worker that keeps the data in your Cloudflare account, and the
- [`ApiKey`](#TinyWebDB.ApiKey) property is the access key that keeps each app's
- data apart.  The component has methods to
+ CapForge Studio no longer offers this component on the palette; it stays
+ only so that older projects that use it still open.  The component has methods to
  [store a value](#TinyWebDB.StoreValue) under a tag and to
  [retrieve the value](#TinyWebDB.GetValue) associated with
  the tag.  The interpretation of what "store" and "retrieve" means
@@ -596,7 +594,7 @@ The `TinyWebDB` component communicates with a Web service to store
 
 {:id="TinyWebDB.ServiceURL" .text} *ServiceURL*
 : Specifies the URL of the  Web service.
- Use the address of your CapForge TinyWebDB (a Cloudflare Worker).
+ Use the address of a TinyWebDB service.
 
 ### Events  {#TinyWebDB-Events}
 

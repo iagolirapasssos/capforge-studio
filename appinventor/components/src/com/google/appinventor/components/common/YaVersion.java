@@ -1668,7 +1668,7 @@ public class YaVersion {
   // For TINYWEBDB_COMPONENT_VERSION 2:
   // - The TinyWebDB.ShowAlert method was removed. Notifier.ShowAlert should be used instead.
   // For TINYWEBDB_COMPONENT_VERSION 3:
-  // - Added Property: ApiKey. ServiceURL has no default (CapForge TinyWebDB).
+  // - Added Property: ApiKey. ServiceURL has no default; hidden from the palette.
   public static final int TINYWEBDB_COMPONENT_VERSION = 3;
 
   // For FIREBASE_COMPONENT_VERSION 1:
