@@ -94,6 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {name: adstest-apk, path: apk}
       - name: Enable KVM
@@ -108,7 +109,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash -c 'set -x; APK=$(ls apk/out/*.apk | head -1); adb install -r "$APK"; adb logcat -c; adb shell am start -n appinventor.ai_capforge.AdsTest/.Screen1; sleep 75; adb logcat -d > logcat.txt; grep -E "CAPFORGE_ADS|FATAL|AndroidRuntime|Ads " logcat.txt | head -80; adb exec-out screencap -p > screen.png; if grep -q "FATAL EXCEPTION" logcat.txt; then echo "::error::The app crashed"; exit 1; fi; grep -q "CAPFORGE_ADS" logcat.txt || { echo "::error::The app logged no ad events"; exit 1; }'
+          script: bash .github/admob-emulator.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
