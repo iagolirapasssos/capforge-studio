@@ -43,7 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out dex
-          (cd appinventor/lib/admob/test/AdsTest && zip -qr "$RUNNER_TEMP/AdsTest.aia" .)
+          (cd appinventor/lib/admob/test/AdsTest && zip -qrD "$RUNNER_TEMP/AdsTest.aia" .)
           java -Xmx5g -cp "appinventor/buildserver/build/run/lib/*" com.google.appinventor.buildserver.Main \
             --inputZipFile "$RUNNER_TEMP/AdsTest.aia" --userName test@capforge --outputDir out \
             --dexCacheDir dex --ext apk 2>&1 | tee build.log
