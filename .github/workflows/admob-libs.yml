@@ -21,7 +21,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ant
 
       - name: Fetch the newest AdMob SDK
-        run: bash appinventor/lib/admob/fetch-admob.sh
+        run: SHOW_MANIFESTS=1 bash appinventor/lib/admob/fetch-admob.sh
 
       - name: Compile the SDK bridge against the real SDK
         run: |
