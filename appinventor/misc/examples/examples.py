@@ -27,7 +27,7 @@ def ex(id_, cat, icon, comps, blocks, form=None):
 
 
 # 1. Hello world
-ex('HelloWorld', 'basics', '👋',
+ex('HelloWorld', 'basics', 'waving_hand',
    [label('Label1', '{{tap}}', FontSize='22', Width=FILL, TextAlignment='1', HasMargins='True'),
     btn('Button1', 'sayHello', Width=FILL),
     C('TextToSpeech', 'TextToSpeech1')],
@@ -37,7 +37,7 @@ ex('HelloWorld', 'basics', '👋',
    dict(AlignHorizontal='3', AlignVertical='2'))
 
 # 2. Counter
-ex('Counter', 'basics', '🔢',
+ex('Counter', 'basics', 'exposure_plus_1',
    [label('Label1', '0', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
     C(H, 'HorizontalArrangement1', btn('PlusButton', 'plusOne'), btn('ResetButton', 'reset'),
       AlignHorizontal='3', Width=FILL)],
@@ -56,7 +56,7 @@ def calc_op(name, expr):
                  set_('Label', 'ResultLabel', 'Text', expr))
 A = lambda: get('TextBox', 'NumberA', 'Text')
 B = lambda: get('TextBox', 'NumberB', 'Text')
-ex('Calculator', 'basics', '🧮',
+ex('Calculator', 'basics', 'calculate',
    [C('TextBox', 'NumberA', Hint='{{firstNumber}}', NumbersOnly='True', Width=FILL, FontSize='18'),
     C('TextBox', 'NumberB', Hint='{{secondNumber}}', NumbersOnly='True', Width=FILL, FontSize='18'),
     C(H, 'Operations', C('Button', 'AddButton', Text='+', FontSize='22', Width=FILL),
@@ -73,7 +73,7 @@ ex('Calculator', 'basics', '🧮',
               set_('Label', 'ResultLabel', 'Text', fmt(div(A(), B()), 4))))])
 
 # 4. Temperature converter
-ex('Temperature', 'basics', '🌡️',
+ex('Temperature', 'basics', 'device_thermostat',
    [C('TextBox', 'ValueBox', Hint='{{temperature}}', NumbersOnly='True', Width=FILL, FontSize='18'),
     C(H, 'Buttons', btn('ToFButton', 'cToF', Width=FILL), btn('ToCButton', 'fToC', Width=FILL), Width=FILL),
     label('ResultLabel', '', FontSize='28', FontBold='True', Width=FILL, TextAlignment='1')],
@@ -85,7 +85,7 @@ ex('Temperature', 'basics', '🌡️',
                join(fmt(div(sub(get('TextBox', 'ValueBox', 'Text'), num(32)), num(1.8)), 1), text(' °C'))))])
 
 # 5. BMI
-ex('BodyMassIndex', 'basics', '⚖️',
+ex('BodyMassIndex', 'basics', 'monitor_weight',
    [C('TextBox', 'WeightBox', Hint='{{weightKg}}', NumbersOnly='True', Width=FILL, FontSize='18'),
     C('TextBox', 'HeightBox', Hint='{{heightCm}}', NumbersOnly='True', Width=FILL, FontSize='18'),
     btn('CalcButton', 'calculate', Width=FILL),
@@ -101,7 +101,7 @@ ex('BodyMassIndex', 'basics', '⚖️',
 EX[-1]['scm']['Properties']['$Components'].append(C('Notifier', 'Notifier1').json(9001))
 
 # 6. To-do list
-ex('ToDoList', 'data', '✅',
+ex('ToDoList', 'data', 'checklist',
    [C(H, 'AddRow', C('TextBox', 'TaskBox', Hint='{{newTask}}', Width=FILL, FontSize='16'),
       btn('AddButton', 'add'), Width=FILL, AlignVertical='2'),
     label('HintLabel', '{{tapToRemove}}', FontSize='12'),
@@ -123,7 +123,7 @@ ex('ToDoList', 'data', '✅',
           call('TinyDB', 'TinyDB1', 'StoreValue', text('tasks'), gget('tasks')))])
 
 # 7. Notes
-ex('Notes', 'data', '📝',
+ex('Notes', 'data', 'sticky_note_2',
    [C('TextBox', 'NoteBox', MultiLine='True', Hint='{{writeHere}}', Width=FILL, Height=FILL, FontSize='16'),
     btn('SaveButton', 'save', Width=FILL),
     C('TinyDB', 'TinyDB1'), C('Notifier', 'Notifier1')],
@@ -134,8 +134,8 @@ ex('Notes', 'data', '📝',
           call('Notifier', 'Notifier1', 'ShowAlert', T('saved')))])
 
 # 8. Dice
-ex('Dice', 'games', '🎲',
-   [label('DiceLabel', '🎲', FontSize='96', Width=FILL, TextAlignment='1'),
+ex('Dice', 'games', 'casino',
+   [label('DiceLabel', '1', FontSize='96', Width=FILL, TextAlignment='1'),
     btn('RollButton', 'roll', Width=FILL),
     C('Sound', 'Sound1')],
    [event('Button', 'RollButton', 'Click',
@@ -144,15 +144,15 @@ ex('Dice', 'games', '🎲',
    dict(AlignHorizontal='3', AlignVertical='2'))
 
 # 9. Coin flip
-ex('CoinFlip', 'games', '🪙',
-   [label('ResultLabel', '🪙', FontSize='48', FontBold='True', Width=FILL, TextAlignment='1'),
+ex('CoinFlip', 'games', 'toll',
+   [label('ResultLabel', '?', FontSize='48', FontBold='True', Width=FILL, TextAlignment='1'),
     btn('FlipButton', 'flip', Width=FILL)],
    [event('Button', 'FlipButton', 'Click',
           set_('Label', 'ResultLabel', 'Text', choose(eq(rand(num(1), num(2)), num(1)), T('heads'), T('tails'))))],
    dict(AlignHorizontal='3', AlignVertical='2'))
 
 # 10. True or false quiz
-ex('Quiz', 'games', '❓',
+ex('Quiz', 'games', 'quiz',
    [label('QuestionLabel', '', FontSize='22', Width=FILL, TextAlignment='1', HasMargins='True'),
     C(H, 'Answers', btn('TrueButton', 'trueWord', Width=FILL, BackgroundColor='&HFF4CAF50'),
       btn('FalseButton', 'falseWord', Width=FILL, BackgroundColor='&HFFF44336'), Width=FILL),
@@ -185,7 +185,7 @@ ex('Quiz', 'games', '❓',
           '<field name="PROCNAME">check</field><value name="ARG0">%s</value></block>' % (bid(), false()))])
 
 # 11. Paint
-ex('Paint', 'drawing', '🎨',
+ex('Paint', 'drawing', 'brush',
    [C(H, 'Colors', C('Button', 'RedButton', Text='{{red}}', BackgroundColor='&HFFF44336', TextColor='&HFFFFFFFF', Width=FILL),
       C('Button', 'BlueButton', Text='{{blue}}', BackgroundColor='&HFF2196F3', TextColor='&HFFFFFFFF', Width=FILL),
       C('Button', 'GreenButton', Text='{{green}}', BackgroundColor='&HFF4CAF50', TextColor='&HFFFFFFFF', Width=FILL),
@@ -199,7 +199,7 @@ ex('Paint', 'drawing', '🎨',
     event('Button', 'ClearButton', 'Click', call('Canvas', 'Canvas1', 'Clear'))])
 
 # 12. Bouncing ball
-ex('BouncingBall', 'drawing', '🏀',
+ex('BouncingBall', 'drawing', 'sports_basketball',
    [C('Canvas', 'Canvas1', C('Ball', 'Ball1', X='60', Y='80', Radius='18', Heading='45', Speed='8', Interval='20',
                              PaintColor='&HFFFF5722'),
       Width=FILL, Height=FILL, BackgroundColor='&HFFE3F2FD'),
@@ -209,7 +209,7 @@ ex('BouncingBall', 'drawing', '🏀',
           set_('Ball', 'Ball1', 'Speed', add(get('Ball', 'Ball1', 'Speed'), num(2))))])
 
 # 13. Tilt ball
-ex('TiltBall', 'sensors', '📱',
+ex('TiltBall', 'sensors', 'screen_rotation_alt',
    [label('HintLabel', '{{tiltPhone}}', Width=FILL, TextAlignment='1'),
     C('Canvas', 'Canvas1', C('Ball', 'Ball1', X='140', Y='200', Radius='20', PaintColor='&HFF673AB7'),
       Width=FILL, Height=FILL, BackgroundColor='&HFFF3E5F5'),
@@ -220,7 +220,7 @@ ex('TiltBall', 'sensors', '📱',
                add(get('Ball', 'Ball1', 'Y'), mul(lget('yAccel'), num(2)))))])
 
 # 14. Stopwatch
-ex('Stopwatch', 'basics', '⏱️',
+ex('Stopwatch', 'basics', 'timer',
    [label('TimeLabel', '0.0', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
     C(H, 'Buttons', btn('StartButton', 'start', Width=FILL), btn('StopButton', 'stop', Width=FILL),
       btn('ResetButton', 'reset', Width=FILL), Width=FILL),
@@ -236,7 +236,7 @@ ex('Stopwatch', 'basics', '⏱️',
    dict(AlignHorizontal='3', AlignVertical='2'))
 
 # 15. Talk to me
-ex('TalkToMe', 'media', '🗣️',
+ex('TalkToMe', 'media', 'record_voice_over',
    [C('TextBox', 'SpeechBox', Hint='{{typeSomething}}', Width=FILL, FontSize='18', MultiLine='True'),
     btn('SpeakButton', 'speak', Width=FILL),
     C('TextToSpeech', 'TextToSpeech1')],
@@ -244,7 +244,7 @@ ex('TalkToMe', 'media', '🗣️',
           call('TextToSpeech', 'TextToSpeech1', 'Speak', get('TextBox', 'SpeechBox', 'Text')))])
 
 # 16. Voice notes
-ex('VoiceToText', 'media', '🎤',
+ex('VoiceToText', 'media', 'mic',
    [btn('ListenButton', 'listen', Width=FILL),
     label('ResultLabel', '{{tapAndSpeak}}', FontSize='20', Width=FILL, HasMargins='True'),
     C('SpeechRecognizer', 'SpeechRecognizer1')],
@@ -253,7 +253,7 @@ ex('VoiceToText', 'media', '🎤',
           set_('Label', 'ResultLabel', 'Text', lget('result')))])
 
 # 17. Compass
-ex('Compass', 'sensors', '🧭',
+ex('Compass', 'sensors', 'explore',
    [label('AngleLabel', '0°', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
     label('HintLabel', '{{pointNorth}}', Width=FILL, TextAlignment='1'),
     C('OrientationSensor', 'OrientationSensor1')],
@@ -262,7 +262,7 @@ ex('Compass', 'sensors', '🧭',
    dict(AlignHorizontal='3', AlignVertical='2'))
 
 # 18. GPS
-ex('WhereAmI', 'sensors', '📍',
+ex('WhereAmI', 'sensors', 'my_location',
    [label('InfoLabel', '{{waitingGps}}', FontSize='20', Width=FILL, HasMargins='True'),
     C('LocationSensor', 'LocationSensor1', TimeInterval='5000')],
    [event('LocationSensor', 'LocationSensor1', 'LocationChanged',
@@ -271,7 +271,7 @@ ex('WhereAmI', 'sensors', '📍',
                     lget('longitude'))))])
 
 # 19. Camera
-ex('Photo', 'media', '📷',
+ex('Photo', 'media', 'photo_camera',
    [btn('TakeButton', 'takePhoto', Width=FILL),
     C('Image', 'Photo', Width=FILL, Height=FILL, ScalePictureToFit='True'),
     C('Camera', 'Camera1')],
@@ -279,7 +279,7 @@ ex('Photo', 'media', '📷',
     event('Camera', 'Camera1', 'AfterPicture', set_('Image', 'Photo', 'Picture', lget('image')))])
 
 # 20. Mini browser
-ex('MiniBrowser', 'web', '🌐',
+ex('MiniBrowser', 'web', 'public',
    [C(H, 'Bar', C('TextBox', 'UrlBox', Text='https://www.wikipedia.org', Width=FILL),
       btn('GoButton', 'go'), Width=FILL, AlignVertical='2'),
     C('WebViewer', 'WebViewer1', Width=FILL, Height=FILL, HomeUrl='https://www.wikipedia.org')],
@@ -292,7 +292,7 @@ def send(cmd):
                call('BluetoothClient', 'BluetoothClient1', 'SendText', text(cmd)),
                call('Notifier', 'Notifier1', 'ShowAlert', T('connectFirst')))
 DIR = dict(FontSize='28', Width='90', Height='70', Shape='1')
-ex('BluetoothRobot', 'robots', '🤖',
+ex('BluetoothRobot', 'robots', 'smart_toy',
    [C(H, 'Top', C('ListPicker', 'ConnectPicker', Text='{{connect}}', Width=FILL, Shape='1'),
       btn('DisconnectButton', 'disconnect', Width=FILL), Width=FILL),
     label('StatusLabel', '{{notConnected}}', Width=FILL, TextAlignment='1', FontBold='True'),
@@ -327,7 +327,7 @@ ex('BluetoothRobot', 'robots', '🤖',
    dict(AlignHorizontal='3'))
 
 # 22. Catch game
-ex('CatchGame', 'games', '🎯',
+ex('CatchGame', 'games', 'sports_esports',
    [label('ScoreLabel', '0', FontSize='22', FontBold='True', Width=FILL, TextAlignment='1'),
     C('Canvas', 'Canvas1',
       C('Ball', 'Target', X='100', Y='0', Radius='14', Heading='270', Speed='6', Interval='30', PaintColor='&HFFFF9800'),
@@ -356,7 +356,7 @@ ex('CatchGame', 'games', '🎯',
 
 # 23. Password generator
 CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*'
-ex('PasswordGenerator', 'basics', '🔐',
+ex('PasswordGenerator', 'basics', 'password',
    [label('LengthLabel', '{{length}}: 12', Width=FILL),
     C('Slider', 'LengthSlider', MinValue='6', MaxValue='32', ThumbPosition='12', Width=FILL),
     btn('GenerateButton', 'generate', Width=FILL),
@@ -372,7 +372,7 @@ ex('PasswordGenerator', 'basics', '🔐',
                               segment(gget('chars'), rand(num(1), text_length(gget('chars'))), num(1))))))])
 
 # 24. Times table
-ex('TimesTable', 'basics', '✖️',
+ex('TimesTable', 'basics', 'grid_on',
    [C(H, 'Row', C('TextBox', 'NumberBox', Hint='{{number}}', NumbersOnly='True', Width=FILL, FontSize='18'),
       btn('ShowButton', 'show'), Width=FILL, AlignVertical='2'),
     C('ListView', 'TableList', Width=FILL, Height=FILL, FontSize='20')],
@@ -387,7 +387,7 @@ ex('TimesTable', 'basics', '✖️',
               set_('ListView', 'TableList', 'Elements', lget('rows'))])))])
 
 # 25. Map marker
-ex('MapMarker', 'web', '🗺️',
+ex('MapMarker', 'web', 'map',
    [label('InfoLabel', '{{longPressMap}}', Width=FILL, HasMargins='True'),
     C('Map', 'Map1', C('Marker', 'Marker1', Latitude='-5.0892', Longitude='-42.8019'),
       Width=FILL, Height=FILL, CenterFromString='-5.0892, -42.8019', ZoomLevel='13', ShowZoom='True')],
@@ -396,7 +396,7 @@ ex('MapMarker', 'web', '🗺️',
           set_('Label', 'InfoLabel', 'Text', join(fmt(lget('latitude'), 5), text(', '), fmt(lget('longitude'), 5))))])
 
 # 26. Dialogs
-ex('Dialogs', 'basics', '💬',
+ex('Dialogs', 'basics', 'chat_bubble',
    [btn('AlertButton', 'showAlert', Width=FILL),
     btn('ChooseButton', 'askQuestion', Width=FILL),
     btn('TextButton', 'askName', Width=FILL),
@@ -413,7 +413,7 @@ ex('Dialogs', 'basics', '💬',
 
 # 27. Physics playground (PhysicsWorld)
 PW = ('PhysicsWorld', 'PhysicsWorld1')
-ex('PhysicsPlayground', 'drawing', '🧲',
+ex('PhysicsPlayground', 'drawing', 'bubble_chart',
    [label('HintLabel', '{{tapToJump}}', Width=FILL, TextAlignment='1', HasMargins='True'),
     C('Canvas', 'Canvas1',
       C('Ball', 'Player', X='60', Y='40', Radius='22', PaintColor='&HFF3B6CF6'),

@@ -53,14 +53,14 @@ public class CompanionDownloadAction implements Command {
         .append("<small>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroidHint()))
         .append("</small>")
         .append("<a class=\"cf-dl-btn\" href=\"").append(ANDROID_URL)
-        .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ")
+        .append("\" target=\"_blank\" rel=\"noopener\"><span class=\"cf-ms\" aria-hidden=\"true\">download</span> ")
         .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadAndroid())).append("</a></div>");
     // iOS card.
     html.append("<div class=\"cf-dl-card\"><div class=\"cf-dl-title\">&#63743; iOS</div>")
         .append("<small>").append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIosHint()))
         .append("</small>")
         .append("<a class=\"cf-dl-btn cf-dl-btn-alt\" href=\"").append(IOS_URL)
-        .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ")
+        .append("\" target=\"_blank\" rel=\"noopener\"><span class=\"cf-ms\" aria-hidden=\"true\">download</span> ")
         .append(SafeHtmlUtils.htmlEscape(MESSAGES.companionDownloadIos())).append("</a></div>");
     // USB and emulator: CapForge Starter for the computer.
     html.append("<div class=\"cf-dl-card\"><div class=\"cf-dl-title\">&#128187; ")
@@ -69,7 +69,7 @@ public class CompanionDownloadAction implements Command {
         .append("</small><div class=\"cf-dl-row\">");
     for (String[] f : STARTER_FILES) {
       html.append("<a class=\"cf-dl-btn cf-dl-btn-small\" href=\"").append(STARTER).append(f[1])
-          .append("\" target=\"_blank\" rel=\"noopener\">&#11015; ").append(f[0]).append("</a>");
+          .append("\" target=\"_blank\" rel=\"noopener\"><span class=\"cf-ms\" aria-hidden=\"true\">download</span> ").append(f[0]).append("</a>");
     }
     html.append("</div></div>");
     html.append("</div>");

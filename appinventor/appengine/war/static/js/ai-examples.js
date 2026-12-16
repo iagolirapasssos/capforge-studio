@@ -113,6 +113,7 @@
       '.cf-ex-ov{position:fixed;inset:0;z-index:100000;background:rgba(10,12,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
       '.cf-ex{--bg:#fff;--fg:#1d2130;--mut:#5b6275;--card:#f6f7fb;--bd:#e3e6ef;background:var(--bg);color:var(--fg);border-radius:14px;width:min(980px,100%);max-height:min(88vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}',
       '.cf-ex.dark{--bg:#1b1e27;--fg:#eef0f6;--mut:#a9afc2;--card:#252935;--bd:#343949}',
+      '.cf-ex.dark .cf-ex-card .ic{color:#a5b4fc}',
       '.cf-ex-hd{display:flex;align-items:center;gap:12px;padding:16px 18px 8px}',
       '.cf-ex-hd h2{margin:0;font-size:20px;flex:1}',
       '.cf-ex-x{border:0;background:transparent;color:var(--fg);font-size:22px;cursor:pointer;line-height:1;padding:4px 8px;border-radius:8px}',
@@ -123,7 +124,8 @@
       '.cf-ex-chip[aria-pressed=true]{background:#4f46e5;border-color:#4f46e5;color:#fff}',
       '.cf-ex-grid{overflow:auto;padding:6px 18px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}',
       '.cf-ex-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}',
-      '.cf-ex-card .ic{font-size:28px}',
+      '.cf-ex-card .ic{font-size:32px;color:#4f46e5;font-family:\'Material Symbols Rounded\';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:\'liga\';-webkit-font-smoothing:antialiased}',
+      '.cf-ex-ms{font-size:20px;font-family:\'Material Symbols Rounded\';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:\'liga\';-webkit-font-smoothing:antialiased}',
       '.cf-ex-card b{font-size:15px}',
       '.cf-ex-card p{margin:0;color:var(--mut);font-size:13px;flex:1}',
       '.cf-ex-card .cat{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}',
@@ -168,7 +170,7 @@
     x.className = 'cf-ex-x';
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
-    x.textContent = '✕';
+    x.innerHTML = '<span class="cf-ex-ms" aria-hidden="true">close</span>';
     x.onclick = close;
     hd.appendChild(h); hd.appendChild(x);
 

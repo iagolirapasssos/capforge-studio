@@ -282,7 +282,7 @@ function renderList() {
       el('button', { class: 'open', type: 'button', onclick: () => { save(); open(x.id); } },
         el('b', null, x.className || '?'), el('small', null, x.package || '')),
       el('button', { class: 'del', type: 'button', title: T.ext_delete, 'aria-label': T.ext_delete,
-        onclick: () => remove(x.id) }, '×'));
+        onclick: () => remove(x.id) }, 'delete'));
     list.append(li);
   });
   const ex = $('examples');

@@ -95,7 +95,7 @@
     clr.addEventListener('click', clear);
     hd.appendChild(clr);
     var x = document.createElement('button');
-    x.type = 'button'; x.textContent = '✕'; x.title = t[2]; x.setAttribute('aria-label', t[2]);
+    x.type = 'button'; x.innerHTML = '<span style="font-family:\'Material Symbols Rounded\';font-size:18px;line-height:1;font-feature-settings:\'liga\';vertical-align:-3px" aria-hidden="true">close</span>'; x.title = t[2]; x.setAttribute('aria-label', t[2]);
     x.addEventListener('click', function () {
       if (window.ConsolePanel_hide) window.ConsolePanel_hide(); else p.style.display = 'none';
     });

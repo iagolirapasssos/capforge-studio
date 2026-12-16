@@ -2190,3 +2190,20 @@ a.cf-dl-btn-small { margin-top: 0; padding: 8px 10px; font-size: 13px; backgroun
   color: v-black;
   font-weight: 600;
 }
+
+/* Material Symbols icon inside CapForge buttons (no emoji). */
+.cf-ms {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: -4px;
+  display: inline-block;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}

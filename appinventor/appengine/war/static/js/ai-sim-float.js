@@ -40,7 +40,10 @@
 
   function btn(label, text, fn) {
     var b = document.createElement('button');
-    b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.textContent = text;
+    b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
+    var ic = document.createElement('span'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = text;
+    ic.style.cssText = "font-family:'Material Symbols Rounded';font-size:18px;line-height:1;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';vertical-align:middle";
+    b.appendChild(ic);
     b.addEventListener('click', fn);
     return b;
   }
@@ -57,14 +60,14 @@
     var b = document.createElement('b');
     b.textContent = t.title;
     hd.appendChild(b);
-    hd.appendChild(btn(t.log, 'ℹ', function () {
+    hd.appendChild(btn(t.log, 'info', function () {
       try { frame.contentDocument.body.classList.toggle('showlog'); } catch (e) {}
     }));
-    hd.appendChild(btn(t.reload, '↻', function () { reload(); }));
-    hd.appendChild(btn(t.tab, '↗', function () {
+    hd.appendChild(btn(t.reload, 'refresh', function () { reload(); }));
+    hd.appendChild(btn(t.tab, 'open_in_new', function () {
       window.open(current.replace(/([?&])embed=1&?/, '$1').replace(/[?&]$/, ''), '_blank');
     }));
-    hd.appendChild(btn(t.close, '✕', close));
+    hd.appendChild(btn(t.close, 'close', close));
     frame = document.createElement('iframe');
     frame.title = t.title;
     box.appendChild(hd);
