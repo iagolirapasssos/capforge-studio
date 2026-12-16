@@ -42,6 +42,8 @@ import org.codehaus.jettison.json.JSONObject;
 @BuildType(apk = true, aab = true, ipa = true, asc = true)
 public class LoadComponentInfo implements CommonTask {
   CompilerContext<?> context = null;
+  private final Set<String> adsWithoutSdk = new java.util.HashSet<>();
+
   private ConcurrentMap<String, Map<String, Map<String, Set<String>>>> conditionals;
   /**
    * Maps types to blocks to permissions to permission constraints.
@@ -74,6 +76,8 @@ public class LoadComponentInfo implements CommonTask {
         || !this.generateFeatures()) {
       return TaskResult.generateError("Could not extract info from the app");
     }
+
+    dropAdsWithoutSdk();
 
     // TODO(Will): Remove the following call once the deprecated
     //             @SimpleBroadcastReceiver annotation is removed. It should
@@ -333,7 +337,9 @@ public class LoadComponentInfo implements CommonTask {
    */
   private boolean addAdMobSdk() {
     List<String> sdk = null;
-    for (Set<String> libs : context.getComponentInfo().getLibsNeeded().values()) {
+    for (Map.Entry<String, Set<String>> entry
+        : context.getComponentInfo().getLibsNeeded().entrySet()) {
+      Set<String> libs = entry.getValue();
       if (!libs.remove(com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER)) {
         continue;
       }
@@ -342,6 +348,7 @@ public class LoadComponentInfo implements CommonTask {
       }
       if (sdk.isEmpty()) {
         if (context.isForCompanion()) {
+          adsWithoutSdk.add(entry.getKey());
           continue;
         }
         context.getReporter().error("This app uses AdMob ads, but the Google Mobile Ads SDK "
@@ -360,6 +367,28 @@ public class LoadComponentInfo implements CommonTask {
   /*
    * Generate the set of conditionally included libraries needed by this project.
    */
+  /*
+   * The Companion is built without the Google Mobile Ads SDK, so its ad
+   * components must not add the SDK's activities, queries or minimum Android
+   * version to its manifest.
+   */
+  private void dropAdsWithoutSdk() {
+    if (adsWithoutSdk.isEmpty()) {
+      return;
+    }
+    com.google.appinventor.buildserver.context.ComponentInfo info = context.getComponentInfo();
+    List<Map<String, Set<String>>> maps = java.util.Arrays.<Map<String, Set<String>>>asList(
+        info.getActivitiesNeeded(), info.getActivityMetadataNeeded(),
+        info.getBroadcastReceiversNeeded(), info.getContentProvidersNeeded(),
+        info.getLibsNeeded(), info.getMetadataNeeded(), info.getMinSdksNeeded(),
+        info.getPermissionsNeeded(), info.getQueriesNeeded(), info.getServicesNeeded(),
+        info.getXmlsNeeded(), info.getFeaturesNeeded());
+    for (Map<String, Set<String>> map : maps) {
+      map.keySet().removeAll(adsWithoutSdk);
+    }
+    context.getReporter().log("Ad components left out of the Companion: " + adsWithoutSdk.size());
+  }
+
   private boolean generateNativeLibNames() {
     context.getReporter().info("Generating native libraries...");
     if (context.isForEmulator()) {  // no libraries for emulator, so we return success
