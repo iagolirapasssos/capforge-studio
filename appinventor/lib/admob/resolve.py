@@ -4,6 +4,7 @@ libraries it depends on (compile and runtime scope), keeping the newest
 version asked for when two libraries ask for different ones.
 
 usage: resolve.py OUTDIR group:artifact:version [...]
+The version can be "latest" for the newest stable release.
 Prints one line per library: group:artifact:version file
 """
 import os, re, sys, urllib.request, xml.etree.ElementTree as ET
@@ -57,11 +58,30 @@ def deps_of(root):
     return out
 
 
+def latest(g, a):
+    """Newest stable release listed in the repository's maven-metadata.xml."""
+    data = fetch('%s/%s/maven-metadata.xml' % (g.replace('.', '/'), a))
+    if not data:
+        sys.exit('Cannot read the versions of %s:%s' % (g, a))
+    root = ET.fromstring(data)
+    vs = [v.text.strip() for v in root.iter('version') if v.text]
+    stable = [v for v in vs if re.fullmatch(r'[0-9.]+', v)]
+    if not stable:
+        sys.exit('No stable version of %s:%s' % (g, a))
+    return max(stable, key=vkey)
+
+
 def main():
     outdir = sys.argv[1]
     os.makedirs(outdir, exist_ok=True)
     chosen = {}
-    queue = [tuple(x.split(':')) for x in sys.argv[2:]]
+    queue = []
+    for x in sys.argv[2:]:
+        g, a, v = x.split(':')
+        if v == 'latest':
+            v = latest(g, a)
+            print('LATEST %s:%s %s' % (g, a, v), file=sys.stderr)
+        queue.append((g, a, v))
     while queue:
         g, a, v = queue.pop(0)
         if not v:
