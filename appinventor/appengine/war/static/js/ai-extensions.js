@@ -47,10 +47,20 @@ function save() {
 function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
 // ---------- templates ----------
-function javaTemplate(pkg, cls, desc) {
-  return `package ${pkg};
+// CapForge CLI (like Rush) marks the class with @Extension. App Inventor's own
+// compiler needs @DesignerComponent and @SimpleObject(external = true).
+function javaTemplate(pkg, cls, desc, compiler) {
+  const d = desc.replace(/"/g, '\\"');
+  const head = compiler === CLI
+    ? `import com.google.appinventor.components.annotations.Extension;
+import com.google.appinventor.components.annotations.SimpleEvent;
+import com.google.appinventor.components.annotations.SimpleFunction;
+import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
+import com.google.appinventor.components.runtime.ComponentContainer;
+import com.google.appinventor.components.runtime.EventDispatcher;
 
-import com.google.appinventor.components.annotations.DesignerComponent;
+@Extension(description = "${d}")`
+    : `import com.google.appinventor.components.annotations.DesignerComponent;
 import com.google.appinventor.components.annotations.SimpleEvent;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
@@ -60,11 +70,14 @@ import com.google.appinventor.components.runtime.ComponentContainer;
 import com.google.appinventor.components.runtime.EventDispatcher;
 
 @DesignerComponent(version = 1,
-    description = "${desc.replace(/"/g, '\\"')}",
+    description = "${d}",
     category = ComponentCategory.EXTENSION,
     nonVisible = true,
     iconName = "images/extension.png")
-@SimpleObject(external = true)
+@SimpleObject(external = true)`;
+  return `package ${pkg};
+
+${head}
 public class ${cls} extends AndroidNonvisibleComponent {
 
   public ${cls}(ComponentContainer container) {
@@ -84,6 +97,71 @@ public class ${cls} extends AndroidNonvisibleComponent {
   }
 }
 `;
+}
+
+const ANN = 'import com.google.appinventor.components.annotations.';
+
+/** The text of a string argument, such as description = "...", inside an annotation. */
+function annArg(args, name) {
+  const m = args.match(new RegExp('\\b' + name + '\\s*=\\s*("(?:[^"\\\\]|\\\\.)*")'));
+  return m ? m[1] : '';
+}
+
+/** The annotation that starts at index i, with its arguments: [text, args]. */
+function annAt(src, i) {
+  const open = src.indexOf('(', i);
+  let depth = 0, inStr = false;
+  for (let k = open; k < src.length; k++) {
+    const c = src[k];
+    if (inStr) { if (c === '\\') k++; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '(') depth++;
+    else if (c === ')' && --depth === 0) return [src.slice(i, k + 1), src.slice(open + 1, k)];
+  }
+  return null;
+}
+
+/** App Inventor's style (@DesignerComponent and @SimpleObject) to @Extension. */
+export function toExtensionStyle(java) {
+  let src = java || '';
+  const i = src.search(/@DesignerComponent\s*\(/);
+  if (i < 0 || /@Extension\b/.test(src)) return src;
+  const found = annAt(src, i);
+  if (!found) return src;
+  const desc = annArg(found[1], 'description') || '""';
+  const icon = annArg(found[1], 'iconName');
+  const iconArg = /^"https?:/.test(icon) ? `, icon = ${icon}` : '';
+  src = src.replace(found[0], `@Extension(description = ${desc}${iconArg})`);
+  src = src.replace(/[ \t]*@SimpleObject\s*\(\s*external\s*=\s*true\s*\)[ \t]*\r?\n?/, '');
+  src = src.replace(new RegExp(ANN.replace(/\./g, '\\.') + '(DesignerComponent|SimpleObject)\\s*;[ \\t]*\\r?\\n'), (m) => m.includes('DesignerComponent') ? ANN + 'Extension;\n' : '');
+  src = src.replace(new RegExp(ANN.replace(/\./g, '\\.') + 'SimpleObject\\s*;[ \\t]*\\r?\\n'), '');
+  if (!/@SimpleObject|ComponentCategory\./.test(src)) {
+    src = src.replace(/import com\.google\.appinventor\.components\.common\.ComponentCategory\s*;[ \t]*\r?\n/, '');
+  }
+  if (!src.includes(ANN + 'Extension;')) src = src.replace(/(package\s+[\w.]+\s*;[ \t]*\r?\n)\s*/, `$1\n${ANN}Extension;\n`);
+  return src;
+}
+
+/** @Extension to App Inventor's style, which its own compiler needs. */
+export function toAppInventorStyle(java, version) {
+  let src = java || '';
+  const i = src.search(/@Extension\s*\(/);
+  if (i < 0 || /@DesignerComponent\b/.test(src)) return src;
+  const found = annAt(src, i);
+  if (!found) return src;
+  const desc = annArg(found[1], 'description') || '""';
+  const icon = annArg(found[1], 'icon');
+  src = src.replace(found[0], `@DesignerComponent(version = ${version || 1},
+    description = ${desc},
+    category = ComponentCategory.EXTENSION,
+    nonVisible = true,
+    iconName = ${/^"https?:/.test(icon) ? icon : '"images/extension.png"'})
+@SimpleObject(external = true)`);
+  const imports = [ANN + 'DesignerComponent;', ANN + 'SimpleObject;',
+    'import com.google.appinventor.components.common.ComponentCategory;'].filter((x) => !src.includes(x));
+  src = src.replace(/import com\.google\.appinventor\.components\.annotations\.Extension\s*;[ \t]*\r?\n/, '');
+  src = src.replace(/(package\s+[\w.]+\s*;[ \t]*\r?\n)\s*/, `$1\n${imports.join('\n')}\n`);
+  return src;
 }
 
 // ---------- Java parsing, for the checks and the Swift skeleton ----------
@@ -334,8 +412,9 @@ function createNew() {
   const cls = 'MyExtension';
   const pkg = 'com.example.myextension';
   const desc = T.ext_defaultDesc;
-  const java = javaTemplate(pkg, cls, desc);
-  ext = { id: newId(), className: cls, package: pkg, version: 1, description: desc, java, swift: swiftSkeleton(java) };
+  const java = javaTemplate(pkg, cls, desc, CLI);
+  ext = { id: newId(), className: cls, package: pkg, version: 1, description: desc, compiler: CLI,
+    dependencies: [], java, swift: swiftSkeleton(java) };
   ext.swift = ext.swift.replace('    // TODO\n    return ""', '    let text = "Hello, " + name + "!"\n    Greeted(text)\n    return text');
   tab = 'java';
   fillForm();
@@ -346,7 +425,7 @@ function createNew() {
 function fromExample(x) {
   save();
   ext = { id: newId(), className: x.className, package: x.package, version: x.version || 1,
-    description: x.description, java: x.java, swift: x.swift };
+    description: x.description, compiler: CLI, dependencies: [], java: toExtensionStyle(x.java), swift: x.swift };
   tab = 'java';
   fillForm();
   save();
@@ -523,7 +602,14 @@ function init() {
   });
   ['f-class', 'f-package', 'f-version', 'f-desc', 'f-compiler', 'f-deps'].forEach((id) =>
     $(id).addEventListener('change', () => {
+      const before = ext.compiler;
       save();
+      if (id === 'f-compiler' && ext.compiler !== before) {
+        // Each compiler has its own annotation, so the Java code follows the choice.
+        ext.java = ext.compiler === CLI ? toExtensionStyle(ext.java) : toAppInventorStyle(ext.java, ext.version);
+        if (tab === 'java') { $('code').value = ext.java; updateGutter(); }
+        save();
+      }
       $('f-deps').disabled = ext.compiler !== CLI;
       renderChecks();
     }));
