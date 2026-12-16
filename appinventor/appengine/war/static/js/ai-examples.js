@@ -67,7 +67,7 @@
       'versioncode=1', 'versionname=1.0',
       'useslocation=' + (/WhereAmI|MapMarker/.test(name) ? 'True' : 'False'),
       'aname=' + name, 'sizing=Responsive', 'showlistsasjson=True',
-      'theme=DeviceDefault', 'color.primary=&HFF4F46E5', 'color.primary.dark=&HFF3730A3',
+      'theme=AppTheme.Light.DarkActionBar', 'actionbar=True', 'color.primary=&HFF4F46E5', 'color.primary.dark=&HFF3730A3',
       'color.accent=&HFFF97316', ''
     ].join('\n');
   }

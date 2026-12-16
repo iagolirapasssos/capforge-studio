@@ -352,7 +352,13 @@ public final class Project {
    * @return  theme, or null if the default is requested
    */
   public String getTheme() {
-    return properties.getProperty(COLOR_THEMETAG, DEFAULT_COLOR_THEME);
+    String theme = properties.getProperty(COLOR_THEMETAG, DEFAULT_COLOR_THEME);
+    // Only Classic and the AppTheme.* themes can be built. Early CapForge
+    // examples saved "DeviceDefault", which the Android build cannot resolve.
+    if (!"Classic".equals(theme) && !theme.startsWith("AppTheme")) {
+      return "AppTheme.Light.DarkActionBar";
+    }
+    return theme;
   }
 
   /**

@@ -35,7 +35,7 @@ def C(ctype, name, *children, **props):
 
 def screen(app_name, comps, **props):
     form = {'$Name': 'Screen1', '$Type': 'Form', '$Version': VERS['Form'], 'AppName': app_name,
-            'Title': '{{title}}', 'Sizing': 'Responsive', 'Theme': 'DeviceDefault',
+            'Title': '{{title}}', 'Sizing': 'Responsive', 'Theme': 'AppTheme.Light.DarkActionBar',
             'ShowListsAsJson': 'True', 'AccentColor': '&HFFF97316', 'PrimaryColor': '&HFF4F46E5',
             'PrimaryColorDark': '&HFF3730A3', 'Uuid': '0'}
     for k, v in props.items():
