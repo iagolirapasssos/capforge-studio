@@ -136,7 +136,6 @@
   <li><a href="#File">File</a></li>
   <li><a href="#Spreadsheet">Spreadsheet</a></li>
   <li><a href="#TinyDB">TinyDB</a></li>
-  <li><a href="#TinyWebDB">TinyWebDB</a></li>
 </ul>
 
 <h2 id="CloudDB">CloudDB</h2>
@@ -603,53 +602,6 @@ as <code class="language-plaintext highlighter-rouge">Pictures</code>.</li>
   <dt id="TinyDB.StoreValue" class="method"><i></i> StoreValue(<em class="text">tag</em>,<em class="any">valueToStore</em>)</dt>
   <dd>Store the given <code class="language-plaintext variable block highlighter-rouge">valueToStore</code> under the given <code class="language-plaintext text block highlighter-rouge">tag</code>.
  The storage persists on the phone when the app is restarted.</dd>
-</dl>
-
-<h2 id="TinyWebDB">TinyWebDB</h2>
-
-<p>The <code class="language-plaintext highlighter-rouge">TinyWebDB</code> component communicates with a Web service to store
- and retrieve information.  Although this component is usable, it is
- very limited and meant primarily as a demonstration for people who
- would like to create their own components that talk to the Web.
- The accompanying Web service is at
- (http://tinywebdb.appinventor.mit.edu).  The component has methods to
- <a href="#TinyWebDB.StoreValue">store a value</a> under a tag and to
- <a href="#TinyWebDB.GetValue">retrieve the value</a> associated with
- the tag.  The interpretation of what “store” and “retrieve” means
- is up to the Web service.  In this implementation, all tags and
- values are strings (text).  This restriction may be relaxed in
- future versions.</p>
-
-<h3 id="TinyWebDB-Properties">Properties</h3>
-
-<dl class="properties">
-  <dt id="TinyWebDB.ServiceURL" class="text"><em>ServiceURL</em></dt>
-  <dd>Specifies the URL of the  Web service.
- The default value is the demo service running on App Engine.</dd>
-</dl>
-
-<h3 id="TinyWebDB-Events">Events</h3>
-
-<dl class="events">
-  <dt id="TinyWebDB.GotValue">GotValue(<em class="text">tagFromWebDB</em>,<em class="any">valueFromWebDB</em>)</dt>
-  <dd>Indicates that a <a href="#TinyWebDB.GetValue"><code class="language-plaintext highlighter-rouge">GetValue</code></a> server request has succeeded.</dd>
-  <dt id="TinyWebDB.ValueStored">ValueStored()</dt>
-  <dd>Event indicating that a <a href="#TinyWebDB.StoreValue"><code class="language-plaintext highlighter-rouge">StoreValue</code></a>  server request has succeeded.</dd>
-  <dt id="TinyWebDB.WebServiceError">WebServiceError(<em class="text">message</em>)</dt>
-  <dd>Indicates that the communication with the Web service signaled an error.</dd>
-</dl>
-
-<h3 id="TinyWebDB-Methods">Methods</h3>
-
-<dl class="methods">
-  <dt id="TinyWebDB.GetValue" class="method"><i></i> GetValue(<em class="text">tag</em>)</dt>
-  <dd><code class="language-plaintext highlighter-rouge">GetValue</code> asks the Web service to get the value stored under the given <code class="language-plaintext text block highlighter-rouge">tag</code>.
- It is up to the Web service what to return if there is no value stored under the
- <code class="language-plaintext text block highlighter-rouge">tag</code>.  This component just accepts whatever is returned. The
- <a href="#TinyWebDB.GotValue"><code class="language-plaintext highlighter-rouge">GotValue</code></a> event will be run on completion.</dd>
-  <dt id="TinyWebDB.StoreValue" class="method"><i></i> StoreValue(<em class="text">tag</em>,<em class="any">valueToStore</em>)</dt>
-  <dd>Sends a request to the Web service to store the given <code class="language-plaintext variable block highlighter-rouge">valueToStore</code> under
- the given <code class="language-plaintext text block highlighter-rouge">tag</code>. The <a href="#TinyWebDB.ValueStored"><code class="language-plaintext highlighter-rouge">ValueStored</code></a> event will be run on completion.</dd>
 </dl>
 
 </article>

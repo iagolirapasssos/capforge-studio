@@ -13,7 +13,6 @@ Table of Contents:
 * [File](#File)
 * [Spreadsheet](#Spreadsheet)
 * [TinyDB](#TinyDB)
-* [TinyWebDB](#TinyWebDB)
 
 ## CloudDB  {#CloudDB}
 
@@ -567,58 +566,3 @@ None
 {:id="TinyDB.StoreValue" class="method"} <i/> StoreValue(*tag*{:.text},*valueToStore*{:.any})
 : Store the given `valueToStore`{:.variable.block} under the given `tag`{:.text.block}.
  The storage persists on the phone when the app is restarted.
-
-## TinyWebDB  {#TinyWebDB}
-
-The `TinyWebDB` component communicates with a Web service to store
- and retrieve information.  Although this component is usable, it is
- very limited and meant primarily as a demonstration for people who
- would like to create their own components that talk to the Web.
- CapForge Studio no longer offers this component on the palette; it stays
- only so that older projects that use it still open.  The component has methods to
- [store a value](#TinyWebDB.StoreValue) under a tag and to
- [retrieve the value](#TinyWebDB.GetValue) associated with
- the tag.  The interpretation of what "store" and "retrieve" means
- is up to the Web service.  In this implementation, all tags and
- values are strings (text).  This restriction may be relaxed in
- future versions.
-
-
-
-### Properties  {#TinyWebDB-Properties}
-
-{:.properties}
-
-{:id="TinyWebDB.ApiKey" .text .do} *ApiKey*
-: Specifies the access key sent to the Web service.
-
-{:id="TinyWebDB.ServiceURL" .text} *ServiceURL*
-: Specifies the URL of the  Web service.
- Use the address of a TinyWebDB service.
-
-### Events  {#TinyWebDB-Events}
-
-{:.events}
-
-{:id="TinyWebDB.GotValue"} GotValue(*tagFromWebDB*{:.text},*valueFromWebDB*{:.any})
-: Indicates that a [`GetValue`](#TinyWebDB.GetValue) server request has succeeded.
-
-{:id="TinyWebDB.ValueStored"} ValueStored()
-: Event indicating that a [`StoreValue`](#TinyWebDB.StoreValue)  server request has succeeded.
-
-{:id="TinyWebDB.WebServiceError"} WebServiceError(*message*{:.text})
-: Indicates that the communication with the Web service signaled an error.
-
-### Methods  {#TinyWebDB-Methods}
-
-{:.methods}
-
-{:id="TinyWebDB.GetValue" class="method"} <i/> GetValue(*tag*{:.text})
-: `GetValue` asks the Web service to get the value stored under the given `tag`{:.text.block}.
- It is up to the Web service what to return if there is no value stored under the
- `tag`{:.text.block}.  This component just accepts whatever is returned. The
- [`GotValue`](#TinyWebDB.GotValue) event will be run on completion.
-
-{:id="TinyWebDB.StoreValue" class="method"} <i/> StoreValue(*tag*{:.text},*valueToStore*{:.any})
-: Sends a request to the Web service to store the given `valueToStore`{:.variable.block} under
- the given `tag`{:.text.block}. The [`ValueStored`](#TinyWebDB.ValueStored) event will be run on completion.
