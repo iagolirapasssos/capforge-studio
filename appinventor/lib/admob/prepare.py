@@ -53,7 +53,7 @@ def main():
             continue
         coord, fname = parts
         g, a, v = coord.split(':')
-        if a == 'play-services-ads-lite':
+        if a in ('play-services-ads', 'play-services-ads-lite'):
             sdk = v
         if a in have and vkey(have[a]) >= vkey(v):
             print('keep support %s %s (SDK asks %s)' % (a, have[a], v))
