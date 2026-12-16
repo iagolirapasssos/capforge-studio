@@ -3498,7 +3498,10 @@ Blockly.Versioning.AllUpgradeMaps =
       }
       // Blocks related to this component have now been upgraded to version 2.
     */
-    2: "ai1CantDoUpgrade" // Just indicates we couldn't do upgrade even if we wanted to
+    2: "ai1CantDoUpgrade", // Just indicates we couldn't do upgrade even if we wanted to
+
+    // AI2: Added the ApiKey property.
+    3: "noUpgrade"
 
   }, // End TinyWebDB upgraders
 

@@ -28,6 +28,7 @@ import android.os.Handler;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -39,8 +40,10 @@ import org.json.JSONException;
  * and retrieve information.  Although this component is usable, it is
  * very limited and meant primarily as a demonstration for people who
  * would like to create their own components that talk to the Web.
- * The accompanying Web service is at
- * (http://tinywebdb.appinventor.mit.edu).  The component has methods to
+ * In CapForge Studio the Web service is your own CapForge TinyWebDB, a
+ * Cloudflare Worker that keeps the data in your Cloudflare account, and the
+ * {@link #ApiKey(String)} property is the access key that keeps each app's
+ * data apart.  The component has methods to
  * [store a value](#TinyWebDB.StoreValue) under a tag and to
  * [retrieve the value](#TinyWebDB.GetValue) associated with
  * the tag.  The interpretation of what "store" and "retrieve" means
@@ -75,8 +78,10 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
   private static final String TAG_PARAMETER = "tag";
   private static final String VALUE_PARAMETER = "value";
   private static final String GETVALUE_COMMAND = "getvalue";
+  private static final String KEY_PARAMETER = "key";
 
   private String serviceURL;
+  private String apiKey = "";
   private Handler androidUIHandler;
 
   /**
@@ -92,9 +97,9 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
     // back in the UI thread.  They do this by posting those actions
     // to androidUIHandler.
     androidUIHandler = new Handler();
-    // We set the initial value of serviceURL to be the
-    // demo Web service.
-    serviceURL = "http://tinywebdb.appinventor.mit.edu/";
+    // There is no shared demo service: each app points ServiceURL at its
+    // own CapForge TinyWebDB.
+    serviceURL = "";
   }
 
   // The two procedures below give the getter and setter for the
@@ -122,13 +127,56 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
 
   /**
    * Specifies the URL of the  Web service.
-   * The default value is the demo service running on App Engine.
+   * Use the address of your CapForge TinyWebDB (a Cloudflare Worker).
    */
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
-      defaultValue = "http://tinywebdb.appinventor.mit.edu")
+      defaultValue = "")
   @SimpleProperty
   public void ServiceURL(String url) {
-    serviceURL = url;
+    serviceURL = url == null ? "" : url.trim();
+  }
+
+  /**
+   * The access key sent to the Web service with each request. A CapForge
+   * TinyWebDB keeps the data of each key apart, so use a long random key for
+   * each app (at least 20 characters).
+   */
+  @SimpleProperty(
+      category = PropertyCategory.BEHAVIOR,
+      description = "The access key sent to the web service. Each key has its own data.",
+      userVisible = false)
+  public String ApiKey() {
+    return apiKey;
+  }
+
+  /**
+   * Specifies the access key sent to the Web service.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
+      defaultValue = "")
+  @SimpleProperty
+  public void ApiKey(String key) {
+    apiKey = key == null ? "" : key.trim();
+  }
+
+  private List<NameValuePair> withKey(List<NameValuePair> params) {
+    if (!apiKey.isEmpty()) {
+      params.add(new BasicNameValuePair(KEY_PARAMETER, apiKey));
+    }
+    return params;
+  }
+
+  private boolean noServiceUrl() {
+    if (!serviceURL.isEmpty()) {
+      return false;
+    }
+    androidUIHandler.post(new Runnable() {
+      public void run() {
+        WebServiceError("Set the ServiceURL property to the address of your "
+            + "CapForge TinyWebDB.");
+      }
+    });
+    return true;
   }
 
   // StoreValue (and GetValue below) show how use the
@@ -209,13 +257,16 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
         });
       }
     };
+    if (noServiceUrl()) {
+      return;
+    }
     try {
       WebServiceUtil.getInstance().postCommand(serviceURL,
                   STOREAVALUE_COMMAND,
-                  Lists.<NameValuePair>newArrayList(
+                  withKey(Lists.<NameValuePair>newArrayList(
                       new BasicNameValuePair(TAG_PARAMETER, tag),
                       new BasicNameValuePair(VALUE_PARAMETER,
-                                             JsonUtil.getJsonRepresentation(valueToStore))),
+                                             JsonUtil.getJsonRepresentation(valueToStore)))),
                   myCallback);
     } catch (JSONException e) {
       throw new YailRuntimeError("Value failed to convert to JSON.", "JSON Creation Error.");
@@ -325,10 +376,13 @@ public class TinyWebDB extends AndroidNonvisibleComponent implements Component {
         return;
       }
     };
+    if (noServiceUrl()) {
+      return;
+    }
     WebServiceUtil.getInstance().postCommandReturningArray(
         serviceURL,
         GETVALUE_COMMAND,
-        Lists.<NameValuePair>newArrayList(new BasicNameValuePair(TAG_PARAMETER, tag)),
+        withKey(Lists.<NameValuePair>newArrayList(new BasicNameValuePair(TAG_PARAMETER, tag))),
         myCallback);
     return;
   }

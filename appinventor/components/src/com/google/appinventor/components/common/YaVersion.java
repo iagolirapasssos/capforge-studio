@@ -646,7 +646,9 @@ public class YaVersion {
   // - BLOCKS_LANGUAGE_VERSION was incremented to 40.
   // For YOUNG_ANDROID_VERSION 240:
   // - BLOCKS_LANGUAGE_VERSION was incremented to 41.
-  public static final int YOUNG_ANDROID_VERSION = 240;
+  // For YOUNG_ANDROID_VERSION 241:
+  // - TINYWEBDB_COMPONENT_VERSION was incremented to 3.
+  public static final int YOUNG_ANDROID_VERSION = 241;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1665,7 +1667,9 @@ public class YaVersion {
 
   // For TINYWEBDB_COMPONENT_VERSION 2:
   // - The TinyWebDB.ShowAlert method was removed. Notifier.ShowAlert should be used instead.
-  public static final int TINYWEBDB_COMPONENT_VERSION = 2;
+  // For TINYWEBDB_COMPONENT_VERSION 3:
+  // - Added Property: ApiKey. ServiceURL has no default (CapForge TinyWebDB).
+  public static final int TINYWEBDB_COMPONENT_VERSION = 3;
 
   // For FIREBASE_COMPONENT_VERSION 1:
   // - FirebaseDB component introduced

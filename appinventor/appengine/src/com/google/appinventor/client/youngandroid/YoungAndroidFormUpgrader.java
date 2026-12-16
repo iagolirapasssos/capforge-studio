@@ -1976,6 +1976,12 @@ public final class YoungAndroidFormUpgrader {
       // No properties need to be modified to upgrade to version 2.
       srcCompVersion = 2;
     }
+    if (srcCompVersion < 3) {
+      // The ApiKey property was added. The old MIT demo service is no longer
+      // the default, so a project that used it keeps no ServiceURL and the
+      // app asks for the address of a CapForge TinyWebDB.
+      srcCompVersion = 3;
+    }
     return srcCompVersion;
   }
 
