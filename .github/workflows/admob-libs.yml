@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - run: bash appinventor/lib/admob/fetch-admob.sh
+      - run: SHOW_MANIFESTS=1 bash appinventor/lib/admob/fetch-admob.sh
       - uses: actions/upload-artifact@v4
         with:
           name: admob-aars
