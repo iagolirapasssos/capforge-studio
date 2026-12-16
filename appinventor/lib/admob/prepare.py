@@ -39,6 +39,21 @@ def support_versions():
     return out
 
 
+def classes(path):
+    """Class names in an .aar or .jar, without META-INF and module-info."""
+    def names(z):
+        return set(n for n in z.namelist() if n.endswith('.class')
+                   and not n.startswith('META-INF/') and 'module-info' not in n)
+    with zipfile.ZipFile(path) as z:
+        if path.endswith('.aar'):
+            if 'classes.jar' not in z.namelist():
+                return set()
+            import io
+            with zipfile.ZipFile(io.BytesIO(z.read('classes.jar'))) as inner:
+                return names(inner)
+        return names(z)
+
+
 def main():
     raw, outdir, listfile = sys.argv[1:4]
     os.makedirs(outdir, exist_ok=True)
@@ -47,16 +62,33 @@ def main():
             os.remove(os.path.join(outdir, f))
     have = support_versions()
     libs, problems, names, sdk = [], [], set(), None
+    entries = []
     for line in open(listfile):
         parts = line.split()
-        if len(parts) != 2:
-            continue
-        coord, fname = parts
+        if len(parts) == 2:
+            entries.append(parts)
+    # Support libraries the SDK does not replace stay in the app. A new
+    # library whose classes they already hold (appcompat-resources is inside
+    # CapForge's appcompat) would put the same class in the app twice.
+    replaced = set()
+    for coord, fname in entries:
+        g, a, v = coord.split(':')
+        if a in have and vkey(have[a]) < vkey(v):
+            replaced.add(a)
+    kept = set()
+    for f in os.listdir(SUPPORT):
+        m = re.match(r'^([-a-z0-9]+)-([0-9.]+)\.(aar|jar)$', f)
+        if m and m.group(1) not in replaced:
+            kept |= classes(os.path.join(SUPPORT, f))
+    for coord, fname in entries:
         g, a, v = coord.split(':')
         if a in ('play-services-ads', 'play-services-ads-lite'):
             sdk = v
         if a in have and vkey(have[a]) >= vkey(v):
             print('keep support %s %s (SDK asks %s)' % (a, have[a], v))
+            continue
+        if a not in have and classes(os.path.join(raw, fname)) & kept:
+            print('skip %s %s: CapForge support libraries already hold its classes' % (a, v))
             continue
         ext = fname.rsplit('.', 1)[1]
         target = 'ads-%s.%s' % (a, ext)
