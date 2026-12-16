@@ -60,6 +60,7 @@ import com.google.appinventor.client.editor.simple.components.MockTwitter;
 import com.google.appinventor.client.editor.simple.components.MockVerticalArrangement;
 import com.google.appinventor.client.editor.simple.components.MockVideoPlayer;
 import com.google.appinventor.client.editor.simple.components.MockWebViewer;
+import com.google.appinventor.client.editor.simple.components.MockAdMobBanner;
 import com.google.appinventor.shared.simple.ComponentDatabaseInterface;
 import com.google.appinventor.shared.storage.StorageUtil;
 import com.google.gwt.resources.client.ImageResource;
@@ -188,6 +189,8 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockImagePicker(editor);
     } else if (name.equals(MockVideoPlayer.TYPE)) {
       return new MockVideoPlayer(editor);
+    } else if (name.equals(MockAdMobBanner.TYPE)) {
+      return new MockAdMobBanner(editor);
     } else if (name.equals(MockWebViewer.TYPE)) {
       return new MockWebViewer(editor);
     } else if (name.equals(MockSpinner.TYPE)) {

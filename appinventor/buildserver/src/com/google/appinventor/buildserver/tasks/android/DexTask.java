@@ -36,7 +36,7 @@ public abstract class DexTask {
    * @return a set of relative paths for JARs needed for the base build
    */
   static Set<String> getCriticalJars(AndroidCompilerContext context) {
-    return new HashSet<>(Arrays.asList(
+    Set<String> jars = new HashSet<>(Arrays.asList(
         // Minimum required for Android 4.x
         context.getResources().getRuntimeFilesDir() + "annotation-experimental.jar",
         context.getResources().getRuntimeFilesDir() + "appcompat.jar",
@@ -72,6 +72,10 @@ public abstract class DexTask {
         context.getResources().getRuntimeFilesDir() + "versionedparcelable.jar",
         context.getResources().getRuntimeFilesDir() + "viewpager.jar"
     ));
+    // An ads library can bring a newer copy of a support library, and then the
+    // support copy is left out of this build (see AttachAarLibs).
+    jars.retainAll(Arrays.asList(context.getResources().getSupportJars()));
+    return jars;
   }
 
   /**

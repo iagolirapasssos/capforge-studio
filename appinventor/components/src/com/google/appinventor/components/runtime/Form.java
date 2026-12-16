@@ -2249,6 +2249,24 @@ public class Form extends AppInventorCompatActivity
     // Used only when the app is built.
   }
 
+  /**
+   * The AdMob app ID from your AdMob account, like `ca-app-pub-1234567890123456~1234567890`.
+   * It is needed for the AdMob components to show your own ads. If blank, the app gets
+   * Google's test app ID, which only shows test ads.
+   *
+   * @param id the AdMob app ID
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
+    defaultValue = "")
+  @SimpleProperty(userVisible = false,
+    description = "The AdMob app ID from your AdMob account, like "
+                  + "ca-app-pub-1234567890123456~1234567890. If blank, the app only shows "
+                  + "Google's test ads.",
+    category = PropertyCategory.ADS)
+  public void AdMobAppId(String id) {
+    // Used only when the app is built.
+  }
+
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_COLOR,
     defaultValue = ComponentConstants.DEFAULT_PRIMARY_COLOR)
   @SimpleProperty(userVisible = false, description = "This is the primary color used for " +

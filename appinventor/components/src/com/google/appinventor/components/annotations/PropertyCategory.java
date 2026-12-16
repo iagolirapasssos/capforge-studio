@@ -59,6 +59,9 @@ public enum PropertyCategory {
   THEMING("Theming"),
 
   PUBLISHING("Publishing"),
+
+  ADS("Ads"),
+
   IOS("iOS Settings");
 
   private final String name;

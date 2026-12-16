@@ -5918,6 +5918,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Text to Display Publishing Project Property Category in Project Property Dialog")
   String projectPropertyPublishingCategoryTitle();
 
+  @DefaultMessage("Ads")
+  @Description("Text to display for the Ads category in the Project Property Dialog")
+  String projectPropertyAdsCategoryTitle();
+
   @DefaultMessage("iOS Settings")
   @Description("Text to display for the iOS settings category in the Project Property Dialog")
   String projectPropertyIosSettingsCategoryTitle();

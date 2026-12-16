@@ -185,6 +185,13 @@
     <copy toFile="${public.deps.dir}/android.jar" file="${android.lib}" />
     <copy toFile="${public.deps.dir}/CommonVersion.jar" file="${build.dir}/common/CommonVersion.jar" />
 
+    <!-- Ads libraries (Google Mobile Ads SDK and the libraries it needs), downloaded by
+         lib/admob/fetch-admob.sh. They are not in git, so a build without them simply
+         has no ads libraries: the Ads components then report that ads are unavailable. -->
+    <copy todir="${public.deps.dir}/" failonerror="false">
+      <fileset dir="${lib.dir}/admob/aars" includes="ads-*.aar,ads-*.jar" erroronmissingdir="false" />
+    </copy>
+
     <!-- Add extension libraries here -->
     <!-- Example: <copy toFile="${public.deps.dir}/my-dependency.jar" file="${lib.dir}/my-dependency/my-dependency-1.0.0.jar" /> -->
     <!-- Remember to include my-dependency.jar in the @UsesLibraries annotation in the extension -->
@@ -207,13 +214,29 @@
   </target>
 
   <!-- =====================================================================
+       AdsStubs: compile-time stand-ins for the Google Mobile Ads SDK classes
+       that the Ads components call. Never packaged: apps get the real SDK.
+       ===================================================================== -->
+  <property name="AdsStubs-class.dir" location="${class.dir}/AdsStubs" />
+  <target name="AdsStubs">
+    <mkdir dir="${AdsStubs-class.dir}" />
+    <ai.javac srcdir="${lib.dir}/admob/stubs" destdir="${AdsStubs-class.dir}">
+      <include name="**/*.java" />
+      <classpath>
+        <pathelement location="${android.lib}" />
+      </classpath>
+    </ai.javac>
+    <jar basedir="${AdsStubs-class.dir}" destfile="${local.build.dir}/AdsStubs.jar" />
+  </target>
+
+  <!-- =====================================================================
        AndroidRuntime: library providing runtime support for components
        ===================================================================== -->
   <property name="AndroidRuntime-class.dir" location="${class.dir}/AndroidRuntime" />
   <target name="AndroidRuntime"
           description="Generate runtime library implementing components"
           unless="AndroidRuntime.uptodate"
-          depends="common_CommonVersion,HtmlEntities,CopyComponentLibraries,AnnotationProcessors,AndroidRuntime.uptodate">
+          depends="common_CommonVersion,HtmlEntities,CopyComponentLibraries,AnnotationProcessors,AdsStubs,AndroidRuntime.uptodate">
     <mkdir dir="${AndroidRuntime-class.dir}" />
 
     <!-- We need to delete all the classes before running javac below. Otherwise, javac will only
@@ -237,6 +260,7 @@
         <path refid="AndroidRuntime.path" />
         <pathelement location="${local.build.dir}/AnnotationProcessors.jar" />
         <pathelement location="${public.deps.dir}/android.jar" />
+        <pathelement location="${local.build.dir}/AdsStubs.jar" />
       </classpath>
     </ai.javac>
 

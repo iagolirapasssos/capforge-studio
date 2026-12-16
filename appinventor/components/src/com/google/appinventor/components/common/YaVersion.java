@@ -1478,6 +1478,13 @@ public class YaVersion {
   // Initial version (CapForge Studio).
   public static final int PHYSICSWORLD_COMPONENT_VERSION = 1;
 
+  // For ADMOBBANNER_COMPONENT_VERSION, ADMOBINTERSTITIAL_COMPONENT_VERSION and
+  // ADMOBREWARDED_COMPONENT_VERSION:
+  // Initial version (CapForge Studio).
+  public static final int ADMOBBANNER_COMPONENT_VERSION = 1;
+  public static final int ADMOBINTERSTITIAL_COMPONENT_VERSION = 1;
+  public static final int ADMOBREWARDED_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

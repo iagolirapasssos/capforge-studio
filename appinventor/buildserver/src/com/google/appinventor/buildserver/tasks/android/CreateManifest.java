@@ -28,8 +28,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * compiler.writeAndroidManifest()
@@ -133,11 +135,15 @@ public class CreateManifest implements AndroidTask {
       final Map<String, Set<String>> queriesNeeded = context.getComponentInfo().getQueriesNeeded();
       if (!queriesNeeded.isEmpty()) {
         out.write("  <queries>\n");
+        Set<String> writtenQueries = new HashSet<>();
         for (Map.Entry<String, Set<String>> componentSubElSetPair : queriesNeeded.entrySet()) {
           Set<String> subelementSet = componentSubElSetPair.getValue();
           for (String subelement : subelementSet) {
             // replace %packageName% with the actual packageName
-            out.write(subelement.replace("%packageName%", packageName));
+            String element = subelement.replace("%packageName%", packageName);
+            if (writtenQueries.add(element.trim())) {
+              out.write(element);
+            }
           }
         }
         out.write("  </queries>\n");
@@ -395,6 +401,10 @@ public class CreateManifest implements AndroidTask {
       // broadcast receivers, services or content providers, insert
       // them into the manifest here.
       if (!subelements.isEmpty()) {
+        // Several components can ask for the same element (for example every
+        // AdMob component needs the SDK's AdActivity), so write each one once.
+        Set<String> written = new HashSet<>();
+        String adMobAppId = adMobAppId(context);
         for (Map.Entry<String, Set<String>> componentSubElSetPair : subelements) {
           Set<String> subelementSet = componentSubElSetPair.getValue();
           for (String subelement : subelementSet) {
@@ -402,11 +412,13 @@ public class CreateManifest implements AndroidTask {
                 && subelement.contains("android.provider.Telephony.SMS_RECEIVED")) {
               continue;
             }
-            out.write(
-                // replace %packageName% with the actual packageName
-                subelement
-                    .replace("%packageName%", packageName)
-            );
+            // replace %packageName% with the actual packageName
+            String element = subelement
+                .replace("%packageName%", packageName)
+                .replace("%admobAppId%", adMobAppId);
+            if (written.add(element.trim())) {
+              out.write(element);
+            }
           }
         }
       }
@@ -515,6 +527,23 @@ public class CreateManifest implements AndroidTask {
       }
       out.write(" android:" + attribute + "=\"" + value + "\"");
     }
+  }
+
+  /** Google's sample AdMob app ID, which only ever shows test ads. */
+  private static final String ADMOB_TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713";
+  private static final Pattern ADMOB_APP_ID = Pattern.compile("ca-app-pub-[0-9]{10,20}~[0-9]{6,14}");
+
+  /**
+   * Returns the AdMob app ID from Project Properties. When it is empty or not in the
+   * ca-app-pub-...~... form, the app gets Google's test app ID, because the Mobile Ads
+   * SDK stops the app at start-up when the manifest has no app ID.
+   */
+  private static String adMobAppId(AndroidCompilerContext context) {
+    String id = context.getProject().getAdMobAppId();
+    if (ADMOB_APP_ID.matcher(id).matches()) {
+      return id;
+    }
+    return ADMOB_TEST_APP_ID;
   }
 
   private String cleanName(String name) {

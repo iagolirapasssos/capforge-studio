@@ -372,6 +372,7 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
   private static final String PROPERTY_NAME_ANDROID_MIN_SDK = "AndroidMinSdk";
   private static final String PROPERTY_NAME_ANAME = "AppName";
   private static final String PROPERTY_NAME_PACKAGE_NAME = "PackageName";
+  private static final String PROPERTY_NAME_ADMOB_APP_ID = "AdMobAppId";
   private static final String PROPERTY_NAME_SIZING = "Sizing"; // Don't show except on screen1
   private static final String PROPERTY_NAME_TITLEVISIBLE = "TitleVisible";
   private static final String PROPERTY_NAME_SHOW_STATUS_BAR = "ShowStatusBar";
@@ -818,6 +819,8 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
       case PROPERTY_NAME_ANAME:
       // The PackageName property applies to the application and is only visible on Screen1.
       case PROPERTY_NAME_PACKAGE_NAME:
+      // The AdMobAppId property applies to the application and is only visible on Screen1.
+      case PROPERTY_NAME_ADMOB_APP_ID:
       // The ShowListsAsJson property actually applies to the application and is only visible on Screen1.
       case PROPERTY_NAME_SHOW_LISTS_AS_JSON:
       // The TutorialURL property actually applies to the application and is only visible on Screen1.
@@ -1033,6 +1036,15 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
       editor.getProjectEditor().changeProjectSettingsProperty(
           SettingsConstants.PROJECT_YOUNG_ANDROID_SETTINGS,
           SettingsConstants.YOUNG_ANDROID_SETTINGS_PACKAGE_NAME, packageName.trim());
+    }
+  }
+
+  private void setAdMobAppIdProperty(String id) {
+    // The AdMobAppId property applies to the application and is only visible on Screen1.
+    if (editor.isScreen1()) {
+      editor.getProjectEditor().changeProjectSettingsProperty(
+          SettingsConstants.PROJECT_YOUNG_ANDROID_SETTINGS,
+          SettingsConstants.YOUNG_ANDROID_SETTINGS_ADMOB_APP_ID, id.trim());
     }
   }
 
@@ -1354,6 +1366,8 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
       setANameProperty(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_PACKAGE_NAME)) {
       setPackageNameProperty(newValue);
+    } else if (propertyName.equals(PROPERTY_NAME_ADMOB_APP_ID)) {
+      setAdMobAppIdProperty(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_SHOW_LISTS_AS_JSON)) {
       setShowListsAsJsonProperty(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_SHOW_STATUS_BAR)) {

@@ -1,0 +1,21 @@
+# Activities, services, receivers and providers that the AdMob components add
+# to the app's manifest. prepare.py stops the build when a new SDK declares one
+# that is not listed here, so that it can be added to the components first.
+com.google.android.gms.ads.AdActivity
+com.google.android.gms.ads.MobileAdsInitProvider
+com.google.android.gms.ads.AdService
+com.google.android.gms.ads.OutOfContextTestingActivity
+com.google.android.gms.ads.NotificationHandlerActivity
+androidx.room.MultiInstanceInvalidationService
+androidx.startup.InitializationProvider
+androidx.work.impl.background.systemalarm.SystemAlarmService
+androidx.work.impl.background.systemjob.SystemJobService
+androidx.work.impl.foreground.SystemForegroundService
+androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy
+androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy
+androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy
+androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy
+androidx.work.impl.background.systemalarm.RescheduleReceiver
+androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
+androidx.work.impl.diagnostics.DiagnosticsReceiver

@@ -1,0 +1,58 @@
+#|
+$Source $Yail
+|#
+
+(define-form appinventor.ai_capforge.AdsTest.Screen1 Screen1 #t)
+(require <com.google.youngandroid.runtime>)
+
+;;; Screen1
+
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AppName "AdsTest" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "Ads test" 'text)
+)
+
+(define-event Screen1 Initialize()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_ADS start") '(text))(call-component-method 'AdMobInterstitial1 'LoadAd (*list-for-runtime*) '())(call-component-method 'AdMobRewarded1 'LoadAd (*list-for-runtime*) '()))
+
+;;; Label1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Label Label1
+(set-and-coerce-property! 'Label1 'Text "Waiting for ads" 'text)
+)
+
+;;; AdMobBanner1
+
+(add-component Screen1 com.google.appinventor.components.runtime.AdMobBanner AdMobBanner1
+)
+
+(define-event AdMobBanner1 AdLoaded()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_ADS banner loaded") '(text))(set-and-coerce-property! 'Label1 'Text "Banner loaded" 'text))
+(define-event AdMobBanner1 AdFailedToLoad($errorCode $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_ADS banner failed " (lexical-value $errorCode) " " (lexical-value $message)) '(text text text text) "join")) '(text)))
+
+;;; AdMobInterstitial1
+
+(add-component Screen1 com.google.appinventor.components.runtime.AdMobInterstitial AdMobInterstitial1
+)
+
+(define-event AdMobInterstitial1 AdLoaded()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_ADS interstitial loaded") '(text)))
+(define-event AdMobInterstitial1 AdFailedToLoad($errorCode $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_ADS interstitial failed " (lexical-value $errorCode) " " (lexical-value $message)) '(text text text text) "join")) '(text)))
+
+;;; AdMobRewarded1
+
+(add-component Screen1 com.google.appinventor.components.runtime.AdMobRewarded AdMobRewarded1
+)
+
+(define-event AdMobRewarded1 AdLoaded()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_ADS rewarded loaded") '(text)))
+(define-event AdMobRewarded1 AdFailedToLoad($errorCode $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_ADS rewarded failed " (lexical-value $errorCode) " " (lexical-value $message)) '(text text text text) "join")) '(text)))
+
+;;; Notifier1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Notifier Notifier1
+)
+
+(init-runtime)

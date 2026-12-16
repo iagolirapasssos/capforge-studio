@@ -49,6 +49,10 @@ public class AttachAarLibs implements AndroidTask {
     context.getComponentInfo().setExplodedAarLibs(new AARLibraries(genSrcDir));
     final Set<String> processedLibs = new HashSet<>();
 
+    // Libraries of the Ads components are named "ads-<artifact>". When one of them is a
+    // newer copy of a support library, use it in place of the support copy in this build.
+    useNewerAdsLibraries(context);
+
     // Attach the Android support libraries (needed by every app)
     context.getComponentInfo().getLibsNeeded().put("ANDROID", new HashSet<>(Arrays.asList(
             context.getResources().getSupportAars())));
@@ -224,4 +228,40 @@ public class AttachAarLibs implements AndroidTask {
       return null;
     }
   }
+
+  static final String ADS_LIBRARY_PREFIX = "ads-";
+
+  private static String artifact(String fileName) {
+    String name = fileName.substring(fileName.lastIndexOf('/') + 1);
+    return name.replaceAll("\\.(aar|jar)$", "");
+  }
+
+  private static void useNewerAdsLibraries(AndroidCompilerContext context) {
+    Set<String> replaced = new HashSet<>();
+    for (Set<String> libs : context.getComponentInfo().getLibsNeeded().values()) {
+      for (String lib : libs) {
+        if (lib.startsWith(ADS_LIBRARY_PREFIX)) {
+          replaced.add(artifact(lib.substring(ADS_LIBRARY_PREFIX.length())));
+        }
+      }
+    }
+    if (replaced.isEmpty()) {
+      return;
+    }
+    java.util.List<String> aars = new java.util.ArrayList<>();
+    for (String aar : context.getResources().getSupportAars()) {
+      if (!replaced.contains(artifact(aar))) {
+        aars.add(aar);
+      }
+    }
+    java.util.List<String> jars = new java.util.ArrayList<>();
+    for (String jar : context.getResources().getSupportJars()) {
+      if (!replaced.contains(artifact(jar))) {
+        jars.add(jar);
+      }
+    }
+    context.getResources().setSupportAars(aars.toArray(new String[0]));
+    context.getResources().setSupportJars(jars.toArray(new String[0]));
+  }
+
 }

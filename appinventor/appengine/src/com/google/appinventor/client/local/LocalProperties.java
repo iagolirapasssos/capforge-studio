@@ -32,6 +32,7 @@ public final class LocalProperties {
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_USES_LOCATION, "useslocation", "false"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_APP_NAME, "aname", ""},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_PACKAGE_NAME, "packagename", ""},
+      {SettingsConstants.YOUNG_ANDROID_SETTINGS_ADMOB_APP_ID, "admobappid", ""},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_SIZING, "sizing", "Fixed"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_SHOW_LISTS_AS_JSON, "showlistsasjson", "false"},
       {SettingsConstants.YOUNG_ANDROID_SETTINGS_TUTORIAL_URL, "tutorialurl", ""},

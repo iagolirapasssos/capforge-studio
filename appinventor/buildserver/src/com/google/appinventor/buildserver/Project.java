@@ -113,6 +113,7 @@ public final class Project {
   private static final String DEFAULT_FILE_SCOPE = "defaultfilescope";
   private static final String BUILD_NUMBER = "buildnumber";
   private static final String IOS_MIN_SDK_TAG = "IosMinSdk";
+  private static final String ADMOB_APP_ID_TAG = "admobappid";
 
   // Do not leave it empty because even though it compiles
   // alright but Android OS can't install it!
@@ -308,6 +309,13 @@ public final class Project {
    */
   public String getMinSdk() {
     return properties.getProperty(ANDROID_MIN_SDK_TAG, DEFAULT_MIN_SDK);
+  }
+
+  /**
+   * Returns the AdMob app ID set in Project Properties, or an empty string.
+   */
+  public String getAdMobAppId() {
+    return properties.getProperty(ADMOB_APP_ID_TAG, "").trim();
   }
 
   /**
