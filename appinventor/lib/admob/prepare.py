@@ -8,8 +8,10 @@ usage: prepare.py RAWDIR OUTDIR LIST.txt
   same or a newer version, is left out.
 - Every other library is copied to OUTDIR as ads-<artifact>.<aar|jar>. The
   build server uses an ads- library in place of an older support copy.
-- OUTDIR/SDK_VERSION gets the SDK version. The build server adds every
-  ads-* file of OUTDIR to apps that use the AdMob components.
+- OUTDIR/SDK_VERSION gets the Mobile Ads SDK version and OUTDIR/SDKS.txt
+  lists every SDK downloaded (play-services-ads, billing) with its version.
+  The build server adds every ads-* file of OUTDIR to apps that use the AdMob
+  or InAppBilling components.
 - The build stops when the SDK asks for a newer Android version than the
   components declare, or its manifests name an activity, service, receiver or
   provider that the components do not add yet.
@@ -25,7 +27,7 @@ SUPPORT = os.environ.get('ADMOB_SUPPORT_DIR') or os.path.join(HERE, 'support')
 if not os.path.isdir(SUPPORT):
     SUPPORT = os.path.join(ROOT, 'lib', 'android', 'support')
 KNOWN = os.path.join(HERE, 'manifest-components.txt')
-MIN_SDK = 24  # androidMinSdk of the AdMob components
+MAIN = {'play-services-ads': 24, 'play-services-ads-lite': 24, 'billing': 23}  # SDK: androidMinSdk of its components
 A = '{http://schemas.android.com/apk/res/android}'
 
 
@@ -83,6 +85,14 @@ def main():
         m = re.match(r'^([-a-z0-9]+)-([0-9.]+)\.(aar|jar)$', f)
         if m and m.group(1) not in replaced:
             kept |= classes(os.path.join(SUPPORT, f))
+    sdks = {}
+    for coord, fname in entries:
+        g, a, v = coord.split(':')
+        if a in MAIN:
+            sdks[a] = v
+    # An app gets the highest androidMinSdk of its components, so the libraries
+    # may ask for up to that of the downloaded SDKs.
+    MIN_SDK = max(MAIN[a] for a in sdks) if sdks else 24
     for coord, fname in entries:
         g, a, v = coord.split(':')
         if a in ('play-services-ads', 'play-services-ads-lite'):
@@ -114,11 +124,14 @@ def main():
                     names.add(el.get(A + 'name'))
     known = set(l.strip() for l in open(KNOWN) if l.strip() and not l.startswith('#'))
     for n in sorted(names - known):
-        problems.append('the SDK now declares %s, which the AdMob components do not add' % n)
+        problems.append('the SDK now declares %s, which the AdMob and InAppBilling components do not add' % n)
     libs.sort()
     with open(os.path.join(outdir, 'SDK_VERSION'), 'w') as f:
         f.write('%s\n' % sdk)
-    print('Google Mobile Ads SDK %s: %d libraries' % (sdk, len(libs)))
+    with open(os.path.join(outdir, 'SDKS.txt'), 'w') as f:
+        for a in sorted(sdks):
+            f.write('%s %s\n' % (a, sdks[a]))
+    print('Google SDKs %s: %d libraries' % (', '.join('%s %s' % i for i in sorted(sdks.items())), len(libs)))
     if problems:
         print('\nThis SDK does not fit CapForge yet:', file=sys.stderr)
         for p in problems:

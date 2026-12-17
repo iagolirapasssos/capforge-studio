@@ -331,35 +331,59 @@ public class LoadComponentInfo implements CommonTask {
   }
 
   /*
-   * Puts the Google Mobile Ads SDK files that the user's build downloaded in
-   * place of the AdMob library marker. The Companion is built without them:
-   * its ad components report that ads show in the built app.
+   * Puts the Google SDK files that the user's build downloaded (the Mobile Ads
+   * SDK, the Play Billing Library) in place of each SDK's library marker. The
+   * Companion is built without them: its ad and billing components report that
+   * they work in the built app.
    */
   private boolean addAdMobSdk() {
-    List<String> sdk = null;
+    List<String> files = null;
+    Map<String, String> sdks = null;
+    Set<String> used = new java.util.TreeSet<>();
     for (Map.Entry<String, Set<String>> entry
         : context.getComponentInfo().getLibsNeeded().entrySet()) {
       Set<String> libs = entry.getValue();
-      if (!libs.remove(com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER)) {
+      String missing = null;
+      boolean any = false;
+      for (String marker : new String[] {
+          com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER,
+          com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER}) {
+        if (!libs.remove(marker)) {
+          continue;
+        }
+        any = true;
+        if (files == null) {
+          files = com.google.appinventor.buildserver.util.AdMobSdkFiles.names();
+          sdks = com.google.appinventor.buildserver.util.AdMobSdkFiles.sdks();
+        }
+        String artifact = com.google.appinventor.buildserver.util.AdMobSdkFiles.artifactFor(marker);
+        if (files.isEmpty() || !sdks.containsKey(artifact)) {
+          missing = marker;
+        } else {
+          used.add(artifact);
+        }
+      }
+      if (!any) {
         continue;
       }
-      if (sdk == null) {
-        sdk = com.google.appinventor.buildserver.util.AdMobSdkFiles.names();
-      }
-      if (sdk.isEmpty()) {
+      if (missing != null) {
         if (context.isForCompanion()) {
           adsWithoutSdk.add(entry.getKey());
           continue;
         }
-        context.getReporter().error("This app uses AdMob ads, but the Google Mobile Ads SDK "
-            + "was not downloaded for this build. Run the CapForge build workflow again; "
-            + "it downloads the SDK when the app has an AdMob component.", true);
+        boolean billing = com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER
+            .equals(missing);
+        context.getReporter().error("This app uses " + (billing
+            ? "In App Billing, but the Google Play Billing Library" : "AdMob ads, but the "
+            + "Google Mobile Ads SDK") + " was not downloaded for this build. Run the CapForge "
+            + "build workflow again; it downloads the library when the app has the component.",
+            true);
         return false;
       }
-      libs.addAll(sdk);
+      libs.addAll(files);
     }
-    if (sdk != null && !sdk.isEmpty()) {
-      context.getReporter().log("Google Mobile Ads SDK files: " + sdk.size());
+    if (!used.isEmpty()) {
+      context.getReporter().log("Google SDKs " + used + ", files: " + files.size());
     }
     return true;
   }
@@ -386,7 +410,7 @@ public class LoadComponentInfo implements CommonTask {
     for (Map<String, Set<String>> map : maps) {
       map.keySet().removeAll(adsWithoutSdk);
     }
-    context.getReporter().log("Ad components left out of the Companion: " + adsWithoutSdk.size());
+    context.getReporter().log("Ad and billing components left out of the Companion: " + adsWithoutSdk.size());
   }
 
   private boolean generateNativeLibNames() {

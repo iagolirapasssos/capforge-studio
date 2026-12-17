@@ -6,9 +6,14 @@
 package com.google.appinventor.buildserver.util;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The Google Mobile Ads SDK files that the user's build downloaded.
@@ -18,10 +23,20 @@ import java.util.List;
  * fetch-admob.sh (shipped next to the build server) and points
  * {@code CAPFORGE_ADMOB_DIR} at its output. This class lists those files and
  * resolves their names to paths.
+ *
+ * <p>The same folder holds the Play Billing Library when the app has the
+ * InAppBilling component: fetch-admob.sh downloads every library the app
+ * needs in one go, so a library that both SDKs use is there once, at the
+ * newest version either asks for. SDKS.txt names the SDKs it downloaded.
  */
 public final class AdMobSdkFiles {
   public static final String MARKER = "ads-sdk";
+  /** Marker of the InAppBilling component, for the Play Billing Library. */
+  public static final String BILLING_MARKER = "billing-sdk";
   public static final String PREFIX = "ads-";
+  /** Main artifact that each marker needs in the download. */
+  public static final String ADS_ARTIFACT = "play-services-ads";
+  public static final String BILLING_ARTIFACT = "billing";
 
   private AdMobSdkFiles() {
   }
@@ -71,5 +86,50 @@ public final class AdMobSdkFiles {
     }
     File f = new File(dir, name);
     return f.isFile() ? f.getAbsolutePath() : null;
+  }
+
+  /** The SDKs in the download folder, from SDKS.txt: artifact to version. */
+  public static Map<String, String> sdks() {
+    Map<String, String> out = new LinkedHashMap<>();
+    File dir = dir();
+    if (dir == null) {
+      return out;
+    }
+    File f = new File(dir, "SDKS.txt");
+    if (!f.isFile()) {
+      // A download made before SDKS.txt existed holds the ads SDK only.
+      if (!names().isEmpty()) {
+        out.put(ADS_ARTIFACT, "");
+      }
+      return out;
+    }
+    try {
+      for (String line : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
+        String[] parts = line.trim().split("\\s+");
+        if (parts.length == 2) {
+          out.put(parts[0], parts[1]);
+        }
+      }
+    } catch (IOException e) {
+      // An unreadable list means nothing was downloaded.
+    }
+    return out;
+  }
+
+  /** The artifact a library marker needs, or null for any other library name. */
+  public static String artifactFor(String marker) {
+    if (MARKER.equals(marker)) {
+      return ADS_ARTIFACT;
+    }
+    if (BILLING_MARKER.equals(marker)) {
+      return BILLING_ARTIFACT;
+    }
+    return null;
+  }
+
+  /** The downloaded version of an SDK, or the fallback when it is unknown. */
+  public static String version(String artifact, String fallback) {
+    String v = sdks().get(artifact);
+    return v == null || v.isEmpty() ? fallback : v;
   }
 }

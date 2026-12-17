@@ -405,6 +405,8 @@ public class CreateManifest implements AndroidTask {
         // AdMob component needs the SDK's AdActivity), so write each one once.
         Set<String> written = new HashSet<>();
         String adMobAppId = adMobAppId(context);
+        String billingVersion = com.google.appinventor.buildserver.util.AdMobSdkFiles.version(
+            com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_ARTIFACT, "9.0.0");
         for (Map.Entry<String, Set<String>> componentSubElSetPair : subelements) {
           Set<String> subelementSet = componentSubElSetPair.getValue();
           for (String subelement : subelementSet) {
@@ -415,7 +417,8 @@ public class CreateManifest implements AndroidTask {
             // replace %packageName% with the actual packageName
             String element = subelement
                 .replace("%packageName%", packageName)
-                .replace("%admobAppId%", adMobAppId);
+                .replace("%admobAppId%", adMobAppId)
+                .replace("%billingVersion%", billingVersion);
             if (written.add(element.trim())) {
               out.write(element);
             }

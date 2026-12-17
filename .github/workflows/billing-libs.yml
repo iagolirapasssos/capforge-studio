@@ -1,3 +1,8 @@
+# Checks the InAppBilling component against the newest Google Play Billing
+# Library: fetches it alone and together with the Mobile Ads SDK, compiles the
+# billing bridge against the real classes, builds the build server and a test
+# app with InAppBilling and AdMob, then runs the app on an emulator with
+# Google Play and reads the billing events from the log.
 name: Billing check
 
 on:
@@ -6,14 +11,110 @@ on:
     branches: [capforge-billing]
 
 jobs:
-  discover:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Resolve the newest Play Billing Library
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Install Ant
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ant
+
+      - name: Fetch the newest Play Billing Library alone
         run: |
           set -euo pipefail
-          python3 appinventor/lib/admob/resolve.py raw com.android.billingclient:billing:latest
-          for f in raw/*.aar; do echo "===== $(basename $f)"; unzip -p "$f" AndroidManifest.xml | grep -v '^\s*$' || true; done
-          ls -la raw
-          ls appinventor/lib/android/support/ | grep -E "core|kotlin|annotation|collection|lifecycle|play|gms|tasks|basement" || true
+          ADMOB_OUT=$RUNNER_TEMP/billing-only SHOW_MANIFESTS=1 bash appinventor/lib/admob/fetch-admob.sh billing
+          cat $RUNNER_TEMP/billing-only/SDKS.txt
+
+      - name: Compile the billing bridge against the real library
+        run: |
+          set -euo pipefail
+          W=$RUNNER_TEMP/sig; mkdir -p $W/cp $W/out
+          cd $RUNNER_TEMP/billing-only
+          for f in ads-*.aar; do unzip -q -o -p "$f" classes.jar > "$W/cp/${f%.aar}.jar" || true; done
+          cp ads-*.jar $W/cp/ 2>/dev/null || true
+          CP="$GITHUB_WORKSPACE/appinventor/lib/android/android-36/android.jar:$(ls $W/cp/*.jar | tr '\n' ':')"
+          SRC=$GITHUB_WORKSPACE/appinventor/components/src/com/google/appinventor/components/runtime/billing
+          javac -Xlint:deprecation -d $W/out -cp "$CP" $SRC/*.java
+          javap -cp "$CP" com.android.billingclient.api.Purchase | grep -E "public .*\(" || true
+          echo "The billing bridge compiles against Play Billing $(grep billing SDKS.txt)"
+
+      - name: Fetch the Mobile Ads SDK and the Play Billing Library together
+        run: bash appinventor/lib/admob/fetch-admob.sh ads billing && cat appinventor/lib/admob/aars/SDKS.txt
+
+      - name: Build the build server
+        working-directory: appinventor/buildserver
+        run: ant BuildServer
+
+      - name: Build the test app
+        run: |
+          set -euo pipefail
+          export CAPFORGE_ADMOB_DIR="$GITHUB_WORKSPACE/appinventor/lib/admob/aars"
+          mkdir -p out dex
+          (cd appinventor/lib/admob/test/BillingTest && zip -qrD "$RUNNER_TEMP/BillingTest.aia" .)
+          java -Xmx5g -cp "appinventor/buildserver/build/run/lib/*" com.google.appinventor.buildserver.Main \
+            --inputZipFile "$RUNNER_TEMP/BillingTest.aia" --userName test@capforge --outputDir out \
+            --dexCacheDir dex --ext apk 2>&1 | tee build.log
+          ls out/*.apk
+
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          APK=$(ls out/*.apk | head -1)
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          $AAPT dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          V=$(awk '$1=="billing"{print $2}' appinventor/lib/admob/aars/SDKS.txt)
+          for want in com.android.vending.BILLING com.android.billingclient.api.ProxyBillingActivity \
+              com.android.vending.billing.InAppBillingService.BIND \
+              com.google.android.play.billingclient.version "\"$V\"" com.google.android.gms.ads.AdActivity; do
+            grep -q -- "$want" manifest.txt || { echo "::error::$want is missing from the manifest"; exit 1; }
+          done
+          n=$(grep -c 'GoogleApiActivity' manifest.txt); [ "$n" = 1 ] || { echo "::error::GoogleApiActivity is in the manifest $n times"; exit 1; }
+          grep -A1 'minSdkVersion' manifest.txt | head -2
+          found=0
+          for d in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+            unzip -p "$APK" "$d" | grep -aq 'Lcom/android/billingclient/api/BillingClient;' && found=1
+          done
+          [ $found = 1 ] || { echo "::error::The Play Billing classes are not in the APK"; exit 1; }
+          echo "APK ok: Play Billing $V and the AdMob SDK are in place"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: billingtest-apk
+          path: |
+            out/*.apk
+            build.log
+            manifest.txt
+          retention-days: 7
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: billingtest-apk, path: apk}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the test app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: playstore
+          arch: x86_64
+          disable-animations: true
+          script: bash .github/billing-emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-log
+          path: |
+            logcat.txt
+            screen.png
+          retention-days: 7

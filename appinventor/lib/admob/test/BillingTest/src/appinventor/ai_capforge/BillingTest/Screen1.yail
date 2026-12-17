@@ -1,0 +1,47 @@
+#|
+$Source $Yail
+|#
+
+(define-form appinventor.ai_capforge.BillingTest.Screen1 Screen1 #t)
+(require <com.google.youngandroid.runtime>)
+
+;;; Screen1
+
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AppName "BillingTest" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "Billing test" 'text)
+)
+
+(define-event Screen1 Initialize()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_BILLING start") '(text))(call-component-method 'InAppBilling1 'Connect (*list-for-runtime*) '()))
+
+;;; Label1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Label Label1
+(set-and-coerce-property! 'Label1 'Text "Billing test" 'text)
+)
+
+;;; AdMobBanner1
+
+(add-component Screen1 com.google.appinventor.components.runtime.AdMobBanner AdMobBanner1
+)
+
+;;; InAppBilling1
+
+(add-component Screen1 com.google.appinventor.components.runtime.InAppBilling InAppBilling1
+)
+
+(define-event InAppBilling1 Connected()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_BILLING connected") '(text))(call-component-method 'InAppBilling1 'QueryProducts (*list-for-runtime* (call-yail-primitive make-yail-list (*list-for-runtime* "android.test.purchased") '(any) "make a list")) '(list))(call-component-method 'InAppBilling1 'RestorePurchases (*list-for-runtime*) '()))
+(define-event InAppBilling1 ProductsReceived($products)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_BILLING products") '(text)))
+(define-event InAppBilling1 PurchasesReceived($purchases)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_BILLING purchases") '(text)))
+(define-event InAppBilling1 BillingError($action $code $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_BILLING error " (lexical-value $action) " " (lexical-value $code) " " (lexical-value $message)) '(text text text text text text) "join")) '(text)))
+
+;;; Notifier1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Notifier Notifier1
+)
+
+(init-runtime)

@@ -1487,6 +1487,10 @@ public class YaVersion {
   public static final int ADMOBINTERSTITIAL_COMPONENT_VERSION = 1;
   public static final int ADMOBREWARDED_COMPONENT_VERSION = 1;
 
+  // For INAPPBILLING_COMPONENT_VERSION:
+  // Initial version (CapForge Studio), Google Play Billing Library 9.
+  public static final int INAPPBILLING_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:
