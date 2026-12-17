@@ -6287,4 +6287,8 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @DefaultMessage("Examples")
   @Description("Projects menu item that opens the examples gallery")
   String examplesMenuItem();
+
+  @DefaultMessage("Create app with AI")
+  @Description("Projects menu item that opens the AI app builder (describe an app, copy a prompt, paste the JSON)")
+  String appBuilderMenuItem();
 }
