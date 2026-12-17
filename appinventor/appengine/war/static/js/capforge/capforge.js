@@ -480,6 +480,8 @@ export class CapForge {
    * @param {string} [ext.language]    'java' (default) or 'kotlin' (capforge-cli only);
    *   the Kotlin source goes in ext.java
    * @param {string[]} [ext.dependencies] Maven coordinates (capforge-cli only)
+   * @param {Array<{path: string, content: string|Uint8Array|ArrayBuffer}>} [ext.files] a whole
+   *   CapForge CLI project (capforge.yml, src/, assets/, deps/, ios/); capforge-cli only
    * @param {object} [options] `private`, `outputBranch` (default 'capforge-output'),
    *   `appinventorSources`, `appinventorRef`, `cliVersion`, `onProgress`, `onUpload`
    * @returns {Promise<object>} like compileAppInventor(); download the .aix with downloadOutputs()
@@ -498,11 +500,19 @@ export class CapForge {
       info.dependencies = (ext.dependencies || []).map((d) => String(d).trim()).filter(Boolean);
       if (ext.minSdk) info.minSdk = ext.minSdk;
     }
-    const files = [
-      { path: 'extension.json', content: JSON.stringify(info, null, 2) + '\n' },
-      { path: `android/${ext.className}.${kotlin ? 'kt' : 'java'}`, content: ext.java },
-    ];
-    if (ext.swift && ext.swift.trim()) files.push({ path: `ios/${ext.className}.swift`, content: ext.swift });
+    const files = [{ path: 'extension.json', content: JSON.stringify(info, null, 2) + '\n' }];
+    const project = compiler === 'capforge-cli' && Array.isArray(ext.files) && ext.files.length > 0;
+    if (project) {
+      // A whole CapForge CLI project (capforge.yml, src/, assets/, deps/, ios/) at the root.
+      for (const f of ext.files) {
+        const path = String(f.path || '').replace(/^\/+/, '');
+        if (!path || path === 'extension.json' || path.split('/').includes('..')) continue;
+        files.push({ path, content: f.content });
+      }
+    } else {
+      files.push({ path: `android/${ext.className}.${kotlin ? 'kt' : 'java'}`, content: ext.java });
+      if (ext.swift && ext.swift.trim()) files.push({ path: `ios/${ext.className}.swift`, content: ext.swift });
+    }
     say('repo');
     await this.ensureRepo({ private: isPrivate, description: 'App Inventor extension built with CapForge' });
     say('upload');

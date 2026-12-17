@@ -6,10 +6,13 @@
 // the same blocks. CapForge compiles it on GitHub Actions, in a private repository of
 // the user, into an .aix that carries both; the iOS code is built into the app when
 // an IPA is made. The Java side is compiled either with App Inventor's own build or
-// with CapForge CLI (based on Rush), which adds Maven libraries and R8.
+// with CapForge CLI (based on Rush), which adds Maven libraries and R8. With CapForge
+// CLI the extension is a whole project, as `capforge create` makes it: capforge.yml,
+// the manifest, ProGuard rules, assets such as the icon, and local libraries.
 
 import { CapForge } from './capforge/capforge.js';
 import { EXAMPLES } from './ai-extension-examples.js';
+import * as P from './ai-extension-project.js';
 import { strings, fmt, localeCode } from './ai-i18n.js';
 import './ai-capforge.js';
 
@@ -269,18 +272,19 @@ export function check(e) {
   const add = (level, text) => issues.push({ level, text });
   if (!CLASS_RE.test(e.className || '')) add('error', T.ext_badClass);
   if (!PKG_RE.test(e.package || '')) add('error', T.ext_badPackage);
-  const j = parseJava(e.java);
+  const kotlin = e.language === 'kotlin';
+  const j = kotlin ? parseKotlin(e.java) : parseJava(e.java);
   if (!j.cls) add('error', T.ext_noJavaClass);
   else if (j.cls !== e.className) add('error', fmt(T.ext_javaClassName, { a: j.cls, b: e.className }));
   if (j.pkg !== e.package) add('error', fmt(T.ext_javaPackage, { a: j.pkg || '-', b: e.package }));
   if (e.compiler === CLI) {
     // CapForge CLI reads @Extension, and turns App Inventor's own annotations into it.
     if (!/@(Extension|DesignerComponent)\b/.test(e.java || '')) add('error', T.ext_needAnnotation);
-    (e.dependencies || []).filter((d) => !DEP_RE.test(d)).forEach((d) => add('error', fmt(T.ext_badDep, { dep: d })));
+    projectIssues(e).forEach((i) => add(i.level, i.text));
   } else if (!/@SimpleObject\s*\(\s*external\s*=\s*true\s*\)/.test(e.java || '')) {
     add('error', T.ext_noExternal);
   }
-  j.getters.forEach((g) => {
+  if (e.compiler !== CLI) j.getters.forEach((g) => {
     const before = (e.java || '').split(new RegExp('public\\s+[\\w<>\\[\\]]+\\s+' + g.name + '\\s*\\(\\s*\\)'))[0];
     const ann = before.slice(before.lastIndexOf('@SimpleProperty'));
     if (!/category\s*=/.test(ann)) add('error', fmt(T.ext_needCategory, { name: g.name }));
@@ -299,6 +303,43 @@ export function check(e) {
   return { issues, blocks: blocks.length + props.length };
 }
 
+/** Kotlin: only the class and package, for the checks. */
+function parseKotlin(src) {
+  const code = stripComments(src || '');
+  return { pkg: (code.match(/^\s*package\s+([\w.]+)/m) || [])[1] || '',
+    cls: (code.match(/\bclass\s+(\w+)/) || [])[1] || '', functions: [], events: [], getters: [], setters: [] };
+}
+
+/** Problems in the files of a CapForge CLI project. */
+function projectIssues(e) {
+  const out = [];
+  const add = (level, text) => out.push({ level, text });
+  const files = e.files || {};
+  const yml = (files['capforge.yml'] || {}).text || '';
+  if (!files['capforge.yml']) { add('error', T.ext_noConfig); return out; }
+  if (!P.ymlValue(yml, 'version')) add('error', T.ext_noVersion);
+  if (!files['src/AndroidManifest.xml']) add('error', fmt(T.ext_missingFile, { name: 'src/AndroidManifest.xml' }));
+  P.ymlList(yml, 'dependencies').forEach((d) => {
+    if (/\.(jar|aar)$/i.test(d)) {
+      if (!files['deps/' + d]) add('error', fmt(T.ext_missingDep, { name: d }));
+    } else if (!DEP_RE.test(d)) {
+      add('error', fmt(T.ext_badDep, { dep: d }));
+    }
+  });
+  const assets = P.ymlList(yml, 'assets');
+  assets.forEach((a) => { if (!files['assets/' + a]) add('error', fmt(T.ext_missingAsset, { name: a })); });
+  const icon = P.extensionIcon(e.java);
+  if (icon && !/^https?:/.test(icon) && !files['assets/' + icon]) add('error', fmt(T.ext_missingIcon, { name: icon }));
+  Object.keys(files).filter((f) => f.startsWith('assets/')).map((f) => f.slice(7))
+    .filter((a) => a !== icon && !assets.includes(a))
+    .forEach((a) => add('warn', fmt(T.ext_unlistedAsset, { name: a })));
+  const deps = P.ymlList(yml, 'dependencies');
+  Object.keys(files).filter((f) => /^deps\/.+\.(jar|aar)$/i.test(f)).map((f) => f.slice(5))
+    .filter((d) => !deps.includes(d))
+    .forEach((d) => add('warn', fmt(T.ext_unlistedDep, { name: d })));
+  return out;
+}
+
 // ---------- UI ----------
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -314,12 +355,21 @@ function el(tag, attrs, ...kids) {
 function readForm() {
   if (!ext) return;
   ext.className = $('f-class').value.trim();
-  ext.package = $('f-package').value.trim();
+  const pkg = $('f-package').value.trim();
+  if (ext.package && pkg !== ext.package && ext.files && ext.files['src/AndroidManifest.xml']) {
+    // The manifest names the package too.
+    const m = ext.files['src/AndroidManifest.xml'];
+    m.text = m.text.replace(`package="${ext.package}"`, `package="${pkg}"`);
+  }
+  ext.package = pkg;
   ext.version = parseInt($('f-version').value, 10) || 1;
   ext.description = $('f-desc').value;
   ext.compiler = $('f-compiler').value === CLI ? CLI : 'appinventor';
   ext.dependencies = $('f-deps').value.split(/[\s,;]+/).map((d) => d.trim()).filter(Boolean);
-  ext[tab] = $('code').value;
+  if (!$('code').hidden) {
+    if (tab === 'java' || tab === 'swift') ext[tab] = $('code').value;
+    else if (ext.files && ext.files[tab] && ext.files[tab].text != null) ext.files[tab].text = $('code').value;
+  }
 }
 
 function fillForm() {
@@ -329,19 +379,194 @@ function fillForm() {
   $('f-desc').value = ext.description || '';
   $('f-compiler').value = ext.compiler === CLI ? CLI : 'appinventor';
   $('f-deps').value = (ext.dependencies || []).join(', ');
-  $('f-deps').disabled = ext.compiler !== CLI;
+  showMode();
   showTab(tab, true);
   renderChecks();
 }
 
+/** Shows what each compiler uses: a whole project with CapForge CLI. */
+function showMode() {
+  const cli = ext.compiler === CLI;
+  if (cli) ensureProject(ext);
+  $('l-version').hidden = cli;
+  $('l-deps').hidden = cli;
+  ['add-file', 'upload', 'set-icon', 'add-lib'].forEach((id) => { $(id).hidden = !cli; });
+  if (!cli && tab !== 'java' && tab !== 'swift') tab = 'java';
+}
+
+/** Gives an extension the files of a CapForge CLI project, once. */
+function ensureProject(e) {
+  if (e.files && e.files['capforge.yml']) return;
+  e.files = Object.assign(P.projectFiles(e.package, e.className), e.files || {});
+  let yml = e.files['capforge.yml'].text;
+  (e.dependencies || []).forEach((d) => { yml = P.ymlAdd(yml, 'dependencies', d); });
+  e.files['capforge.yml'].text = yml;
+  if (!P.extensionIcon(e.java) && /@Extension\b/.test(e.java || '')) e.java = P.setExtensionIcon(e.java, 'icon.png');
+}
+
+function pathOf(key) {
+  if (key === 'java') return ext.compiler === CLI ? P.javaPath(ext) : `${ext.className}.java`;
+  if (key === 'swift') return ext.compiler === CLI ? P.swiftPath(ext) : `${ext.className}.swift`;
+  return key;
+}
+
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
+  svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon' };
+
+function fileIcon(path) {
+  if (/\.(java|kt)$/.test(path)) return 'code';
+  if (/\.swift$/.test(path)) return 'phone_iphone';
+  if (/\.ya?ml$/.test(path)) return 'settings';
+  if (/AndroidManifest\.xml$/.test(path)) return 'android';
+  if (/\.pro$/.test(path)) return 'shield';
+  if (/\.(png|jpe?g|gif|webp|svg|bmp|ico)$/i.test(path)) return 'image';
+  if (/\.(jar|aar)$/i.test(path)) return 'inventory_2';
+  if (/\.md$/.test(path)) return 'description';
+  return 'draft';
+}
+
+const KEEP = ['capforge.yml', 'src/AndroidManifest.xml', 'src/proguard-rules.pro'];
+
+function renderTree() {
+  const tree = $('tree');
+  tree.textContent = '';
+  const keys = ['java', 'swift'];
+  if (ext.compiler === CLI && ext.files) {
+    const order = (p) => (p === 'capforge.yml' ? 0 : p.startsWith('src/') ? 1 : p.startsWith('assets/') ? 3 : p.startsWith('deps/') ? 4 : 5);
+    keys.push(...Object.keys(ext.files).filter((p) => !p.endsWith('/.placeholder'))
+      .sort((a, b) => order(a) - order(b) || a.localeCompare(b)));
+  }
+  keys.forEach((key) => {
+    const path = pathOf(key);
+    const removable = key !== 'java' && key !== 'swift' && !KEEP.includes(key);
+    tree.append(el('li', { class: key === tab ? 'on' : '' },
+      el('button', { class: 'open', type: 'button', title: path, onclick: () => showTab(key) },
+        el('span', { class: 'ms' }, fileIcon(path)), el('span', { class: 'name' }, path)),
+      removable ? el('button', { class: 'del', type: 'button', title: T.ext_deleteFile, 'aria-label': T.ext_deleteFile,
+        onclick: () => removeFile(key) }, 'delete') : null));
+  });
+}
+
 function showTab(name, noRead) {
   if (!noRead) readForm();
+  if (name !== 'java' && name !== 'swift' && !(ext.files && ext.files[name])) name = 'java';
   tab = name;
-  $('code').value = (ext && ext[name]) || '';
-  $('code').dataset.lang = name;
-  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
-  $('code').placeholder = name === 'swift' ? T.ext_swiftPlaceholder : '';
-  updateGutter();
+  const f = name === 'java' || name === 'swift' ? { text: ext[name] || '' } : ext.files[name];
+  const binary = f.b64 != null;
+  $('editorbox').hidden = binary;
+  $('code').hidden = binary;
+  $('binary').hidden = !binary;
+  $('path').textContent = pathOf(name);
+  if (binary) {
+    showBinary(name, f);
+  } else {
+    $('code').value = f.text || '';
+    $('code').dataset.lang = name;
+    $('code').placeholder = name === 'swift' ? T.ext_swiftPlaceholder : '';
+    updateGutter();
+  }
+  $('skeleton').hidden = name !== 'swift' && name !== 'java';
+  renderTree();
+}
+
+function showBinary(path, f) {
+  const box = $('binary');
+  box.textContent = '';
+  const extn = (path.split('.').pop() || '').toLowerCase();
+  const bytes = P.b64ToBytes(f.b64);
+  if (MIME[extn]) box.append(el('div', { class: 'preview' }, el('img', { src: `data:${MIME[extn]};base64,${f.b64}`, alt: path })));
+  box.append(el('p', null, fmt(T.ext_binary, { kb: (bytes.length / 1024).toFixed(1) })),
+    el('div', { class: 'actions' },
+      el('button', { type: 'button', onclick: () => download(path.split('/').pop(), bytes) }, T.ext_downloadFile),
+      el('button', { type: 'button', onclick: () => pickFiles({ accept: MIME[extn] ? 'image/*' : '', multiple: false },
+        async (list) => { ext.files[path] = { b64: P.bytesToB64(new Uint8Array(await list[0].arrayBuffer())) }; save(); showTab(path, true); }) }, T.ext_replaceFile),
+      KEEP.includes(path) ? null : el('button', { type: 'button', onclick: () => removeFile(path) }, T.ext_deleteFile)));
+}
+
+function removeFile(path) {
+  if (!confirm(fmt(T.ext_confirmDeleteFile, { name: path }))) return;
+  readForm();
+  delete ext.files[path];
+  const yml = ext.files['capforge.yml'];
+  if (yml && path.startsWith('assets/')) yml.text = P.ymlRemove(yml.text, 'assets', path.slice(7));
+  if (yml && path.startsWith('deps/')) yml.text = P.ymlRemove(yml.text, 'dependencies', path.slice(5));
+  if (tab === path) tab = 'java';
+  save();
+  showTab(tab, true);
+  renderChecks();
+}
+
+/** Opens the file picker and calls back with the files chosen. */
+function pickFiles({ accept = '', multiple = true } = {}, done) {
+  const input = $('upfile');
+  input.accept = accept;
+  input.multiple = multiple;
+  input.onchange = () => { const list = Array.from(input.files); input.value = ''; if (list.length) done(list); };
+  input.click();
+}
+
+const PATH_RE = /^(?!\/)(?!.*\.\.)[A-Za-z0-9_.\/ -]+$/;
+
+/** Adds files to the project: libraries to deps/, other files to assets/ (or where asked). */
+async function addFiles(list, folder) {
+  readForm();
+  const yml = ext.files['capforge.yml'];
+  let last = null;
+  for (const file of list) {
+    const lib = /\.(jar|aar)$/i.test(file.name);
+    const dir = lib ? 'deps' : folder || 'assets';
+    const path = `${dir}/${file.name}`;
+    if (ext.files[path] && !confirm(fmt(T.ext_fileExists, { name: path }))) continue;
+    ext.files[path] = P.isText(path) && !lib ? { text: await file.text() }
+      : { b64: P.bytesToB64(new Uint8Array(await file.arrayBuffer())) };
+    if (dir === 'assets') yml.text = P.ymlAdd(yml.text, 'assets', file.name);
+    if (dir === 'deps') yml.text = P.ymlAdd(yml.text, 'dependencies', file.name);
+    last = path;
+  }
+  save();
+  if (last) showTab(last, true);
+  renderChecks();
+}
+
+function newFile() {
+  readForm();
+  const path = (prompt(T.ext_newFilePrompt, 'assets/data.json') || '').trim().replace(/^\.?\/+/, '');
+  if (!path) return;
+  if (!PATH_RE.test(path) || path.endsWith('/')) { alert(T.ext_badPath); return; }
+  if (path === pathOf('java') || path === pathOf('swift') || ext.files[path]) { alert(fmt(T.ext_fileExists, { name: path })); return; }
+  ext.files[path] = { text: '' };
+  if (path.startsWith('assets/')) {
+    ext.files['capforge.yml'].text = P.ymlAdd(ext.files['capforge.yml'].text, 'assets', path.slice(7));
+  }
+  save();
+  showTab(path, true);
+  renderChecks();
+}
+
+function changeIcon() {
+  pickFiles({ accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml', multiple: false }, async (list) => {
+    readForm();
+    const name = list[0].name.replace(/[^A-Za-z0-9_.-]/g, '_');
+    ext.files['assets/' + name] = { b64: P.bytesToB64(new Uint8Array(await list[0].arrayBuffer())) };
+    ext.java = P.setExtensionIcon(ext.java, name);
+    save();
+    showTab('assets/' + name, true);
+    renderChecks();
+  });
+}
+
+function addLibrary() {
+  readForm();
+  const answer = prompt(T.ext_libPrompt, '');
+  if (answer === null) return;
+  const dep = answer.trim();
+  if (!dep) { pickFiles({ accept: '.jar,.aar' }, (list) => addFiles(list, 'deps')); return; }
+  if (!DEP_RE.test(dep)) { alert(fmt(T.ext_badDep, { dep })); return; }
+  const yml = ext.files['capforge.yml'];
+  yml.text = P.ymlAdd(yml.text, 'dependencies', dep);
+  save();
+  showTab('capforge.yml', true);
+  renderChecks();
 }
 
 function updateGutter() {
@@ -411,11 +636,10 @@ function remove(id) {
 function createNew() {
   const cls = 'MyExtension';
   const pkg = 'com.example.myextension';
-  const desc = T.ext_defaultDesc;
-  const java = javaTemplate(pkg, cls, desc, CLI);
+  const desc = fmt(T.ext_defaultDescCli, { name: cls });
+  const java = P.javaSource(pkg, cls, desc);
   ext = { id: newId(), className: cls, package: pkg, version: 1, description: desc, compiler: CLI,
-    dependencies: [], java, swift: swiftSkeleton(java) };
-  ext.swift = ext.swift.replace('    // TODO\n    return ""', '    let text = "Hello, " + name + "!"\n    Greeted(text)\n    return text');
+    language: 'java', dependencies: [], java, swift: P.swiftSource(cls), files: P.projectFiles(pkg, cls) };
   tab = 'java';
   fillForm();
   save();
@@ -425,7 +649,9 @@ function createNew() {
 function fromExample(x) {
   save();
   ext = { id: newId(), className: x.className, package: x.package, version: x.version || 1,
-    description: x.description, compiler: CLI, dependencies: [], java: toExtensionStyle(x.java), swift: x.swift };
+    description: x.description, compiler: CLI, language: 'java', dependencies: [],
+    java: P.setExtensionIcon(toExtensionStyle(x.java), 'icon.png'), swift: x.swift };
+  ensureProject(ext);
   tab = 'java';
   fillForm();
   save();
@@ -441,8 +667,16 @@ function download(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-function exportSources() {
+async function exportSources() {
   save();
+  if (ext.compiler === CLI) {
+    // The project as capforge create makes it, ready for `capforge build`.
+    const zip = new window.JSZip();
+    const root = zip.folder(ext.className);
+    P.projectEntries(ext).forEach((f) => root.file(f.path, f.content));
+    download(`${ext.className}.zip`, await zip.generateAsync({ type: 'uint8array' }), 'application/zip');
+    return;
+  }
   const data = { format: 'capforge-extension', version: 1, extension: {
     className: ext.className, package: ext.package, version: ext.version,
     description: ext.description, java: ext.java, swift: ext.swift,
@@ -450,15 +684,21 @@ function exportSources() {
   download(`${ext.className}.aiext.json`, JSON.stringify(data, null, 2), 'application/json');
 }
 
-function importSources(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const text = String(reader.result);
-      let x;
-      if (/\.java$/i.test(file.name)) {
-        const j = parseJava(text);
-        x = { className: j.cls, package: j.pkg, version: 1, description: '', java: text, swift: swiftSkeleton(text) };
+async function importSources(file) {
+  try {
+    let x;
+    if (/\.zip$/i.test(file.name)) {
+      const p = await P.readProjectZip(await file.arrayBuffer(), window.JSZip);
+      const desc = (p.java.match(/description\s*=\s*"((?:[^"\\]|\\.)*)"/) || [])[1] || '';
+      x = Object.assign(p, { version: 1, description: desc, compiler: CLI, dependencies: [] });
+    } else {
+      const text = await file.text();
+      if (/\.(java|kt)$/i.test(file.name)) {
+        const kotlin = /\.kt$/i.test(file.name);
+        const j = kotlin ? parseKotlin(text) : parseJava(text);
+        x = { className: j.cls, package: j.pkg, version: 1, description: '', java: text,
+          language: kotlin ? 'kotlin' : 'java', compiler: kotlin || /@Extension\b/.test(text) ? CLI : 'appinventor',
+          swift: kotlin ? '' : swiftSkeleton(text) };
       } else if (/\.swift$/i.test(file.name)) {
         if (!ext) createNew();
         ext.swift = text;
@@ -471,16 +711,15 @@ function importSources(file) {
         x = data.extension || data;
         if (!x.java) throw new Error(T.ext_badFile);
       }
-      save();
-      ext = Object.assign({ id: newId(), version: 1 }, x);
-      tab = 'java';
-      fillForm();
-      save();
-    } catch (e) {
-      alert(T.ext_badFile + '\n' + (e.message || e));
     }
-  };
-  reader.readAsText(file);
+    save();
+    ext = Object.assign({ id: newId(), version: 1 }, x);
+    tab = 'java';
+    fillForm();
+    save();
+  } catch (e) {
+    alert(T.ext_badFile + '\n' + (e.message || e));
+  }
 }
 
 function setBuild(state, text, extra) {
@@ -520,7 +759,8 @@ async function compile() {
     const result = await cf.compileAppInventorExtension({
       package: ext.package, className: ext.className, java: ext.java, swift: ext.swift,
       description: ext.description, version: ext.version,
-      compiler: ext.compiler, dependencies: ext.dependencies,
+      compiler: ext.compiler, dependencies: ext.dependencies, language: ext.language,
+      files: ext.compiler === CLI ? P.projectEntries(ext) : undefined,
     }, {
       private: true,
       outputBranch: OUTPUT_BRANCH,
@@ -543,7 +783,7 @@ async function compile() {
         const failed = (jobs.jobs || []).find((j) => j.conclusion === 'failure');
         if (failed) {
           const log = await cf.getJobLog(failed.id);
-          detail = log.split('\n').filter((l) => /error:|##\[error\]|ERROR|\.java:\d+/i.test(l)).slice(-12)
+          detail = log.split('\n').filter((l) => /error:|##\[error\]|ERROR|\.(java|kt):\d+|│ error/i.test(l)).slice(-12)
             .map((l) => l.replace(/^\S+Z\s/, '')).join('\n');
         }
       } catch (e) { /* the log is optional */ }
@@ -583,7 +823,6 @@ function translatePage() {
 
 function init() {
   translatePage();
-  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   const code = $('code');
   code.addEventListener('input', () => { updateGutter(); clearTimeout(code._t); code._t = setTimeout(() => { save(); renderChecks(); }, 600); });
   code.addEventListener('scroll', () => { $('gutter').scrollTop = code.scrollTop; });
@@ -607,10 +846,11 @@ function init() {
       if (id === 'f-compiler' && ext.compiler !== before) {
         // Each compiler has its own annotation, so the Java code follows the choice.
         ext.java = ext.compiler === CLI ? toExtensionStyle(ext.java) : toAppInventorStyle(ext.java, ext.version);
-        if (tab === 'java') { $('code').value = ext.java; updateGutter(); }
+        showMode();
+        showTab(tab, true);
         save();
       }
-      $('f-deps').disabled = ext.compiler !== CLI;
+      renderTree();
       renderChecks();
     }));
   $('new').addEventListener('click', () => { save(); createNew(); });
@@ -623,6 +863,10 @@ function init() {
     save();
   });
   $('export').addEventListener('click', exportSources);
+  $('add-file').addEventListener('click', newFile);
+  $('upload').addEventListener('click', () => pickFiles({}, (list) => addFiles(list)));
+  $('set-icon').addEventListener('click', changeIcon);
+  $('add-lib').addEventListener('click', addLibrary);
   $('import').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', (e) => { if (e.target.files[0]) importSources(e.target.files[0]); e.target.value = ''; });
   $('compile').addEventListener('click', compile);

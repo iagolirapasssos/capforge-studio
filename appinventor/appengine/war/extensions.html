@@ -82,7 +82,32 @@
   details.help summary { cursor:pointer; color:var(--text); font-weight:600; }
   details.help li { margin:3px 0; }
   code { font-family:"JetBrains Mono", Menlo, Consolas, monospace; font-size:12px; }
+  .project { display:grid; grid-template-columns:250px 1fr; gap:10px; min-height:0; }
+  #tree { list-style:none; margin:0; padding:6px; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; height:56vh; min-height:300px; overflow:auto; }
+  #tree li { display:flex; align-items:stretch; border-radius:6px; }
+  #tree li.on { background:rgba(79,70,229,.12); }
+  #tree button.open { flex:1; display:flex; align-items:center; gap:6px; border:0; background:none; padding:4px 6px;
+    text-align:left; min-width:0; font-size:12.5px; }
+  #tree .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:rtl; text-align:left; }
+  #tree button.del { border:0; background:none; color:var(--muted); padding:0 6px; font-family:'Material Symbols Rounded'; font-feature-settings:'liga'; font-size:17px; }
+  #tree button.del:hover { color:var(--err); }
+  .ms { font-family:'Material Symbols Rounded'; font-feature-settings:'liga'; font-size:18px; color:var(--accent); flex:none; }
+  .pane { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .path { font:12px "JetBrains Mono", Menlo, Consolas, monospace; color:var(--muted); }
+  .pane .editor { height:auto; flex:1; min-height:300px; }
+  [hidden] { display:none !important; }
+  .binary { border:1px solid var(--line); border-radius:8px; background:var(--code); padding:16px; min-height:300px; }
+  .binary .preview { background:repeating-conic-gradient(rgba(127,127,127,.15) 0 25%, transparent 0 50%) 0 0/16px 16px;
+    display:inline-block; padding:10px; border-radius:8px; }
+  .binary img { max-width:240px; max-height:240px; display:block; image-rendering:auto; }
+  .binary .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .files-title { font-weight:600; font-size:13px; }
+  button.ic::before { content:attr(data-ic); font-family:'Material Symbols Rounded'; font-feature-settings:'liga';
+    font-size:17px; vertical-align:-4px; margin-right:4px; }
   @media (max-width: 820px) {
+    .project { grid-template-columns:1fr; }
+    #tree { height:auto; max-height:200px; min-height:0; }
     main { grid-template-columns:1fr; }
     aside { border-right:0; border-bottom:1px solid var(--line); max-height:220px; }
     .fields, .fields2, .row { grid-template-columns:1fr; }
@@ -119,26 +144,37 @@
     <div class="fields">
       <label><span data-t="ext_className">Class name</span><input id="f-class" spellcheck="false"></label>
       <label><span data-t="ext_package">Package</span><input id="f-package" spellcheck="false"></label>
-      <label><span data-t="ext_version">Version</span><input id="f-version" type="number" min="1"></label>
+      <label id="l-version"><span data-t="ext_version">Version</span><input id="f-version" type="number" min="1"></label>
     </div>
     <div class="desc"><label><span data-t="ext_description">Description</span><textarea id="f-desc" rows="1"></textarea></label></div>
     <div class="fields2">
       <label><span data-t="ext_compiler">Compiler</span><select id="f-compiler">
         <option value="appinventor" data-t="ext_compilerAI">App Inventor</option>
-        <option value="capforge-cli" data-t="ext_compilerCli">CapForge CLI (Rush)</option>
+        <option value="capforge-cli" data-t="ext_compilerCli">CapForge CLI</option>
       </select></label>
-      <label><span data-t="ext_dependencies">Maven libraries (CapForge CLI only), separated by commas</span><input id="f-deps" spellcheck="false" placeholder="com.google.code.gson:gson:2.11.0"></label>
+      <label id="l-deps"><span data-t="ext_dependencies">Maven libraries (CapForge CLI only), separated by commas</span><input id="f-deps" spellcheck="false" placeholder="com.google.code.gson:gson:2.11.0"></label>
     </div>
     <div class="tabs">
-      <button type="button" class="tab" data-tab="java">Java · Android</button>
-      <button type="button" class="tab" data-tab="swift">Swift · iOS</button>
+      <span class="files-title" data-t="ext_files">Files</span>
       <span class="spacer"></span>
+      <button id="add-file" type="button" class="ic" data-ic="note_add" data-t="ext_addFile">New file</button>
+      <button id="upload" type="button" class="ic" data-ic="upload_file" data-t="ext_upload">Add files</button>
+      <button id="set-icon" type="button" class="ic" data-ic="image" data-t="ext_setIcon">Change icon</button>
+      <button id="add-lib" type="button" class="ic" data-ic="library_add" data-t="ext_addLib">Add library</button>
       <button id="skeleton" type="button" data-t="ext_skeleton">Make Swift from Java</button>
-      <button id="import" type="button" data-t="ext_import">Import</button>
-      <button id="export" type="button" data-t="ext_export">Export</button>
-      <input id="file" type="file" accept=".json,.java,.swift" hidden>
+      <button id="import" type="button" class="ic" data-ic="folder_open" data-t="ext_import">Import</button>
+      <button id="export" type="button" class="ic" data-ic="download" data-t="ext_export">Export</button>
+      <input id="file" type="file" accept=".zip,.json,.java,.kt,.swift" hidden>
+      <input id="upfile" type="file" hidden>
     </div>
-    <div class="editor"><pre id="gutter"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+    <div class="project">
+      <ul id="tree"></ul>
+      <div class="pane">
+        <div id="path" class="path"></div>
+        <div class="editor" id="editorbox"><pre id="gutter"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+        <div id="binary" class="binary" hidden></div>
+      </div>
+    </div>
     <div class="row">
       <div class="card">
         <h3 data-t="ext_checks">Checks</h3>
@@ -162,6 +198,7 @@
     </details>
   </section>
 </main>
+<script src="static/js/jszip.min.js"></script>
 <script type="module" src="static/js/ai-extensions.js"></script>
 </body>
 </html>
