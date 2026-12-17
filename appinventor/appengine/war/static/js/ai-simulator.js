@@ -358,13 +358,13 @@
     Button: 1, Label: 1, TextBox: 1, PasswordTextBox: 1, EmailPicker: 1, CheckBox: 1, Switch: 1,
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
-    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1
+    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
-  var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
+  var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
   function buildUi(st, form) {
     var screen = $('screen');
@@ -416,6 +416,9 @@
   function menuItems(c) {
     if (isList(c.menuItems)) return c.menuItems;
     var s = c.props.ItemsFromString;
+    if (s === undefined) {
+      s = c.type === 'MenuBar' ? 'Home,Search,Profile' : (c.type === 'DropdownMenu' ? 'Option 1,Option 2,Option 3' : '');
+    }
     if (!s) return [];
     return String(s).split(',').map(function(x) { return x.trim(); }).filter(function(x) { return x; });
   }
@@ -507,7 +510,11 @@
       var li = document.createElement('li');
       li.textContent = str(e.text);
       if (p.FontSize) li.style.fontSize = num(p.FontSize) + 'px';
-      li.onclick = function() { close(true); done = true; fire(c, 'ItemSelected', [e.index, e.text]); };
+      li.onclick = function() {
+        close(true); done = true;
+        if (c.type === 'DropdownMenu') { p.SelectionIndex = e.index; p.Selection = e.text; refresh(c); }
+        fire(c, 'ItemSelected', [e.index, e.text]);
+      };
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -598,12 +605,19 @@
         else if (c.type === 'BottomSheetMenu') { if (c.closeMenu) c.closeMenu(false); openMenu(c, 'sheet'); }
         break;
       case 'Hide': if (c.closeMenu) c.closeMenu(false); break;
-      case 'Open': if (!c.open) openMenu(c, 'side'); break;
+      case 'Open':
+        if (c.type === 'DropdownMenu') openMenu(c, 'popup');
+        else if (!c.open) openMenu(c, 'side');
+        break;
       case 'Close': if (c.open && c.closeMenu) c.closeMenu(false); break;
       case 'Toggle': if (c.open) { if (c.closeMenu) c.closeMenu(false); } else openMenu(c, 'side'); break;
       default: return null;
     }
     if (c.type === 'OptionsMenu' && st.form) renderTitleMenus(st.form, st);
+    if (c.el && (c.type === 'MenuBar' || c.type === 'DropdownMenu')) {
+      if (method === 'Clear' && c.type === 'DropdownMenu') { c.props.Selection = ''; c.props.SelectionIndex = 0; }
+      refresh(c);
+    }
     return undefined;
   }
 
@@ -740,6 +754,18 @@
           fire(c, 'AfterSelecting', [el.value]);
         });
         break;
+      case 'MenuBar':
+        el = document.createElement('div');
+        el.className = 'c';
+        el.style.cssText = 'display:flex;align-items:center;overflow-x:auto;width:100%;box-sizing:border-box';
+        break;
+      case 'DropdownMenu':
+        el = document.createElement('button');
+        el.className = 'btn c';
+        el.addEventListener('click', function() {
+          if (c.props.Enabled === undefined || bool(c.props.Enabled)) openMenu(c, 'popup');
+        });
+        break;
       case 'WebViewer':
         el = document.createElement('iframe');
         el.className = 'web c';
@@ -748,6 +774,51 @@
         break;
     }
     c.el = el;
+  }
+
+  function renderMenuBar(c) {
+    var p = c.props, el = c.el;
+    var style = p.Style || 'Tabs';
+    var sel = p.SelectionIndex === undefined ? 1 : num(p.SelectionIndex);
+    var bg = parseColor(p.BackgroundColor), tc = parseColor(p.TextColor), sc = parseColor(p.SelectedColor);
+    var txt = css(tc === null ? (0xFF475569 | 0) : tc), on = css(sc === null ? (0xFF4F46E5 | 0) : sc);
+    el.style.background = css(bg === null ? (0xFFFFFFFF | 0) : bg);
+    el.style.padding = style === 'Chips' ? '8px' : '4px';
+    el.innerHTML = '';
+    var images = String(p.Images || '').split(',').map(function(x) { return x.trim(); });
+    menuItems(c).forEach(function(item, i) {
+      var b = document.createElement('div');
+      var selected = i + 1 === sel;
+      var color = selected ? on : txt;
+      b.style.cssText = 'cursor:pointer;white-space:nowrap;text-align:center;color:' + color +
+          ';font-weight:' + (selected ? 600 : 400) + ';font-size:' + (p.FontSize ? num(p.FontSize) : 14) + 'px';
+      if (style === 'BottomNavigation') {
+        b.style.flex = '1';
+        b.style.padding = '6px 4px';
+        b.style.flexDirection = 'column';
+      } else if (style === 'Chips') {
+        b.style.cssText += ';margin:0 4px;padding:6px 14px;border-radius:18px;border:1px solid ' +
+            (selected ? on : 'rgba(100,116,139,.4)');
+      } else {
+        b.style.padding = '10px 14px';
+        if (selected && style === 'Tabs') b.style.boxShadow = 'inset 0 -3px 0 ' + on;
+      }
+      if (images[i]) {
+        var im = document.createElement('img');
+        im.src = assetUrl(images[i]);
+        im.alt = '';
+        im.style.cssText = 'width:24px;height:24px;display:block;margin:' +
+            (style === 'BottomNavigation' ? '0 auto 2px' : '0 6px 0 0') + (style === 'BottomNavigation' ? '' : ';display:inline-block;vertical-align:middle');
+        b.appendChild(im);
+      }
+      b.appendChild(document.createTextNode(str(item)));
+      b.addEventListener('click', function() {
+        p.SelectionIndex = i + 1;
+        renderMenuBar(c);
+        fire(c, 'ItemSelected', [i + 1, item]);
+      });
+      el.appendChild(b);
+    });
   }
 
   function elementsOf(c) {
@@ -861,6 +932,18 @@
           el.appendChild(o);
         });
         if (p.Selection !== undefined) el.value = str(p.Selection);
+        break;
+      case 'MenuBar':
+        renderMenuBar(c);
+        break;
+      case 'DropdownMenu':
+        var dshow = p.ShowSelection === undefined || bool(p.ShowSelection);
+        el.textContent = (dshow && p.Selection ? str(p.Selection) : (p.Text === undefined ? 'Menu' : str(p.Text))) + ' \u25BE';
+        var dbg = parseColor(p.BackgroundColor), dtc = parseColor(p.TextColor);
+        el.style.background = css(dbg === null ? (0xFFEEF2FF | 0) : dbg);
+        el.style.color = css(dtc === null ? (0xFF4F46E5 | 0) : dtc);
+        el.style.fontSize = (p.FontSize ? num(p.FontSize) : 14) + 'px';
+        el.disabled = !(p.Enabled === undefined || bool(p.Enabled));
         break;
       case 'WebViewer':
         var url = p.HomeUrl || p.Url || '';

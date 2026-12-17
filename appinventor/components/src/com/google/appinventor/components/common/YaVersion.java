@@ -1500,6 +1500,11 @@ public class YaVersion {
   public static final int BOTTOMSHEETMENU_COMPONENT_VERSION = 1;
   public static final int SIDEMENU_COMPONENT_VERSION = 1;
 
+  // For MENUBAR and DROPDOWNMENU_COMPONENT_VERSION:
+  // - Initial version: menus that sit in the screen layout.
+  public static final int MENUBAR_COMPONENT_VERSION = 1;
+  public static final int DROPDOWNMENU_COMPONENT_VERSION = 1;
+
   // For TEXTRECOGNIZER, FACEDETECTOR, BARCODEDETECTOR and IMAGELABELER_COMPONENT_VERSION:
   // Initial version (CapForge Studio), Computer Vision category: Google ML Kit on Android,
   // Apple Vision on iOS, everything on the phone.

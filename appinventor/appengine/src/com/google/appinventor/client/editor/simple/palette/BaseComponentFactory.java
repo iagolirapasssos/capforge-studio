@@ -33,6 +33,8 @@ import com.google.appinventor.client.editor.simple.components.MockImageBot;
 import com.google.appinventor.client.editor.simple.components.MockImagePicker;
 import com.google.appinventor.client.editor.simple.components.MockImageSprite;
 import com.google.appinventor.client.editor.simple.components.MockLabel;
+import com.google.appinventor.client.editor.simple.components.MockMenuBar;
+import com.google.appinventor.client.editor.simple.components.MockDropdownMenu;
 import com.google.appinventor.client.editor.simple.components.MockLineString;
 import com.google.appinventor.client.editor.simple.components.MockLinearProgress;
 import com.google.appinventor.client.editor.simple.components.MockListPicker;
@@ -219,6 +221,10 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockLinearProgress(editor);
     } else if (name.equals(MockTrendline.TYPE)) {
       return new MockTrendline(editor);
+    } else if (name.equals(MockMenuBar.TYPE)) {
+      return new MockMenuBar(editor);
+    } else if (name.equals(MockDropdownMenu.TYPE)) {
+      return new MockDropdownMenu(editor);
     } else {
       // TODO(user): add 3rd party mock component proxy here
       throw new UnsupportedOperationException("unknown component: " + name);
