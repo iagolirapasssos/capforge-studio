@@ -654,6 +654,7 @@ public class YaVersion {
   // - FIREBASE_COMPONENT_VERSION was incremented to 4.
   // For YOUNG_ANDROID_VERSION 244:
   // - CHATBOT_COMPONENT_VERSION was incremented to 7.
+  // - IMAGEBOT_COMPONENT_VERSION was incremented to 3.
   public static final int YOUNG_ANDROID_VERSION = 244;
 
   // ............................... Blocks Language Version Number ...............................
@@ -1197,7 +1198,11 @@ public class YaVersion {
 
   // For IMAGEBOT_COMPONENT_VERSION 2:
   // - The ApiKey property was made available in the designer
-  public static final int IMAGEBOT_COMPONENT_VERSION = 2;
+  // For IMAGEBOT_COMPONENT_VERSION 3:
+  // - Calls OpenAI gpt-image and Gemini image models directly with the user's key.
+  // - The Token property was removed. Model, ServiceURL, Busy, ResponseText and
+  //   ImageModels were added. Size became a choice of sizes and shapes.
+  public static final int IMAGEBOT_COMPONENT_VERSION = 3;
 
   // For IMAGEPICKER_COMPONENT_VERSION 2:
   // - The Alignment property was renamed to TextAlignment.

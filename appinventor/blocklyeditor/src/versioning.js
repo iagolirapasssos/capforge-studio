@@ -2194,6 +2194,9 @@ Blockly.Versioning.AllUpgradeMaps =
 
     // The ApiKey property was made visible in the designer
     2: "noUpgrade",
+
+    // Direct calls to gpt-image and Gemini image models; Token removed, Model added.
+    3: "noUpgrade",
   },  // End ImageBot upgraders
 
   "ImagePicker": {

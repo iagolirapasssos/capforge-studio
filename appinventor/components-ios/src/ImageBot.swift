@@ -9,84 +9,93 @@ let kSaveFileError: Int32 = -2
 let kUnableToLoadSourceError: Int32 = -3
 let kNoResponseError: Int32 = -4
 
-open class ImageBot: ProxiedComponent<ImageBot_token, ImageBot_request, ImageBot_response> {
-  private static let SERVICE_URL = CHATBOT_HOST.appendingPathComponent("image/v1")
+open class ImageBot: NonvisibleComponent {
   public static let sRGB: CGColorSpace! = CGColorSpace(name: CGColorSpace.sRGB)
   public static let context = CIContext(options: [CIContextOption.outputColorSpace : NSNull()])
 
-  @objc public init(_ parent: ComponentContainer) {
-    super.init(parent, ImageBot.SERVICE_URL)
+  private var _apiKey = ""
+  private var _model = "gpt-image-2.6-sunburst"
+  private var _size = "auto"
+  private var _serviceUrl = ""
+  private var _busy = false
+  private var _lastText = ""
+
+  @objc public override init(_ parent: ComponentContainer) {
+    super.init(parent)
   }
 
   // MARK: Properties
 
+  @objc open var ApiKey: String {
+    get { return _apiKey }
+    set { _apiKey = newValue.trimmingCharacters(in: .whitespaces) }
+  }
+
+  @objc open var Model: String {
+    get { return _model }
+    set {
+      let m = newValue.trimmingCharacters(in: .whitespaces)
+      _model = m.isEmpty ? AiService.allImageModels()[0] : m
+    }
+  }
+
+  @objc open var Provider: String {
+    return AiService.imageProvider(_model)
+  }
+
+  @objc open var Size: String {
+    get { return _size }
+    set {
+      var s = newValue.trimmingCharacters(in: .whitespaces)
+      if let n = Int(s) {
+        // Projects from before version 3 kept a number such as 256 or 512.
+        s = n > 1024 ? "1536x1024" : "1024x1024"
+      }
+      _size = s.isEmpty ? "auto" : s
+    }
+  }
+
+  @objc open var ServiceURL: String {
+    get { return _serviceUrl }
+    set { _serviceUrl = newValue.trimmingCharacters(in: .whitespaces) }
+  }
+
   @objc open var InvertMask: Bool = true
-  @objc open var Size: Int32 = 256
+
+  @objc open var Busy: Bool {
+    return _busy
+  }
+
+  @objc open var ResponseText: String {
+    return _lastText
+  }
 
   // MARK: Methods
 
   @objc open func CreateImage(_ description: String) {
-    do {
-      try doRequest(configuration: {
-        $0.operation = ImageBot_request.OperationType.create
-        $0.prompt = description
-        $0.size = "\(Size)x\(Size)"
-      }) {
-        if let error = $2 {
-          self.ErrorOccurred($0, (error as? ProxyError)?.message ?? error.localizedDescription)
-          return
-        }
-        guard let response = $1 else {
-          return
-        }
-        do {
-          self.ImageCreated(try saveImage(response.image))
-        } catch {
-          self.ErrorOccurred(kSaveFileError, "\(error)")
-        }
-      }
-    } catch {
-      self.ErrorOccurred(kRequestError, "\(error)")
-    }
+    run(description, nil, nil, edit: false)
   }
 
   @objc open func EditImage(_ source: AnyObject, _ description: String) {
     guard let sourceData = loadImageData(source) else {
-      self.ErrorOccurred(kUnableToLoadSourceError, "Unable to load source")
+      ErrorOccurred(kUnableToLoadSourceError, "EditImage could not read the source picture.")
       return
     }
-    do {
-      try doRequest(configuration: {
-        $0.operation = ImageBot_request.OperationType.edit
-        $0.prompt = description
-        $0.source = sourceData
-        $0.size = "\(Size)x\(Size)"
-      }, editHandler(_:_:_:))
-    } catch {
-      self.ErrorOccurred(kRequestError, "\(error)")
-    }
+    run(description, AiService.Picture(data: sourceData, mime: "image/png", text: ""), nil, edit: true)
   }
 
   @objc open func EditImageWithMask(_ imageSource: AnyObject, _ maskSource: AnyObject, _ prompt: String) {
-    guard let sourceData = loadImageData(imageSource) else {
-      ErrorOccurred(kUnableToLoadSourceError, "Unable to load source")
+    guard let image = loadImage(imageSource), let sourceData = loadImageData(imageSource),
+          let maskData = loadMaskData(maskSource, image.extent.size) else {
+      ErrorOccurred(kUnableToLoadSourceError, "EditImageWithMask could not read the picture or the mask.")
       return
     }
-    guard let maskData = loadMaskData(maskSource) else {
-      ErrorOccurred(kUnableToLoadSourceError, "Unable to load mask")
-      return
-    }
-    do {
-      try doRequest(configuration: {
-        $0.operation = ImageBot_request.OperationType.edit
-        $0.prompt = prompt
-        $0.source = sourceData
-        $0.mask = maskData
-        $0.size = "\(Size)x\(Size)"
-      }, editHandler(_:_:_:))
-    } catch {
-      ErrorOccurred(kRequestError, "\(error)")
-    }
+    run(prompt, AiService.Picture(data: sourceData, mime: "image/png", text: ""),
+        AiService.Picture(data: maskData, mime: "image/png", text: ""), edit: true)
+  }
+
+  @objc open func ImageModels() -> [String] {
+    return AiService.allImageModels()
   }
 
   // MARK: Events
@@ -116,10 +125,40 @@ open class ImageBot: ProxiedComponent<ImageBot_token, ImageBot_request, ImageBot
 
   // MARK: Private implementation
 
-  func loadMaskData(_ source: AnyObject) -> Data? {
+  private func run(_ prompt: String, _ source: AiService.Picture?, _ mask: AiService.Picture?, edit: Bool) {
+    _busy = true
+    let model = _model
+    AiService.createImage(provider: AiService.imageProvider(model), model: model, apiKey: _apiKey,
+                          prompt: prompt, size: _size, source: source, mask: mask,
+                          customUrl: _serviceUrl) { (result: Result<AiService.Picture, AiService.Failure>) -> Void in
+      DispatchQueue.main.async {
+        self._busy = false
+        switch result {
+        case .success(let picture):
+          self._lastText = picture.text
+          do {
+            let ext = picture.mime.contains("jpeg") ? "jpg" : picture.mime.contains("webp") ? "webp" : "png"
+            let path = try saveImage(picture.data, ext)
+            if edit {
+              self.ImageEdited(path)
+            } else {
+              self.ImageCreated(path)
+            }
+          } catch {
+            self.ErrorOccurred(kSaveFileError, "Could not save the picture: \(error)")
+          }
+        case .failure(let failure):
+          self.ErrorOccurred(failure.code, failure.message)
+        }
+      }
+    }
+  }
+
+  func loadMaskData(_ source: AnyObject, _ size: CGSize) -> Data? {
     guard let bitmap = loadImage(source) else {
       return nil
     }
+    var output = bitmap
     if InvertMask {
       let filter = CIFilter(name: "CIColorMatrix", parameters: [
         "inputImage": bitmap,
@@ -129,43 +168,17 @@ open class ImageBot: ProxiedComponent<ImageBot_token, ImageBot_request, ImageBot
         "inputAVector": CIVector(x: 0.0, y: 0.0, z: 0.0, w: -1.0),
         "inputBiasVector": CIVector(x: 0.0, y: 0.0, z: 0.0, w: 1.0)
       ])
-      guard let output = filter?.outputImage?.cropped(to: bitmap.extent) else {
+      guard let inverted = filter?.outputImage?.cropped(to: bitmap.extent) else {
         return nil
       }
-      let image = UIImage(ciImage: output)
-      let format = UIGraphicsImageRendererFormat()
-      format.scale = 1.0
-      let size = CGSize(width: CGFloat(Size), height: CGFloat(Size))
-      let result = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
-        image.draw(in: CGRect(origin: .zero, size: size), blendMode: .copy, alpha: 1.0)
-      }
-      return result
+      output = inverted
     }
-    return ImageBot.context.pngRepresentation(of: bitmap, format: .ARGB8, colorSpace: ImageBot.sRGB)
-  }
-
-  private func editHandler(_ statusCode: Int32, _ response: ImageBot_response?, _ error: Error?) {
-    if let error = error {
-      self.ErrorOccurred(statusCode, (error as? ProxyError)?.message ?? error.localizedDescription)
-    } else if let response = response {
-      do {
-        self.ImageEdited(try saveImage(response.image))
-      } catch {
-        self.ErrorOccurred(kSaveFileError, "\(error)")
-      }
+    let image = UIImage(ciImage: output)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1.0
+    return UIGraphicsImageRenderer(size: size, format: format).pngData { (context: UIGraphicsImageRendererContext) -> Void in
+      image.draw(in: CGRect(origin: .zero, size: size), blendMode: .copy, alpha: 1.0)
     }
-  }
-}
-
-extension ImageBot_request: HasToken {
-  public typealias T = ImageBot_token
-}
-
-extension ImageBot_response: HasResponse {
-  public typealias T = Data
-
-  public var response: Data {
-    return self.image
   }
 }
 

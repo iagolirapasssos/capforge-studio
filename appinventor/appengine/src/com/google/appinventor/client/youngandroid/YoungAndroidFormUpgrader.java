@@ -1439,6 +1439,12 @@ public final class YoungAndroidFormUpgrader {
       // The ApiKey property was made visible in the designer.
       srcCompVersion = 2;
     }
+    if (srcCompVersion < 3) {
+      // The MIT proxy Token is gone, and Size became a choice such as auto or 1024x1024.
+      componentProperties.remove("Token");
+      componentProperties.remove("Size");
+      srcCompVersion = 3;
+    }
     return srcCompVersion;
   }
 

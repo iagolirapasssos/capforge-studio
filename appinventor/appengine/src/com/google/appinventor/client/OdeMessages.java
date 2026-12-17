@@ -5547,6 +5547,15 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Shown once when a ChatBot is added to the screen.")
   String chatBotKeyWarning();
 
+  @DefaultMessage("ImageBot makes pictures with OpenAI gpt-image or Google Nano Banana models, " +
+    "using your own API key.<br>" +
+    "1. Choose a model in Model. gpt-image models use an OpenAI key, gemini models use a " +
+    "Google AI Studio key.<br>" +
+    "2. Paste the key in ApiKey, or set it in the blocks.<br>" +
+    "Anyone who opens the app file can read the key, so use a key with a spending limit.")
+  @Description("Shown once when an ImageBot is added to the screen.")
+  String imageBotKeyWarning();
+
   @DefaultMessage("ImageBot is an experimental feature " +
     "which may change in the future. It''s usage may be restricted, " +
     "see <a href=\"https://appinv.us/imagebot\" target=\"_blank\">" +

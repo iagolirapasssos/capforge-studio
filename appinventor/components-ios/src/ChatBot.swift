@@ -305,7 +305,7 @@ import UIKit
   @objc open func ErrorOccurred(_ responseCode: Int32, _ responseText: String) {
     if !EventDispatcher.dispatchEvent(of: self, called: "ErrorOccurred",
                                       arguments: responseCode as AnyObject, responseText as AnyObject) {
-      _form?.dispatchErrorOccurredEvent(self, "ErrorOccurred",
+      form?.dispatchErrorOccurredEvent(self, "ErrorOccurred",
           ErrorMessage.ERROR_CHATBOT_ERROR, responseCode as AnyObject, responseText as AnyObject)
     }
   }

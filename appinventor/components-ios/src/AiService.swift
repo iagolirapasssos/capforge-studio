@@ -226,8 +226,23 @@ public final class AiService {
 
   // MARK: Pictures
 
+  /// Every picture model, ChatGPT first, then Gemini.
+  public static func allImageModels() -> [String] {
+    return (imageModelLists[chatgpt] ?? []) + (imageModelLists[gemini] ?? [])
+  }
+
+  /// Works out which provider serves a picture model from its name.
+  public static func imageProvider(_ model: String) -> String {
+    let m = model.trimmingCharacters(in: .whitespaces).lowercased()
+    if m.hasPrefix("gemini") || m.contains("banana") || m.hasPrefix("imagen") {
+      return gemini
+    }
+    return chatgpt
+  }
+
   public static func createImage(provider: String, model: String, apiKey: String, prompt: String,
-                                 size: String, source: Picture?, customUrl: String,
+                                 size: String, source: Picture?, mask: Picture? = nil,
+                                 customUrl: String,
                                  done: @escaping (Result<Picture, Failure>) -> Void) {
     let p = normalize(provider)
     let key = apiKey.trimmingCharacters(in: .whitespaces)
@@ -295,6 +310,10 @@ public final class AiService {
       let ext = source.mime.contains("jpeg") ? "jpg" : source.mime.contains("webp") ? "webp" : "png"
       body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"image[]\"; filename=\"image.\(ext)\"\r\nContent-Type: \(source.mime)\r\n\r\n".data(using: .utf8)!)
       body.append(source.data)
+      if let mask = mask {
+        body.append("\r\n--\(boundary)\r\nContent-Disposition: form-data; name=\"mask\"; filename=\"mask.png\"\r\nContent-Type: image/png\r\n\r\n".data(using: .utf8)!)
+        body.append(mask.data)
+      }
       body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
       send(base + "/v1/images/edits", method: "POST", contentType: "multipart/form-data; boundary=\(boundary)",
            body: body, headers: ["Authorization": "Bearer " + key], done: done, parse: parse)

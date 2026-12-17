@@ -362,6 +362,33 @@ public final class AiService {
    */
   public static Picture createImage(String provider, String model, String apiKey, String prompt,
       String size, Picture source, String customUrl) throws AiException {
+    return createImage(provider, model, apiKey, prompt, size, source, null, customUrl);
+  }
+
+  /** Every picture model, ChatGPT first, then Gemini. */
+  public static String[] allImageModels() {
+    String[] out = new String[CHATGPT_IMAGE_MODELS.length + GEMINI_IMAGE_MODELS.length];
+    System.arraycopy(CHATGPT_IMAGE_MODELS, 0, out, 0, CHATGPT_IMAGE_MODELS.length);
+    System.arraycopy(GEMINI_IMAGE_MODELS, 0, out, CHATGPT_IMAGE_MODELS.length,
+        GEMINI_IMAGE_MODELS.length);
+    return out;
+  }
+
+  /** Works out which provider serves a picture model from its name. */
+  public static String imageProvider(String model) {
+    String m = model == null ? "" : model.trim().toLowerCase(Locale.US);
+    if (m.startsWith("gemini") || m.contains("banana") || m.startsWith("imagen")) {
+      return GEMINI;
+    }
+    return CHATGPT;
+  }
+
+  /**
+   * Makes a picture. With a mask (ChatGPT only), only the transparent parts of the mask
+   * are painted again.
+   */
+  public static Picture createImage(String provider, String model, String apiKey, String prompt,
+      String size, Picture source, Picture mask, String customUrl) throws AiException {
     String p = normalize(provider);
     if (apiKey == null || apiKey.trim().isEmpty()) {
       throw new AiException(401, "Set the ApiKey property to your " + label(p) + " API key.");
@@ -375,14 +402,14 @@ public final class AiService {
       if (GEMINI.equals(p)) {
         return geminiImage(base, m, apiKey.trim(), prompt, size, source);
       }
-      return openAiImage(base, m, apiKey.trim(), prompt, size, source);
+      return openAiImage(base, m, apiKey.trim(), prompt, size, source, mask);
     } catch (JSONException e) {
       throw new AiException(0, "Unexpected answer from " + label(p) + ": " + e.getMessage());
     }
   }
 
   private static Picture openAiImage(String base, String model, String key, String prompt,
-      String size, Picture source) throws AiException, JSONException {
+      String size, Picture source, Picture mask) throws AiException, JSONException {
     JSONObject res;
     if (source == null) {
       JSONObject body = new JSONObject().put("model", model).put("prompt", prompt).put("n", 1);
@@ -397,7 +424,7 @@ public final class AiService {
       if (size != null && !size.trim().isEmpty() && !"auto".equalsIgnoreCase(size.trim())) {
         fields.add(new String[] {"size", size.trim()});
       }
-      res = postMultipart(base + "/v1/images/edits", fields, "image[]", source, key);
+      res = postMultipart(base + "/v1/images/edits", fields, "image[]", source, mask, key);
     }
     JSONArray data = res.getJSONArray("data");
     JSONObject first = data.getJSONObject(0);
@@ -522,7 +549,7 @@ public final class AiService {
   }
 
   private static JSONObject postMultipart(String url, List<String[]> fields, String fileField,
-      Picture file, String key) throws AiException {
+      Picture file, Picture mask, String key) throws AiException {
     String boundary = "----CapForge" + System.nanoTime();
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try {
@@ -535,6 +562,11 @@ public final class AiService {
           + "\"; filename=\"image." + ext + "\"\r\nContent-Type: " + file.mime + "\r\n\r\n")
           .getBytes("UTF-8"));
       out.write(file.data);
+      if (mask != null) {
+        out.write(("\r\n--" + boundary + "\r\nContent-Disposition: form-data; name=\"mask\";"
+            + " filename=\"mask.png\"\r\nContent-Type: image/png\r\n\r\n").getBytes("UTF-8"));
+        out.write(mask.data);
+      }
       out.write(("\r\n--" + boundary + "--\r\n").getBytes("UTF-8"));
     } catch (IOException e) {
       throw new AiException(0, e.getMessage());

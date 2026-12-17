@@ -170,8 +170,9 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 
 ## ImageBot  {#ImageBot}
 
-The ImageBot is a non-visible component that uses DALL-E 2 to create and edit images. You must
- supply your own OpenAI API key for this component by setting its ApiKey property in the blocks.
+The ImageBot makes and edits pictures with the newest image models: OpenAI's gpt-image
+ models and Google's Gemini image models (Nano Banana). It uses your own API key, set in
+ the ApiKey property, and calls the provider straight from the phone.
 
 
 
@@ -179,41 +180,60 @@ The ImageBot is a non-visible component that uses DALL-E 2 to create and edit im
 
 {:.properties}
 
-{:id="ImageBot.ApiKey" .text .wo} *ApiKey*
-: Specifies the ApiKey used to authenticate with the ImageBot.
+{:id="ImageBot.ApiKey" .text .do} *ApiKey*
+: Your API key from OpenAI (for gpt-image models) or Google AI Studio (for Gemini models).
+ Anyone who opens the app file can read it, so use a key with a spending limit.
+
+{:id="ImageBot.Busy" .boolean .ro .bo} *Busy*
+: True while a picture is being made.
 
 {:id="ImageBot.InvertMask" .boolean} *InvertMask*
-: Specifies whether the mask used for editing should have its alpha channel inverted.
+: When true, the painted (not transparent) parts of the mask are the parts that change
+ in EditImageWithMask. When false, the transparent parts change.
 
-{:id="ImageBot.Size" .number} *Size*
-: Specifies the size of the generated image. Can be one of 256, 512, or 1024.
+{:id="ImageBot.Model" .text} *Model*
+: The picture model to use.
 
-{:id="ImageBot.Token" .text .wo} *Token*
-: The MIT Access token to use. MIT App Inventor will automatically fill this
- value in. You should not need to change it.
+{:id="ImageBot.Provider" .text .ro .bo} *Provider*
+: Who serves the chosen model: chatgpt or gemini.
+
+{:id="ImageBot.ResponseText" .text .ro .bo} *ResponseText*
+: Any text the model sent with the last picture, such as the prompt it really used.
+
+{:id="ImageBot.ServiceURL" .text} *ServiceURL*
+: Another address for the provider, such as a company proxy. Leave it empty to call
+ OpenAI or Google directly.
+
+{:id="ImageBot.Size" .text} *Size*
+: The size or shape of the picture.
 
 ### Events  {#ImageBot-Events}
 
 {:.events}
 
 {:id="ImageBot.ErrorOccurred"} ErrorOccurred(*responseCode*{:.number},*responseText*{:.text})
-: The ErrorOccurred event will be run when an error occurs during processing, such as if you
- forget to provide an API key or the server is overloaded.
+: Runs when something goes wrong, such as a missing key or a refused request.
 
 {:id="ImageBot.ImageCreated"} ImageCreated(*fileName*{:.text})
-: The ImageCreated event will be run when the ImageBot successfully creates an image.
+: Runs when a new picture is ready.
 
 {:id="ImageBot.ImageEdited"} ImageEdited(*fileName*{:.text})
-: The ImageCreated event will be run when the ImageBot successfully edits an image.
+: Runs when an edited picture is ready.
 
 ### Methods  {#ImageBot-Methods}
 
 {:.methods}
 
 {:id="ImageBot.CreateImage" class="method"} <i/> CreateImage(*description*{:.text})
-: Create an image using the given description.
+: Makes a picture from a description.
+
+{:id="ImageBot.EditImage" class="method"} <i/> EditImage(*source*{:.any},*description*{:.text})
+: Changes a picture following a description. The source can be a Canvas, an Image, or
+ the path of a picture file.
 
 {:id="ImageBot.EditImageWithMask" class="method"} <i/> EditImageWithMask(*imageSource*{:.any},*maskSource*{:.any},*prompt*{:.text})
-: Edit the imageSource using the given description. The editable area of the image should be
- indicated by the maskSource. The sources can be a Canvas, an Image, or a string
- representing the path to a file.
+: Changes only part of a picture. The mask marks the part to change (see InvertMask).
+ Gemini models do not take a mask, so they change the picture as a whole.
+
+{:id="ImageBot.ImageModels" class="method returns list"} <i/> ImageModels()
+: The picture models you can choose from.

@@ -36,7 +36,8 @@
       loopLimit: 'Um laço passou de 100 mil repetições e foi interrompido.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.',
       vision: 'A visão computacional roda no app compilado (APK, AAB ou IPA), não no simulador.',
-      chatImage: 'Imagens no ChatBot funcionam no app compilado (APK, AAB ou IPA), não no simulador.'
+      chatImage: 'Imagens no ChatBot funcionam no app compilado (APK, AAB ou IPA), não no simulador.',
+      imageEdit: 'Editar imagens com o ImageBot funciona no app compilado (APK, AAB ou IPA). No simulador, só CreateImage.'
     },
     es: {
       title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', warnings: 'Avisos',
@@ -51,7 +52,8 @@
       loopLimit: 'Un bucle superó 100 mil repeticiones y se detuvo.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.',
       vision: 'La visión artificial funciona en la app compilada (APK, AAB o IPA), no en el simulador.',
-      chatImage: 'Las imágenes del ChatBot funcionan en la app compilada (APK, AAB o IPA), no en el simulador.'
+      chatImage: 'Las imágenes del ChatBot funcionan en la app compilada (APK, AAB o IPA), no en el simulador.',
+      imageEdit: 'Editar imágenes con ImageBot funciona en la app compilada (APK, AAB o IPA). En el simulador, solo CreateImage.'
     },
     en: {
       title: 'Web simulator', screen: 'Screen', restart: 'Restart', warnings: 'Notes',
@@ -66,7 +68,8 @@
       loopLimit: 'A loop went past 100,000 repetitions and was stopped.',
       ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.',
       vision: 'Computer Vision runs in the built app (APK, AAB or IPA), not in the simulator.',
-      chatImage: 'ChatBot pictures work in the built app (APK, AAB or IPA), not in the simulator.'
+      chatImage: 'ChatBot pictures work in the built app (APK, AAB or IPA), not in the simulator.',
+      imageEdit: 'Editing pictures with ImageBot works in the built app (APK, AAB or IPA). The simulator only runs CreateImage.'
     }
   }[LANG];
   function fmt(s) {
@@ -963,6 +966,77 @@
       fire(c, 'ErrorOccurred', [err.code || 0, err.message || String(err)]);
     });
   }
+  // ImageBot: CreateImage runs in the browser; edits need the built app.
+  var IMAGE_MODELS = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst',
+    'gpt-image-2.5-flare', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3', 'gemini-3.1-flash-image',
+    'gemini-3-pro-image', 'gemini-3.1-flash-lite-image'];
+  function imageMethod(c, method, a) {
+    var p = c.props;
+    switch (method) {
+      case 'ImageModels': return IMAGE_MODELS.slice();
+      case 'EditImage': case 'EditImageWithMask':
+        toast(T.imageEdit);
+        fire(c, 'ErrorOccurred', [0, T.imageEdit]);
+        return undefined;
+      case 'CreateImage': break;
+      default: return null;
+    }
+    var key = String(p.ApiKey || '').trim();
+    var model = String(p.Model || IMAGE_MODELS[0]).trim();
+    var size = String(p.Size || 'auto').trim();
+    if (!key) {
+      fire(c, 'ErrorOccurred', [401, 'Set the ApiKey property to your API key.']);
+      return undefined;
+    }
+    var gemini = /^gemini|banana|^imagen/i.test(model);
+    var custom = String(p.ServiceURL || '').trim().replace(/\/+$/, '');
+    var url, headers = {'Content-Type': 'application/json'}, body;
+    if (gemini) {
+      url = (custom || 'https://generativelanguage.googleapis.com') + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+      headers['x-goog-api-key'] = key;
+      body = {contents: [{role: 'user', parts: [{text: str(a[0])}]}],
+        generationConfig: {responseModalities: ['TEXT', 'IMAGE']}};
+      if (/^\d+\s*:\s*\d+$/.test(size)) body.generationConfig.imageConfig = {aspectRatio: size.replace(/\s/g, '')};
+    } else {
+      url = (custom || 'https://api.openai.com') + '/v1/images/generations';
+      headers.Authorization = 'Bearer ' + key;
+      body = {model: model, prompt: str(a[0]), n: 1};
+      if (size && size.toLowerCase() !== 'auto' && /x/.test(size)) body.size = size;
+    }
+    p.Busy = true;
+    fetch(url, {method: 'POST', headers: headers, body: JSON.stringify(body)}).then(function(res) {
+      return res.text().then(function(text) {
+        var data = {};
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!res.ok) {
+          var err = new Error(String((data.error && (data.error.message || data.error)) || text).substring(0, 500));
+          err.code = res.status;
+          throw err;
+        }
+        if (gemini) {
+          var parts = (((data.candidates || [])[0] || {}).content || {}).parts || [], said = '';
+          for (var i = 0; i < parts.length; i++) {
+            var inline = parts[i].inlineData || parts[i].inline_data;
+            if (inline && !parts[i].thought) return {src: 'data:' + (inline.mimeType || inline.mime_type || 'image/png') + ';base64,' + inline.data, text: said};
+            said += parts[i].text || '';
+          }
+          throw new Error(said || 'Gemini sent no picture.');
+        }
+        var first = (data.data || [])[0] || {};
+        if (first.b64_json) return {src: 'data:image/png;base64,' + first.b64_json, text: first.revised_prompt || ''};
+        if (first.url) return {src: first.url, text: first.revised_prompt || ''};
+        throw new Error('ChatGPT sent no picture.');
+      });
+    }).then(function(pic) {
+      p.Busy = false;
+      p.ResponseText = pic.text;
+      fire(c, 'ImageCreated', [pic.src]);
+    }, function(err) {
+      p.Busy = false;
+      fire(c, 'ErrorOccurred', [err.code || 0, err.message || String(err)]);
+    });
+    return undefined;
+  }
   function chatMethod(c, method, a) {
     switch (method) {
       case 'Converse': chatAsk(c, str(a[0])); return undefined;
@@ -1353,7 +1427,9 @@
     'BarcodeDetector.ErrorOccurred': ['message'], 'ImageLabeler.ErrorOccurred': ['message'],
     'ChatBot.GotResponse': ['responseText'], 'ChatBot.GotResponseWithImage': ['responseText', 'fileName'],
     'ChatBot.MessageSent': ['text'], 'ChatBot.GotModels': ['models'], 'ChatBot.GotProviders': ['providers'],
-    'ChatBot.ErrorOccurred': ['responseCode', 'responseText']
+    'ChatBot.ErrorOccurred': ['responseCode', 'responseText'],
+    'ImageBot.ImageCreated': ['fileName'], 'ImageBot.ImageEdited': ['fileName'],
+    'ImageBot.ErrorOccurred': ['responseCode', 'responseText']
   };
 
   function fire(c, event, args) {
@@ -1999,6 +2075,7 @@
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
+    else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
       toast(T.vision);
