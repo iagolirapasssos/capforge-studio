@@ -3,7 +3,8 @@
 # use, from Google's Maven repository:
 #   ads      the full Google Mobile Ads SDK (AdMob components)
 #   billing  the Google Play Billing Library (InAppBilling component)
-# usage: fetch-admob.sh [ads] [billing]   (no argument: ads)
+#   vision   Google ML Kit with its models inside (Computer Vision components)
+# usage: fetch-admob.sh [ads] [billing] [vision]   (no argument: ads)
 # Both are resolved together, so a library that both use is kept once, at the
 # newest version either asks for. prepare.py then copies the ones CapForge
 # does not have yet as ads-*.aar / ads-*.jar and writes SDKS.txt. The files are
@@ -23,7 +24,10 @@ for kind in "$@"; do
   case "$kind" in
     ads) COORDS+=("com.google.android.gms:play-services-ads:${ADMOB_VERSION:-$(cat "$HERE/VERSION")}") ;;
     billing) COORDS+=("com.android.billingclient:billing:${BILLING_VERSION:-$(cat "$HERE/BILLING_VERSION" 2>/dev/null || echo latest)}") ;;
-    *) echo "Unknown SDK: $kind (use ads or billing)" >&2; exit 2 ;;
+    vision) for a in text-recognition face-detection barcode-scanning image-labeling; do
+              COORDS+=("com.google.mlkit:$a:${VISION_VERSION:-latest}")
+            done ;;
+    *) echo "Unknown SDK: $kind (use ads, billing or vision)" >&2; exit 2 ;;
   esac
 done
 rm -rf "$RAW"; mkdir -p "$RAW"

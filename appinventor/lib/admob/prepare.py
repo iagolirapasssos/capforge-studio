@@ -27,7 +27,9 @@ SUPPORT = os.environ.get('ADMOB_SUPPORT_DIR') or os.path.join(HERE, 'support')
 if not os.path.isdir(SUPPORT):
     SUPPORT = os.path.join(ROOT, 'lib', 'android', 'support')
 KNOWN = os.path.join(HERE, 'manifest-components.txt')
-MAIN = {'play-services-ads': 24, 'play-services-ads-lite': 24, 'billing': 23}  # SDK: androidMinSdk of its components
+MAIN = {'play-services-ads': 24, 'play-services-ads-lite': 24, 'billing': 23,
+        'text-recognition': 23, 'face-detection': 23, 'barcode-scanning': 23,
+        'image-labeling': 23}  # SDK: androidMinSdk of its components
 A = '{http://schemas.android.com/apk/res/android}'
 
 
@@ -124,7 +126,7 @@ def main():
                     names.add(el.get(A + 'name'))
     known = set(l.strip() for l in open(KNOWN) if l.strip() and not l.startswith('#'))
     for n in sorted(names - known):
-        problems.append('the SDK now declares %s, which the AdMob and InAppBilling components do not add' % n)
+        problems.append('the SDK now declares %s, which the AdMob, InAppBilling and Computer Vision components do not add' % n)
     libs.sort()
     with open(os.path.join(outdir, 'SDK_VERSION'), 'w') as f:
         f.write('%s\n' % sdk)
