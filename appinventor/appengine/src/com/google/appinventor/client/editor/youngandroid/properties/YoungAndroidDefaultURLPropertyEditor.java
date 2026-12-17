@@ -48,6 +48,9 @@ public class YoungAndroidDefaultURLPropertyEditor extends PropertyEditor {
     FlowPanel panel = new FlowPanel();
     panel.setStyleName("ode-VerticalLayout");
     panel.add(urlField);
+    // CapForge Studio has no shared Firebase server, so there is no default to choose.
+    setDefaultCheckbox.setVisible(false);
+    urlField.getElement().setAttribute("placeholder", "https://...firebaseio.com");
     panel.add(setDefaultCheckbox);
 
     urlField.addClickHandler(new ClickHandler() {
@@ -109,7 +112,7 @@ public class YoungAndroidDefaultURLPropertyEditor extends PropertyEditor {
   protected void updateValue() {
 
     String propertyValue = property.getValue();
-    urlField.setText(propertyValue);
+    urlField.setText("DEFAULT".equals(propertyValue) ? "" : propertyValue);
     if (propertyValue.equals("DEFAULT")) {
       setDefaultCheckbox.setChecked(true);
     } else {

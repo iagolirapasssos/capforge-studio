@@ -5520,9 +5520,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @DefaultMessage("FirebaseDB needs your own Firebase Realtime Database.<br>" +
     "1. Create a project in the Firebase console and add a Realtime Database.<br>" +
     "2. Paste its address (https://...firebaseio.com or ...firebasedatabase.app) in FirebaseURL.<br>" +
-    "3. Paste a token or database secret in FirebaseToken.<br>" +
-    "Anyone who has the app can read the token, so protect your data with " +
-    "Realtime Database rules instead of open read and write access.")
+    "3. Paste your project''s Web API key (Project settings) in ApiKey and turn on " +
+    "Anonymous sign-in in Firebase Authentication.<br>" +
+    "4. In the database rules, allow reading and writing only to signed-in users " +
+    "(\"auth != null\"), never to everyone.")
   @Description("Shown when FirebaseDB is added to a project in CapForge Studio.")
   String firebaseOwnProjectWarning();
 

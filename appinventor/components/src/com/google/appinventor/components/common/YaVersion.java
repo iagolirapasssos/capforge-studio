@@ -650,7 +650,9 @@ public class YaVersion {
   // - TINYWEBDB_COMPONENT_VERSION was incremented to 3.
   // For YOUNG_ANDROID_VERSION 242:
   // - WEBVIEWER_COMPONENT_VERSION was incremented to 12.
-  public static final int YOUNG_ANDROID_VERSION = 242;
+  // For YOUNG_ANDROID_VERSION 243:
+  // - FIREBASE_COMPONENT_VERSION was incremented to 4.
+  public static final int YOUNG_ANDROID_VERSION = 243;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1710,7 +1712,9 @@ public class YaVersion {
   //   with the FirstRemoved event were added
   // For FIREBASE_COMPONENT_VERSION 3:
   // - Added the ClearTag function, GetTagList and Persist
-  public static final int FIREBASE_COMPONENT_VERSION = 3;
+  // For FIREBASE_COMPONENT_VERSION 4:
+  // - Uses the Firebase REST APIs; added ApiKey and UserId. Moved to Storage.
+  public static final int FIREBASE_COMPONENT_VERSION = 4;
 
   // For CLOUDDB_COMPONENT_VERSION 1:
   // - CloudDB component introduced

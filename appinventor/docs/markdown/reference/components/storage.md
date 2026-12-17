@@ -11,6 +11,7 @@ Table of Contents:
 * [CloudDB](#CloudDB)
 * [DataFile](#DataFile)
 * [File](#File)
+* [FirebaseDB](#FirebaseDB)
 * [Spreadsheet](#Spreadsheet)
 * [TinyDB](#TinyDB)
 
@@ -294,6 +295,99 @@ Non-visible component for storing and retrieving files. Use this component to wr
 
    Note that this block will overwrite a file if it already exists. If you want to add content
  to an existing file use the [`AppendToFile`](#File.AppendToFile) method.
+
+## FirebaseDB  {#FirebaseDB}
+
+The FirebaseDB component stores and retrieves values in a Firebase Realtime Database, and
+ tells the app when a value changes.
+
+ It talks to Firebase through Firebase's official REST APIs (the Realtime Database REST API,
+ with its streaming of changes, and the Firebase Authentication REST API), so it needs no
+ Google library in the app and works the same in the Companion, in a built app and on iOS.
+
+ With ApiKey set, the app signs in to Firebase Authentication before it reads or writes:
+ with FirebaseToken as a custom token when one is set, otherwise as an anonymous user. The
+ database rules can then check auth.uid. Without ApiKey, FirebaseToken is sent as it is
+ (a database secret or an ID token), as earlier versions did.
+
+ [Additional Information](../other/firebaseIntro.html)
+
+
+
+### Properties  {#FirebaseDB-Properties}
+
+{:.properties}
+
+{:id="FirebaseDB.ApiKey" .text} *ApiKey*
+: The Web API key of your Firebase project (Project settings in the Firebase console).
+ With it, the app signs in to Firebase Authentication so your rules can check auth.uid.
+
+{:id="FirebaseDB.DeveloperBucket" .text .do} *DeveloperBucket*
+: Getter for the DeveloperBucket.
+
+{:id="FirebaseDB.FirebaseToken" .text .do} *FirebaseToken*
+: Getter for the FirebaseToken.
+
+{:id="FirebaseDB.FirebaseURL" .text .do} *FirebaseURL*
+: Specifies the URL of your Firebase Realtime Database, for example
+ https://my-project-default-rtdb.firebaseio.com/
+
+{:id="FirebaseDB.Persist" .boolean .wo .do} *Persist*
+: Kept for older projects. Values are always stored in Firebase right away; the app does not keep a copy while it is off-line.
+
+{:id="FirebaseDB.ProjectBucket" .text} *ProjectBucket*
+: Getter for the ProjectBucket.
+
+{:id="FirebaseDB.UserId" .text .ro .bo} *UserId*
+: The Firebase Authentication user id of this app user, which the database rules see as
+ auth.uid. It is empty until the app has signed in, and without ApiKey.
+
+### Events  {#FirebaseDB-Events}
+
+{:.events}
+
+{:id="FirebaseDB.DataChanged"} DataChanged(*tag*{:.text},*value*{:.any})
+: Indicates that the data in the Firebase has changed.
+ Launches an event with the tag and value that have been updated.
+
+{:id="FirebaseDB.FirebaseError"} FirebaseError(*message*{:.text})
+: Indicates that the communication with the Firebase signaled an error.
+
+{:id="FirebaseDB.FirstRemoved"} FirstRemoved(*value*{:.any})
+: Event triggered by the "RemoveFirst" function. The argument "value" is the object that was the first in the list, and which is now removed.
+
+{:id="FirebaseDB.GotValue"} GotValue(*tag*{:.text},*value*{:.any})
+: Indicates that a GetValue request has succeeded.
+
+{:id="FirebaseDB.TagList"} TagList(*value*{:.list})
+: Event triggered when we have received the list of known tags. Used with the "GetTagList" Function.
+
+### Methods  {#FirebaseDB-Methods}
+
+{:.methods}
+
+{:id="FirebaseDB.AppendValue" class="method"} <i/> AppendValue(*tag*{:.text},*valueToAdd*{:.any})
+: Append a value to the end of a list atomically. If two devices use this function simultaneously, both will be appended and no data lost.
+
+{:id="FirebaseDB.ClearTag" class="method"} <i/> ClearTag(*tag*{:.text})
+: Asks Firebase to forget (delete) a given tag.
+
+{:id="FirebaseDB.GetTagList" class="method"} <i/> GetTagList()
+: Get the list of tags for this application. When complete a "TagList" event will be triggered with the list of known tags.
+
+{:id="FirebaseDB.GetValue" class="method"} <i/> GetValue(*tag*{:.text},*valueIfTagNotThere*{:.any})
+: GetValue asks Firebase to get the value stored under the given tag.
+ It will pass valueIfTagNotThere to GotValue if there is no value stored
+ under the tag.
+
+{:id="FirebaseDB.RemoveFirst" class="method"} <i/> RemoveFirst(*tag*{:.text})
+: Return the first element of a list and atomically remove it. If two devices use this function simultaneously, one will get the first element and the other will get the second element, or an error if there is no available element. When the element is available, the "FirstRemoved" event will be triggered.
+
+{:id="FirebaseDB.StoreValue" class="method"} <i/> StoreValue(*tag*{:.text},*valueToStore*{:.any})
+: Asks Firebase to store the given value under the given tag.
+
+{:id="FirebaseDB.Unauthenticate" class="method"} <i/> Unauthenticate()
+: Signs this app user out of Firebase Authentication. The next request signs in again with the current ApiKey and FirebaseToken (an anonymous user then gets a new user id).
 
 ## Spreadsheet  {#Spreadsheet}
 

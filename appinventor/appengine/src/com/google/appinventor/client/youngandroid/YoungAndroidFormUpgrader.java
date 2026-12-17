@@ -2267,6 +2267,10 @@ public final class YoungAndroidFormUpgrader {
       // Added RemoveValue, GetTagList and Persist
       srcCompVersion = 3;
     }
+    if (srcCompVersion < 4) {
+      // Version 4: uses the Firebase REST APIs; added ApiKey and UserId.
+      srcCompVersion = 4;
+    }
     return srcCompVersion;
   }
 

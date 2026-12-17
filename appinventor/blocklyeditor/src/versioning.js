@@ -2080,7 +2080,9 @@ Blockly.Versioning.AllUpgradeMaps =
     // AI2 Added AppendValue, RemoveFirst and FirstRemoved
     2: "noUpgrade",
     // AI2 Added ClearTag function, GetTagList and Persist
-    3: "noUpgrade"
+    3: "noUpgrade",
+    // CapForge: Firebase REST APIs; added ApiKey and UserId
+    4: "noUpgrade"
 
   },
 
