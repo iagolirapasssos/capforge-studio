@@ -19,6 +19,10 @@ open class WebViewer: ViewComponent, AbstractMethodsForViewComponent, WKUIDelega
   private var _webviewerApi: WKUserScript
   private var _webAlert: UIAlertController? = nil
   var aiSchemeHandler: WKURLSchemeHandler? = nil
+  fileprivate var _openExternalLinks = true
+  fileprivate var _zoomEnabled = true
+  fileprivate var _userAgent = ""
+  private var _progressObservation: NSKeyValueObservation? = nil
 
   public override init(_ parent: ComponentContainer) {
     do {
@@ -51,6 +55,12 @@ open class WebViewer: ViewComponent, AbstractMethodsForViewComponent, WKUIDelega
     _view.navigationDelegate = self
     _view.uiDelegate = self
     controller.add(self, name: "webString")
+    _progressObservation = _view.observe(\.estimatedProgress, options: [.new]) { [weak self] view, _ in
+      let progress = Int32((view.estimatedProgress * 100).rounded())
+      DispatchQueue.main.async {
+        self?.ProgressChanged(progress)
+      }
+    }
     parent.add(self)
     Width = kLengthPreferred
     Height = kLengthPreferred
@@ -286,6 +296,89 @@ open class WebViewer: ViewComponent, AbstractMethodsForViewComponent, WKUIDelega
     }
   }
 
+  // MARK: CapForge additions
+
+  fileprivate func isExternal(_ url: URL) -> Bool {
+    guard let scheme = url.scheme?.lowercased() else {
+      return false
+    }
+    return !["http", "https", "file", "about", "data", "javascript", "blob", "appinventor"]
+      .contains(scheme)
+  }
+
+  @objc open var OpenExternalLinks: Bool {
+    get {
+      return _openExternalLinks
+    }
+    set(open) {
+      _openExternalLinks = open
+    }
+  }
+
+  @objc open var ZoomEnabled: Bool {
+    get {
+      return _zoomEnabled
+    }
+    set(enabled) {
+      _zoomEnabled = enabled
+      _view.scrollView.pinchGestureRecognizer?.isEnabled = enabled
+    }
+  }
+
+  @objc open var UserAgent: String {
+    get {
+      return _userAgent
+    }
+    set(agent) {
+      _userAgent = agent
+      _view.customUserAgent = agent.isEmpty ? nil : agent
+    }
+  }
+
+  @objc open func LoadHtml(_ html: String) {
+    _wantLoad = true
+    _view.loadHTMLString(html, baseURL: Bundle.main.resourceURL)
+  }
+
+  @objc open func EvaluateJavaScript(_ js: String) {
+    _view.evaluateJavaScript(js) { [weak self] (result, error) in
+      var text = ""
+      if let error = error {
+        text = error.localizedDescription
+      } else if let s = result as? String {
+        text = s
+      } else if let n = result as? NSNumber {
+        text = n.stringValue
+      } else if let value = result, JSONSerialization.isValidJSONObject(value),
+                let data = try? JSONSerialization.data(withJSONObject: value),
+                let json = String(data: data, encoding: .utf8) {
+        text = json
+      }
+      DispatchQueue.main.async {
+        self?.JavaScriptResult(text)
+      }
+    }
+  }
+
+  @objc open func OpenExternally(_ url: String) {
+    if let u = URL(string: url) {
+      UIApplication.shared.open(u, options: [:], completionHandler: nil)
+    }
+  }
+
+  @objc open func JavaScriptResult(_ result: String) {
+    EventDispatcher.dispatchEvent(of: self, called: "JavaScriptResult", arguments: result as NSString)
+  }
+
+  @objc open func ProgressChanged(_ progress: Int32) {
+    EventDispatcher.dispatchEvent(of: self, called: "ProgressChanged", arguments: NSNumber(value: progress))
+  }
+
+  @objc open func DownloadRequested(_ url: String, _ mimeType: String, _ fileName: String) {
+    EventDispatcher.dispatchEvent(of: self, called: "DownloadRequested",
+                                  arguments: url as NSString, mimeType as NSString, fileName as NSString)
+  }
+
   @objc open func WebViewStringChange(_ value: String) {
     EventDispatcher.dispatchEvent(of: self, called: "WebViewStringChange", arguments: value as NSString)
   }
@@ -322,6 +415,19 @@ open class WebViewer: ViewComponent, AbstractMethodsForViewComponent, WKUIDelega
   }
 
   open func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+    if let url = navigationAction.request.url, isExternal(url) {
+      if _openExternalLinks {
+        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        decisionHandler(.cancel)
+        return
+      }
+    }
+    if #available(iOS 14.5, *), navigationAction.shouldPerformDownload,
+       let url = navigationAction.request.url {
+      DownloadRequested(url.absoluteString, "", url.lastPathComponent)
+      decisionHandler(.cancel)
+      return
+    }
     if let url = navigationAction.request.url?.absoluteString {
       _temporaryLink = url
     }
@@ -333,7 +439,28 @@ open class WebViewer: ViewComponent, AbstractMethodsForViewComponent, WKUIDelega
     decisionHandler((_followLinks || _wantLoad || aiSchemeHandler != nil) ? .allow: .cancel)
   }
 
+  open func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+    if !navigationResponse.canShowMIMEType, let url = navigationResponse.response.url {
+      let name = navigationResponse.response.suggestedFilename ?? url.lastPathComponent
+      DownloadRequested(url.absoluteString, navigationResponse.response.mimeType ?? "", name)
+      decisionHandler(.cancel)
+      return
+    }
+    decisionHandler(.allow)
+  }
+
+  // Links with target=_blank open in the same WebViewer, as on Android.
+  open func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                    for navigationAction: WKNavigationAction,
+                    windowFeatures: WKWindowFeatures) -> WKWebView? {
+    if navigationAction.targetFrame == nil {
+      webView.load(navigationAction.request)
+    }
+    return nil
+  }
+
   open func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    webView.scrollView.pinchGestureRecognizer?.isEnabled = _zoomEnabled
     let url = webView.url?.absoluteString ?? ""
     DispatchQueue.main.async {
       self.PageLoaded(url)

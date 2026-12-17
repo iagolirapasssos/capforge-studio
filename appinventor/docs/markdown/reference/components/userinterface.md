@@ -2437,6 +2437,10 @@ Component for viewing Web pages.
 : Specifies the position of the Left edge of the component relative to an
  AbsoluteArrangement.
 
+{:id="WebViewer.OpenExternalLinks" .boolean} *OpenExternalLinks*
+: Whether links to other apps (mailto:, tel:, whatsapp:, intent: and the like) open in those
+ apps. Web links still open in the WebViewer.
+
 {:id="WebViewer.PromptforPermission" .boolean} *PromptforPermission*
 : Determine if the user should be prompted for permission to use the geolocation API while in
  the `WebViewer`. If `true`{:.logic.block}, prompt the user of the `WebViewer` to give
@@ -2446,6 +2450,9 @@ Component for viewing Web pages.
 {:id="WebViewer.Top" .number} *Top*
 : Specifies the position of the Top edge of the component relative to an
  AbsoluteArrangement.
+
+{:id="WebViewer.UserAgent" .text} *UserAgent*
+: The user agent the WebViewer sends to sites. Leave it empty for the system's own.
 
 {:id="WebViewer.UsesCamera" .boolean .wo .do} *UsesCamera*
 : Specifies whether this `WebViewer` can access the camera.
@@ -2476,6 +2483,9 @@ Component for viewing Web pages.
 : Specifies the stacking order of the `WebViewer`. A higher ZIndex is drawn on top where
  components overlap; the same ZIndex keeps the order of the arrangement.
 
+{:id="WebViewer.ZoomEnabled" .boolean} *ZoomEnabled*
+: Whether the user can zoom the page with two fingers.
+
 ### Events  {#WebViewer-Events}
 
 {:.events}
@@ -2483,11 +2493,20 @@ Component for viewing Web pages.
 {:id="WebViewer.BeforePageLoad"} BeforePageLoad(*url*{:.text})
 : When a page is about to load this event is run.
 
+{:id="WebViewer.DownloadRequested"} DownloadRequested(*url*{:.text},*mimeType*{:.text},*fileName*{:.text})
+: The page asked to download a file. Call OpenExternally with the url to download it.
+
 {:id="WebViewer.ErrorOccurred"} ErrorOccurred(*errorCode*{:.number},*description*{:.text},*failingUrl*{:.text})
 : When an error occurs this event is run.
 
+{:id="WebViewer.JavaScriptResult"} JavaScriptResult(*result*{:.text})
+: The JavaScript run with EvaluateJavaScript finished.
+
 {:id="WebViewer.PageLoaded"} PageLoaded(*url*{:.text})
 : When a page is finished loading this event is run.
+
+{:id="WebViewer.ProgressChanged"} ProgressChanged(*progress*{:.number})
+: How much of the page has loaded, from 0 to 100.
 
 {:id="WebViewer.WebViewStringChange"} WebViewStringChange(*value*{:.text})
 : Event that runs when the `AppInventor.setWebViewString` method is called from JavaScript.
@@ -2521,6 +2540,9 @@ Component for viewing Web pages.
   As the permissions interface is not available on phones older then
   Eclair, this function is a no-op on older phones.
 
+{:id="WebViewer.EvaluateJavaScript" class="method"} <i/> EvaluateJavaScript(*js*{:.text})
+: Runs JavaScript in the current page and gives its result in JavaScriptResult.
+
 {:id="WebViewer.GoBack" class="method"} <i/> GoBack()
 : Go back to the previous page in the history list. Does nothing if there is no previous page.
 
@@ -2533,6 +2555,12 @@ Component for viewing Web pages.
 
 {:id="WebViewer.GoToUrl" class="method"} <i/> GoToUrl(*url*{:.text})
 : Load the page at the given URL.
+
+{:id="WebViewer.LoadHtml" class="method"} <i/> LoadHtml(*html*{:.text})
+: Shows a page written in HTML. Relative links and images point to the app's media files.
+
+{:id="WebViewer.OpenExternally" class="method"} <i/> OpenExternally(*url*{:.text})
+: Opens the address in the app that handles it, for example the browser for a web page.
 
 {:id="WebViewer.Reload" class="method"} <i/> Reload()
 : Reload the current page.

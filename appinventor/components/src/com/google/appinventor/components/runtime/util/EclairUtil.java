@@ -20,6 +20,8 @@ import android.text.InputType;
 import android.webkit.GeolocationPermissions;
 import android.webkit.GeolocationPermissions.Callback;
 import android.webkit.WebView;
+import android.net.Uri;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.widget.EditText;
 
@@ -62,6 +64,17 @@ public class EclairUtil {
     webview.getSettings().setDatabaseEnabled(true);
     webview.setWebChromeClient(new WebChromeClient() {
         private boolean askedPermission = false;
+
+        @Override
+        public void onProgressChanged(WebView view, int newProgress) {
+          caller.progressChanged(newProgress);
+        }
+
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+            FileChooserParams params) {
+          return caller.showFileChooser(callback, params);
+        }
 
         @Override
         public void onGeolocationPermissionsShowPrompt(String origin,

@@ -3704,7 +3704,11 @@ Blockly.Versioning.AllUpgradeMaps =
     10: "noUpgrade",
 
     // AI2: Added UsesCamera and UsesMicrophone properties
-    11: "noUpgrade"
+    11: "noUpgrade",
+
+    // OpenExternalLinks, ZoomEnabled, UserAgent, LoadHtml, EvaluateJavaScript, OpenExternally,
+    // JavaScriptResult, ProgressChanged and DownloadRequested were added.
+    12: "noUpgrade"
 
   }, // End WebViewer upgraders
 

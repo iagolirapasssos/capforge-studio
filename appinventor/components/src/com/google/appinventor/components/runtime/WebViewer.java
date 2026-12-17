@@ -7,8 +7,17 @@
 package com.google.appinventor.components.runtime;
 
 import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
+import android.util.Log;
+import android.webkit.DownloadListener;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.view.MotionEvent;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -35,6 +44,9 @@ import com.google.appinventor.components.runtime.util.FroyoWebViewClient;
 import com.google.appinventor.components.runtime.util.HoneycombWebViewClient;
 import com.google.appinventor.components.runtime.util.MediaUtil;
 import com.google.appinventor.components.runtime.util.SdkLevel;
+
+import org.json.JSONArray;
+import org.json.JSONException;
 
 
 /**
@@ -145,6 +157,19 @@ public final class WebViewer extends AndroidViewComponent {
 
   private boolean usesMicrophone = false;
 
+  private boolean openExternalLinks = true;
+
+  private boolean zoomEnabled = true;
+
+  private String userAgent = "";
+
+  private String defaultUserAgent;
+
+  // The page's file chooser (an input of type file) waiting for the user's choice.
+  private ValueCallback<Uri[]> fileCallback;
+
+  private int fileRequestCode = 0;
+
   /**
    * Creates a new WebViewer component.
    *
@@ -165,6 +190,18 @@ public final class WebViewer extends AndroidViewComponent {
     webview.addJavascriptInterface(wvInterface, "AppInventor");
     // enable pinch zooming and zoom controls
     settings.setBuiltInZoomControls(true);
+    settings.setDisplayZoomControls(false);
+    settings.setDomStorageEnabled(true);
+    settings.setMediaPlaybackRequiresUserGesture(false);
+    defaultUserAgent = settings.getUserAgentString();
+    webview.setDownloadListener(new DownloadListener() {
+      @Override
+      public void onDownloadStart(String url, String userAgent, String contentDisposition,
+          String mimetype, long contentLength) {
+        DownloadRequested(url, mimetype == null ? "" : mimetype,
+            URLUtil.guessFileName(url, contentDisposition, mimetype));
+      }
+    });
 
     if (SdkLevel.getLevel() >= SdkLevel.LEVEL_ECLAIR)
       EclairUtil.setupWebViewGeoLoc(this, webview, container.$context());
@@ -669,6 +706,223 @@ public final class WebViewer extends AndroidViewComponent {
       return;
     }
     webview.loadUrl(url);
+  }
+
+  // CapForge additions: external links, zoom, user agent, HTML, JavaScript results,
+  // progress, downloads and file inputs.
+
+  /**
+   * Whether links to other apps (mailto:, tel:, whatsapp:, intent: and the like) open in those
+   * apps. Web links still open in the WebViewer.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN,
+      defaultValue = "True")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public void OpenExternalLinks(boolean open) {
+    openExternalLinks = open;
+  }
+
+  @SimpleProperty
+  public boolean OpenExternalLinks() {
+    return openExternalLinks;
+  }
+
+  /**
+   * Whether the user can zoom the page with two fingers.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN,
+      defaultValue = "True")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public void ZoomEnabled(boolean enabled) {
+    zoomEnabled = enabled;
+    webview.getSettings().setSupportZoom(enabled);
+    webview.getSettings().setBuiltInZoomControls(enabled);
+  }
+
+  @SimpleProperty
+  public boolean ZoomEnabled() {
+    return zoomEnabled;
+  }
+
+  /**
+   * The user agent the WebViewer sends to sites. Leave it empty for the system's own.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING, defaultValue = "")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public void UserAgent(String agent) {
+    userAgent = agent == null ? "" : agent;
+    webview.getSettings().setUserAgentString(userAgent.isEmpty() ? defaultUserAgent : userAgent);
+  }
+
+  @SimpleProperty
+  public String UserAgent() {
+    return userAgent.isEmpty() ? webview.getSettings().getUserAgentString() : userAgent;
+  }
+
+  /**
+   * Shows a page written in HTML. Relative links and images point to the app's media files.
+   */
+  @SimpleFunction(description = "Shows a page written in HTML. Relative links and images "
+      + "point to the app's media files.")
+  public void LoadHtml(String html) {
+    webview.loadDataWithBaseURL("file:///appinventor_asset/", html, "text/html", "utf-8", null);
+  }
+
+  /**
+   * Runs JavaScript in the current page and gives its result in JavaScriptResult.
+   */
+  @SimpleFunction(description = "Runs JavaScript in the current page and gives the value of "
+      + "the last expression in the JavaScriptResult event.")
+  public void EvaluateJavaScript(String js) {
+    webview.evaluateJavascript(js, new ValueCallback<String>() {
+      @Override
+      public void onReceiveValue(String value) {
+        JavaScriptResult(decodeJsValue(value));
+      }
+    });
+  }
+
+  private static String decodeJsValue(String value) {
+    if (value == null || "null".equals(value) || "undefined".equals(value)) {
+      return "";
+    }
+    if (value.startsWith("\"")) {
+      try {
+        return new JSONArray("[" + value + "]").getString(0);
+      } catch (JSONException e) {
+        return value;
+      }
+    }
+    return value;
+  }
+
+  /**
+   * Opens the address in the app that handles it, for example the browser for a web page.
+   */
+  @SimpleFunction(description = "Opens the address in the app that handles it, for example "
+      + "the browser for a web page or the phone app for tel:.")
+  public void OpenExternally(String url) {
+    launchExternal(url);
+  }
+
+  /**
+   * The JavaScript run with EvaluateJavaScript finished.
+   */
+  @SimpleEvent(description = "The JavaScript run with EvaluateJavaScript finished. The result "
+      + "is text; an object or a list comes as JSON.")
+  public void JavaScriptResult(String result) {
+    EventDispatcher.dispatchEvent(this, "JavaScriptResult", result);
+  }
+
+  /**
+   * How much of the page has loaded, from 0 to 100.
+   */
+  @SimpleEvent(description = "How much of the page has loaded, from 0 to 100.")
+  public void ProgressChanged(int progress) {
+    EventDispatcher.dispatchEvent(this, "ProgressChanged", progress);
+  }
+
+  /**
+   * The page asked to download a file. Call OpenExternally with the url to download it.
+   */
+  @SimpleEvent(description = "The page asked to download a file the WebViewer can't show. "
+      + "Call OpenExternally with the url to download or open it.")
+  public void DownloadRequested(String url, String mimeType, String fileName) {
+    EventDispatcher.dispatchEvent(this, "DownloadRequested", url, mimeType, fileName);
+  }
+
+  /**
+   * Called by the page client: opens addresses that belong to other apps.
+   *
+   * @return true when the address was handled outside the WebViewer
+   */
+  public boolean handleExternalUrl(String url) {
+    if (!openExternalLinks || url == null) {
+      return false;
+    }
+    String scheme = Uri.parse(url).getScheme();
+    if (scheme == null) {
+      return false;
+    }
+    scheme = scheme.toLowerCase();
+    if (scheme.equals("http") || scheme.equals("https") || scheme.equals("file")
+        || scheme.equals("about") || scheme.equals("data") || scheme.equals("javascript")
+        || scheme.equals("blob") || scheme.equals("content")) {
+      return false;
+    }
+    launchExternal(url);
+    return true;
+  }
+
+  private void launchExternal(String url) {
+    Activity activity = container.$form();
+    try {
+      Intent intent;
+      if (url.startsWith("intent:")) {
+        intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        intent.setComponent(null);
+        intent.setSelector(null);
+      } else {
+        intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+      }
+      try {
+        activity.startActivity(intent);
+      } catch (ActivityNotFoundException e) {
+        String fallback = intent.getStringExtra("browser_fallback_url");
+        if (fallback != null) {
+          webview.loadUrl(fallback);
+        } else {
+          ErrorOccurred(-10, "No app opens this address", url);
+        }
+      }
+    } catch (Exception e) {
+      Log.w("WebViewer", "Cannot open " + url, e);
+      ErrorOccurred(-10, String.valueOf(e.getMessage()), url);
+    }
+  }
+
+  /**
+   * Called by the chrome client while the page loads.
+   */
+  public void progressChanged(int progress) {
+    ProgressChanged(progress);
+  }
+
+  /**
+   * Called by the chrome client when the page opens its file chooser.
+   */
+  public boolean showFileChooser(ValueCallback<Uri[]> callback,
+      WebChromeClient.FileChooserParams params) {
+    if (fileCallback != null) {
+      fileCallback.onReceiveValue(null);
+    }
+    fileCallback = callback;
+    final Form form = container.$form();
+    if (fileRequestCode == 0) {
+      fileRequestCode = form.registerForActivityResult(new ActivityResultListener() {
+        @Override
+        public void resultReturned(int requestCode, int resultCode, Intent data) {
+          if (requestCode != fileRequestCode || fileCallback == null) {
+            return;
+          }
+          ValueCallback<Uri[]> cb = fileCallback;
+          fileCallback = null;
+          cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+        }
+      });
+    }
+    try {
+      Intent intent = params.createIntent();
+      if (params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+      }
+      form.startActivityForResult(intent, fileRequestCode);
+      return true;
+    } catch (Exception e) {
+      fileCallback = null;
+      return false;
+    }
   }
 
   /**

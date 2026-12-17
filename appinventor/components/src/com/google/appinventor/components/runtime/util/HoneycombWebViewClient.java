@@ -34,6 +34,25 @@ public class HoneycombWebViewClient extends FroyoWebViewClient<WebViewer> {
 
   @SuppressWarnings("deprecation")
   @Override
+  public boolean shouldOverrideUrlLoading(WebView view, String url) {
+    if (getComponent().handleExternalUrl(url)) {
+      return true;
+    }
+    return super.shouldOverrideUrlLoading(view, url);
+  }
+
+  @androidx.annotation.RequiresApi(api = Build.VERSION_CODES.N)
+  @Override
+  public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+    String url = request.getUrl().toString();
+    if (getComponent().handleExternalUrl(url)) {
+      return true;
+    }
+    return super.shouldOverrideUrlLoading(view, url);
+  }
+
+  @SuppressWarnings("deprecation")
+  @Override
   public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
     if (url.startsWith("http://localhost/") || url.startsWith(ASSET_PREFIX)) {
       return handleAppRequest(url);

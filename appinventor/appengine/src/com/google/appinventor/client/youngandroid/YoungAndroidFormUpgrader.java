@@ -2250,6 +2250,11 @@ public final class YoungAndroidFormUpgrader {
       // The UsesCamera and UsesMicrophone properties were added (version 11)
       srcCompVersion = 11;
     }
+    if (srcCompVersion < 12) {
+      // OpenExternalLinks, ZoomEnabled, UserAgent, LoadHtml, EvaluateJavaScript, OpenExternally,
+      // JavaScriptResult, ProgressChanged and DownloadRequested were added.
+      srcCompVersion = 12;
+    }
     return srcCompVersion;
   }
 

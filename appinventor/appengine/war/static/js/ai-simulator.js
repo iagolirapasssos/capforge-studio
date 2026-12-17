@@ -799,6 +799,7 @@
         var url = p.HomeUrl || p.Url || '';
         if (url && el.getAttribute('data-url') !== url) {
           el.setAttribute('data-url', url);
+          el.removeAttribute('srcdoc');
           el.src = /^https?:/.test(url) ? url : 'about:blank';
         }
         break;
@@ -1677,6 +1678,17 @@
       case 'ListPicker.Open': openPicker(c); return undefined;
       case 'WebViewer.GoToUrl': setProperty(st, c, 'HomeUrl', str(a[0])); return undefined;
       case 'WebViewer.GoHome': return undefined;
+      case 'WebViewer.LoadHtml':
+        if (c.el) { c.el.removeAttribute('src'); c.el.setAttribute('data-url', ''); c.el.srcdoc = str(a[0]); }
+        fire(c, 'PageLoaded', ['']);
+        return undefined;
+      case 'WebViewer.OpenExternally':
+        if (/^(https?|mailto|tel):/i.test(str(a[0]))) window.open(str(a[0]), '_blank', 'noopener');
+        return undefined;
+      case 'WebViewer.EvaluateJavaScript':
+        // The page runs in a sandboxed frame, so its result can't be read here.
+        fire(c, 'JavaScriptResult', ['']);
+        return undefined;
       case 'Form.HideKeyboard': if (document.activeElement) document.activeElement.blur(); return undefined;
     }
     log(fmt(T.unsupportedMethod, type, method), true);

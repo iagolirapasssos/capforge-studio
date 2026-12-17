@@ -648,7 +648,9 @@ public class YaVersion {
   // - BLOCKS_LANGUAGE_VERSION was incremented to 41.
   // For YOUNG_ANDROID_VERSION 241:
   // - TINYWEBDB_COMPONENT_VERSION was incremented to 3.
-  public static final int YOUNG_ANDROID_VERSION = 241;
+  // For YOUNG_ANDROID_VERSION 242:
+  // - WEBVIEWER_COMPONENT_VERSION was incremented to 12.
+  public static final int YOUNG_ANDROID_VERSION = 242;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1810,7 +1812,11 @@ public class YaVersion {
   // Form WEBVIEWER_COMPONENT_VERSION 11:
   // - Added the UsesCamera property
   // - Added the UsesMicrophone property
-  public static final int WEBVIEWER_COMPONENT_VERSION = 11;
+  // For WEBVIEWER_COMPONENT_VERSION 12 (CapForge Studio):
+  // - Added OpenExternalLinks, ZoomEnabled and UserAgent properties
+  // - Added LoadHtml, EvaluateJavaScript, and OpenExternally methods
+  // - Added JavaScriptResult, ProgressChanged and DownloadRequested events
+  public static final int WEBVIEWER_COMPONENT_VERSION = 12;
 
   // For MEDIASTORE_COMPONENT_VERSION 1:
   // - Initial Version.
