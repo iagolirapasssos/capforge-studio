@@ -1,0 +1,19 @@
+name: Billing check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [capforge-billing]
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve the newest Play Billing Library
+        run: |
+          set -euo pipefail
+          python3 appinventor/lib/admob/resolve.py raw com.android.billingclient:billing:latest
+          for f in raw/*.aar; do echo "===== $(basename $f)"; unzip -p "$f" AndroidManifest.xml | grep -v '^\s*$' || true; done
+          ls -la raw
+          ls appinventor/lib/android/support/ | grep -E "core|kotlin|annotation|collection|lifecycle|play|gms|tasks|basement" || true
