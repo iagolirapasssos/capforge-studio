@@ -1,5 +1,5 @@
-# Activities, services, receivers and providers that the AdMob and InAppBilling
-# components add
+# Activities, services, receivers and providers that the AdMob, InAppBilling and
+# Computer Vision components add
 # to the app's manifest. prepare.py stops the build when a new SDK declares one
 # that is not listed here, so that it can be added to the components first.
 com.google.android.gms.ads.AdActivity
@@ -27,5 +27,7 @@ com.android.billingclient.api.ProxyBillingActivityV2
 com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
 com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService
 com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver
+com.google.mlkit.common.internal.MlKitComponentDiscoveryService
+com.google.mlkit.common.internal.MlKitInitProvider
 # Left out on purpose: it only installs speed-up profiles sent over adb.
 androidx.profileinstaller.ProfileInstallReceiver

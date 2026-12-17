@@ -1500,6 +1500,14 @@ public class YaVersion {
   public static final int BOTTOMSHEETMENU_COMPONENT_VERSION = 1;
   public static final int SIDEMENU_COMPONENT_VERSION = 1;
 
+  // For TEXTRECOGNIZER, FACEDETECTOR, BARCODEDETECTOR and IMAGELABELER_COMPONENT_VERSION:
+  // Initial version (CapForge Studio), Computer Vision category: Google ML Kit on Android,
+  // Apple Vision on iOS, everything on the phone.
+  public static final int TEXTRECOGNIZER_COMPONENT_VERSION = 1;
+  public static final int FACEDETECTOR_COMPONENT_VERSION = 1;
+  public static final int BARCODEDETECTOR_COMPONENT_VERSION = 1;
+  public static final int IMAGELABELER_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

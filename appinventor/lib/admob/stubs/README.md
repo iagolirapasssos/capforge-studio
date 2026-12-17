@@ -7,3 +7,8 @@ signature that drifts from the newest SDK fails there.
 
 The `com/android/billingclient/api` folder does the same for the Play Billing
 Library that the InAppBilling component calls (`../fetch-admob.sh billing`).
+
+The `com/google/mlkit` and `com/google/android/gms/tasks` folders do the same for
+Google ML Kit, which the Computer Vision components call
+(`../fetch-admob.sh vision`). The "Vision check" workflow compiles the vision
+bridge against the real ML Kit.

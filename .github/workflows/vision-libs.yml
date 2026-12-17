@@ -22,18 +22,17 @@ jobs:
 
       - name: Fetch the newest ML Kit
         run: |
-          set -uo pipefail
+          set -euo pipefail
           ADMOB_OUT=$RUNNER_TEMP/vision-only SHOW_MANIFESTS=1 bash appinventor/lib/admob/fetch-admob.sh vision
-          echo "exit=$?"
-          cat $RUNNER_TEMP/vision-only/LIST.txt || true
+          cat $RUNNER_TEMP/vision-only/SDKS.txt
 
       - name: Show the API
         run: |
           set -uo pipefail
           W=$RUNNER_TEMP/sig; mkdir -p $W/cp
-          cd $RUNNER_TEMP/vision-only/raw
-          for f in *.aar; do unzip -q -o -p "$f" classes.jar > "$W/cp/${f%.aar}.jar" 2>/dev/null || true; done
-          cp *.jar $W/cp/ 2>/dev/null || true
+          cd $RUNNER_TEMP/vision-only
+          for f in ads-*.aar; do unzip -q -o -p "$f" classes.jar > "$W/cp/${f%.aar}.jar" 2>/dev/null || true; done
+          cp ads-*.jar $W/cp/ 2>/dev/null || true
           CP="$GITHUB_WORKSPACE/appinventor/lib/android/android-36/android.jar:$(ls $W/cp/*.jar | tr '\n' ':')"
           for c in com.google.mlkit.vision.common.InputImage \
               com.google.mlkit.vision.text.TextRecognition com.google.mlkit.vision.text.TextRecognizer \
@@ -47,7 +46,92 @@ jobs:
               com.google.android.gms.tasks.Task; do
             echo "== $c"; javap -cp "$CP" "$c" | grep -E "public" | head -40
           done
-          for f in *.aar; do
+          for f in ads-*.aar; do
             n=$(unzip -Z1 "$f" | grep -c '^jni/' || true); a=$(unzip -Z1 "$f" | grep -c '^assets/' || true)
             echo "$f jni=$n assets=$a"
           done
+          SRC=$GITHUB_WORKSPACE/appinventor/components/src/com/google/appinventor/components/runtime/vision
+          mkdir -p $W/out
+          javac -Xlint:deprecation -d $W/out -cp "$CP" $SRC/*.java
+          echo "The vision bridge compiles against ML Kit"
+
+      - name: Fetch ML Kit for the build
+        run: bash appinventor/lib/admob/fetch-admob.sh vision && cat appinventor/lib/admob/aars/SDKS.txt
+
+      - name: Build the build server
+        working-directory: appinventor/buildserver
+        run: ant BuildServer
+
+      - name: Build the test app
+        run: |
+          set -euo pipefail
+          export CAPFORGE_ADMOB_DIR="$GITHUB_WORKSPACE/appinventor/lib/admob/aars"
+          pip install -q qrcode pillow
+          T=appinventor/lib/admob/test/VisionTest
+          mkdir -p $T/assets out dex
+          python3 .github/vision-picture.py $T/assets/vision.png
+          (cd $T && zip -qrD "$RUNNER_TEMP/VisionTest.aia" .)
+          java -Xmx5g -cp "appinventor/buildserver/build/run/lib/*" com.google.appinventor.buildserver.Main \
+            --inputZipFile "$RUNNER_TEMP/VisionTest.aia" --userName test@capforge --outputDir out \
+            --dexCacheDir dex --ext apk 2>&1 | tee build.log
+          ls out/*.apk
+
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          APK=$(ls out/*.apk | head -1)
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          $AAPT dump xmltree "$APK" AndroidManifest.xml > manifest.txt
+          for want in MlKitComponentDiscoveryService MlKitInitProvider TextRegistrar FaceRegistrar \
+              BarcodeRegistrar BundledLabelRegistrar com.google.android.gms.version; do
+            grep -q -- "$want" manifest.txt || { echo "::error::$want is missing from the manifest"; exit 1; }
+          done
+          unzip -Z1 "$APK" | grep -E '^lib/' | head -20
+          unzip -Z1 "$APK" | grep -E '^assets/' | grep -v vision.png | head -20
+          found=0
+          for d in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+            unzip -p "$APK" "$d" | grep -aq 'Lcom/google/mlkit/vision/common/InputImage;' && found=1
+          done
+          [ $found = 1 ] || { echo "::error::The ML Kit classes are not in the APK"; exit 1; }
+          ls -la "$APK"
+          echo "APK ok: ML Kit is in place"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visiontest-apk
+          path: |
+            out/*.apk
+            build.log
+            manifest.txt
+          retention-days: 7
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: visiontest-apk, path: apk}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the test app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash .github/vision-emulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vision-emulator-log
+          path: |
+            logcat.txt
+            screen.png
+          retention-days: 7

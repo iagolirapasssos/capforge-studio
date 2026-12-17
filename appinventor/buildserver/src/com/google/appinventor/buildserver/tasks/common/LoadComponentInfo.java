@@ -347,7 +347,8 @@ public class LoadComponentInfo implements CommonTask {
       boolean any = false;
       for (String marker : new String[] {
           com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER,
-          com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER}) {
+          com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER,
+          com.google.appinventor.buildserver.util.AdMobSdkFiles.VISION_MARKER}) {
         if (!libs.remove(marker)) {
           continue;
         }
@@ -371,11 +372,17 @@ public class LoadComponentInfo implements CommonTask {
           adsWithoutSdk.add(entry.getKey());
           continue;
         }
-        boolean billing = com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER
-            .equals(missing);
-        context.getReporter().error("This app uses " + (billing
-            ? "In App Billing, but the Google Play Billing Library" : "AdMob ads, but the "
-            + "Google Mobile Ads SDK") + " was not downloaded for this build. Run the CapForge "
+        String what;
+        if (com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER.equals(missing)) {
+          what = "In App Billing, but the Google Play Billing Library";
+        } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.VISION_MARKER
+            .equals(missing)) {
+          what = "Computer Vision components, but Google ML Kit";
+        } else {
+          what = "AdMob ads, but the Google Mobile Ads SDK";
+        }
+        context.getReporter().error("This app uses " + what
+            + " was not downloaded for this build. Run the CapForge "
             + "build workflow again; it downloads the library when the app has the component.",
             true);
         return false;
@@ -410,7 +417,7 @@ public class LoadComponentInfo implements CommonTask {
     for (Map<String, Set<String>> map : maps) {
       map.keySet().removeAll(adsWithoutSdk);
     }
-    context.getReporter().log("Ad and billing components left out of the Companion: " + adsWithoutSdk.size());
+    context.getReporter().log("Ad, billing and vision components left out of the Companion: " + adsWithoutSdk.size());
   }
 
   private boolean generateNativeLibNames() {

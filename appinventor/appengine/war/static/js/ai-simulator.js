@@ -34,7 +34,8 @@
       unsupportedMethod: 'O método %s.%s ainda não roda no simulador.',
       runtimeError: 'Erro ao rodar os blocos: %s',
       loopLimit: 'Um laço passou de 100 mil repetições e foi interrompido.',
-      ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.'
+      ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.',
+      vision: 'A visão computacional roda no app compilado (APK, AAB ou IPA), não no simulador.'
     },
     es: {
       title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', warnings: 'Avisos',
@@ -47,7 +48,8 @@
       unsupportedMethod: 'El método %s.%s todavía no funciona en el simulador.',
       runtimeError: 'Error al ejecutar los bloques: %s',
       loopLimit: 'Un bucle superó 100 mil repeticiones y se detuvo.',
-      ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.'
+      ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.',
+      vision: 'La visión artificial funciona en la app compilada (APK, AAB o IPA), no en el simulador.'
     },
     en: {
       title: 'Web simulator', screen: 'Screen', restart: 'Restart', warnings: 'Notes',
@@ -60,7 +62,8 @@
       unsupportedMethod: 'The %s.%s method does not run in the simulator yet.',
       runtimeError: 'Error while running the blocks: %s',
       loopLimit: 'A loop went past 100,000 repetitions and was stopped.',
-      ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.'
+      ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.',
+      vision: 'Computer Vision runs in the built app (APK, AAB or IPA), not in the simulator.'
     }
   }[LANG];
   function fmt(s) {
@@ -353,7 +356,9 @@
     ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
-    OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
+    OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
+    TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
+  var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
 
   function buildUi(st, form) {
@@ -979,7 +984,9 @@
     'Canvas.Touched': ['x', 'y', 'touchedAnySprite'],
     'Canvas.Dragged': ['startX', 'startY', 'prevX', 'prevY', 'currentX', 'currentY', 'draggedAnySprite'],
     'Button.TouchDown': [], 'Button.TouchUp': [], 'ListPicker.TouchDown': [], 'ListPicker.TouchUp': [],
-    Collision: ['spriteA', 'spriteB'], HitEdge: ['sprite', 'edge']
+    Collision: ['spriteA', 'spriteB'], HitEdge: ['sprite', 'edge'],
+    'TextRecognizer.ErrorOccurred': ['message'], 'FaceDetector.ErrorOccurred': ['message'],
+    'BarcodeDetector.ErrorOccurred': ['message'], 'ImageLabeler.ErrorOccurred': ['message']
   };
 
   function fire(c, event, args) {
@@ -1593,6 +1600,12 @@
     else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
+    else if (VISION[c.type]) {
+      // ML Kit and Apple Vision run only in the built app.
+      toast(T.vision);
+      fire(c, 'ErrorOccurred', [T.vision]);
+      return undefined;
+    }
     if (special !== null) return special;
     switch (type + '.' + method) {
       case 'Notifier.ShowAlert': toast(str(a[0])); return undefined;

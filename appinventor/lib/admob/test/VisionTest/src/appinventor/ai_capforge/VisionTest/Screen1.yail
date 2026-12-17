@@ -1,0 +1,68 @@
+#|
+$Source $Yail
+|#
+
+(define-form appinventor.ai_capforge.VisionTest.Screen1 Screen1 #t)
+(require <com.google.youngandroid.runtime>)
+
+;;; Screen1
+
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AppName "VisionTest" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "Vision test" 'text)
+)
+
+(define-event Screen1 Initialize()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_VISION start") '(text))(call-component-method 'TextRecognizer1 'Recognize (*list-for-runtime* "vision.png") '(text))(call-component-method 'FaceDetector1 'Detect (*list-for-runtime* "vision.png") '(text))(call-component-method 'BarcodeDetector1 'Detect (*list-for-runtime* "vision.png") '(text))(call-component-method 'ImageLabeler1 'Label (*list-for-runtime* "vision.png") '(text)))
+
+;;; Label1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Label Label1
+(set-and-coerce-property! 'Label1 'Text "Vision test" 'text)
+)
+
+;;; TextRecognizer1
+
+(add-component Screen1 com.google.appinventor.components.runtime.TextRecognizer TextRecognizer1
+)
+
+(define-event TextRecognizer1 TextRecognized($text $blocks)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION text " (lexical-value $text)) '(text text) "join")) '(text)))
+(define-event TextRecognizer1 ErrorOccurred($message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION error text " (lexical-value $message)) '(text text) "join")) '(text)))
+
+;;; FaceDetector1
+
+(add-component Screen1 com.google.appinventor.components.runtime.FaceDetector FaceDetector1
+)
+
+(define-event FaceDetector1 FacesDetected($count $faces)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION faces " (lexical-value $count)) '(text text) "join")) '(text)))
+(define-event FaceDetector1 ErrorOccurred($message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION error faces " (lexical-value $message)) '(text text) "join")) '(text)))
+
+;;; BarcodeDetector1
+
+(add-component Screen1 com.google.appinventor.components.runtime.BarcodeDetector BarcodeDetector1
+)
+
+(define-event BarcodeDetector1 BarcodesDetected($values $formats $codes)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION codes " (lexical-value $values) " " (lexical-value $formats)) '(text text text text) "join")) '(text)))
+(define-event BarcodeDetector1 ErrorOccurred($message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION error codes " (lexical-value $message)) '(text text) "join")) '(text)))
+
+;;; ImageLabeler1
+
+(add-component Screen1 com.google.appinventor.components.runtime.ImageLabeler ImageLabeler1
+)
+
+(define-event ImageLabeler1 LabelsReceived($labels $confidences)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION labels " (lexical-value $labels)) '(text text) "join")) '(text)))
+(define-event ImageLabeler1 ErrorOccurred($message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (call-yail-primitive string-append (*list-for-runtime* "CAPFORGE_VISION error labels " (lexical-value $message)) '(text text) "join")) '(text)))
+
+;;; Notifier1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Notifier Notifier1
+)
+
+(init-runtime)

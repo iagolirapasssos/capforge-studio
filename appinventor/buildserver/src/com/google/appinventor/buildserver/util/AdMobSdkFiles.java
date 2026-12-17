@@ -33,10 +33,13 @@ public final class AdMobSdkFiles {
   public static final String MARKER = "ads-sdk";
   /** Marker of the InAppBilling component, for the Play Billing Library. */
   public static final String BILLING_MARKER = "billing-sdk";
+  /** Marker of the Computer Vision components, for Google ML Kit. */
+  public static final String VISION_MARKER = "vision-sdk";
   public static final String PREFIX = "ads-";
   /** Main artifact that each marker needs in the download. */
   public static final String ADS_ARTIFACT = "play-services-ads";
   public static final String BILLING_ARTIFACT = "billing";
+  public static final String VISION_ARTIFACT = "text-recognition";
 
   private AdMobSdkFiles() {
   }
@@ -123,6 +126,9 @@ public final class AdMobSdkFiles {
     }
     if (BILLING_MARKER.equals(marker)) {
       return BILLING_ARTIFACT;
+    }
+    if (VISION_MARKER.equals(marker)) {
+      return VISION_ARTIFACT;
     }
     return null;
   }

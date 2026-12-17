@@ -33,7 +33,7 @@ public class YoungAndroidPalettePanel extends AbstractPalettePanel<SimpleCompone
    * Creates a new component palette panel.
    */
   public YoungAndroidPalettePanel(YaFormEditor editor) {
-    super(editor, new YoungAndroidComponentFactory(editor), ComponentCategory.USERINTERFACE, ComponentCategory.LAYOUT, ComponentCategory.MENUS, ComponentCategory.MEDIA,
+    super(editor, new YoungAndroidComponentFactory(editor), ComponentCategory.USERINTERFACE, ComponentCategory.LAYOUT, ComponentCategory.MENUS, ComponentCategory.MEDIA, ComponentCategory.COMPUTERVISION,
         ComponentCategory.ANIMATION, ComponentCategory.MAPS, ComponentCategory.SENSORS, ComponentCategory.SOCIAL, ComponentCategory.STORAGE,
         ComponentCategory.CONNECTIVITY, ComponentCategory.ADS, ComponentCategory.PAYMENTS, ComponentCategory.LEGOMINDSTORMS, ComponentCategory.EXPERIMENTAL, ComponentCategory.EXTENSION, ComponentCategory.INTERNAL);
 
