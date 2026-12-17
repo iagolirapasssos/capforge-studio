@@ -1910,6 +1910,8 @@ Blockly.Versioning.AllUpgradeMaps =
     5: "noUpgrade",
     // Added GetModels and GetProviders methods with GotModels and GotProviders events
     6: "noUpgrade",
+    // ChatBot became visible and calls the providers directly; Token was removed
+    7: "noUpgrade",
   }, // End ChatBot upgraders
 
   "CheckBox": {

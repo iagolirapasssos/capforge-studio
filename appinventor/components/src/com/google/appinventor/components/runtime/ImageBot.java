@@ -56,7 +56,7 @@ import java.io.IOException;
     version = YaVersion.IMAGEBOT_COMPONENT_VERSION,
     iconName = "images/paintpalette.png",
     nonVisible = true,
-    category = ComponentCategory.EXPERIMENTAL,
+    category = ComponentCategory.ARTIFICIALINTELLIGENCE,
     androidMinSdk = 9
 )
 @UsesPermissions(permissionNames = "android.permission.INTERNET")

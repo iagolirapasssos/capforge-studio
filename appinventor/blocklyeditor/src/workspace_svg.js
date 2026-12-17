@@ -352,6 +352,31 @@ Blockly.WorkspaceSvg.prototype.getAssetList = function() {
 }
 
 /**
+ * CapForge Studio: the ChatBot calls each AI provider directly, so the list of
+ * providers and models is fixed here instead of being fetched from a proxy.
+ */
+Blockly.WorkspaceSvg.CHATBOT_INFO_ = (function() {
+  var labels = {chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', deepseek: 'DeepSeek'};
+  var models = [
+    ['chatgpt', 'gpt-6.3-astra'], ['chatgpt', 'gpt-6-luna'], ['chatgpt', 'gpt-5.6-luna'],
+    ['claude', 'claude-opus-5-5'], ['claude', 'claude-sonnet-5-5'],
+    ['claude', 'claude-haiku-5-5'], ['claude', 'claude-fable-5-2'],
+    ['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.6-flash'],
+    ['gemini', 'gemini-3.1-pro-preview'], ['gemini', 'gemini-3.5-flash-lite'],
+    ['deepseek', 'deepseek-flash'], ['deepseek', 'deepseek-v4-pro']];
+  var info = {provider: ['chatgpt', 'claude', 'gemini', 'deepseek'], model: {}};
+  for (var i = 0; i < models.length; i++) {
+    info.model[labels[models[i][0]] + ': ' + models[i][1]] = models[i][1];
+  }
+  return info;
+})();
+try {
+  top.chatproxyinfo = Blockly.WorkspaceSvg.CHATBOT_INFO_;
+} catch (e) {
+  // A cross-origin parent; the getters below fall back to the fixed list.
+}
+
+/**
  * Returns the list of provider/models tracked by the workspace.
  * @return {!Array<string>} The list of asset names.
  */
@@ -359,10 +384,7 @@ Blockly.WorkspaceSvg.prototype.getProviderModelList = function() {
   if (this.targetWorkspace) {
     return this.targetWorkspace.getProviderModelList();
   }
-  if(!top.chatproxyinfo) {      // This will happen if the proxy server doesn't respond
-    return [];
-  }
-  var model_object_list = top.chatproxyinfo["model"];
+  var model_object_list = Blockly.WorkspaceSvg.CHATBOT_INFO_["model"];
   if (model_object_list) {
     return Object.keys(model_object_list);
   }
@@ -377,10 +399,7 @@ Blockly.WorkspaceSvg.prototype.getProviderList = function() {
   if (this.targetWorkspace) {
     return this.targetWorkspace.getProviderList();
   }
-  if(!top.chatproxyinfo) {      // This will happen if the proxy server doesn't respond
-    return [];
-  }
-  var model_list = top.chatproxyinfo["provider"];
+  var model_list = Blockly.WorkspaceSvg.CHATBOT_INFO_["provider"];
   if (model_list) {
     return model_list;
   }

@@ -142,6 +142,7 @@ public class DocumentationGenerator extends ComponentProcessor {
         ComponentCategory.PAYMENTS,
         ComponentCategory.MENUS,
         ComponentCategory.COMPUTERVISION,
+        ComponentCategory.ARTIFICIALINTELLIGENCE,
         ComponentCategory.SENSORS,
         ComponentCategory.LEGOMINDSTORMS,
         //ComponentCategory.EXPERIMENTAL

@@ -35,7 +35,8 @@
       runtimeError: 'Erro ao rodar os blocos: %s',
       loopLimit: 'Um laço passou de 100 mil repetições e foi interrompido.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.',
-      vision: 'A visão computacional roda no app compilado (APK, AAB ou IPA), não no simulador.'
+      vision: 'A visão computacional roda no app compilado (APK, AAB ou IPA), não no simulador.',
+      chatImage: 'Imagens no ChatBot funcionam no app compilado (APK, AAB ou IPA), não no simulador.'
     },
     es: {
       title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', warnings: 'Avisos',
@@ -49,7 +50,8 @@
       runtimeError: 'Error al ejecutar los bloques: %s',
       loopLimit: 'Un bucle superó 100 mil repeticiones y se detuvo.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.',
-      vision: 'La visión artificial funciona en la app compilada (APK, AAB o IPA), no en el simulador.'
+      vision: 'La visión artificial funciona en la app compilada (APK, AAB o IPA), no en el simulador.',
+      chatImage: 'Las imágenes del ChatBot funcionan en la app compilada (APK, AAB o IPA), no en el simulador.'
     },
     en: {
       title: 'Web simulator', screen: 'Screen', restart: 'Restart', warnings: 'Notes',
@@ -63,7 +65,8 @@
       runtimeError: 'Error while running the blocks: %s',
       loopLimit: 'A loop went past 100,000 repetitions and was stopped.',
       ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.',
-      vision: 'Computer Vision runs in the built app (APK, AAB or IPA), not in the simulator.'
+      vision: 'Computer Vision runs in the built app (APK, AAB or IPA), not in the simulator.',
+      chatImage: 'ChatBot pictures work in the built app (APK, AAB or IPA), not in the simulator.'
     }
   }[LANG];
   function fmt(s) {
@@ -358,7 +361,7 @@
     Button: 1, Label: 1, TextBox: 1, PasswordTextBox: 1, EmailPicker: 1, CheckBox: 1, Switch: 1,
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
-    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1
+    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1, ChatBot: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
@@ -759,6 +762,30 @@
         el.className = 'c';
         el.style.cssText = 'display:flex;align-items:center;overflow-x:auto;width:100%;box-sizing:border-box';
         break;
+      case 'ChatBot':
+        el = document.createElement('div');
+        el.className = 'c';
+        el.style.cssText = 'display:flex;flex-direction:column;width:100%;min-height:220px;flex:1;box-sizing:border-box';
+        c.log = document.createElement('div');
+        c.log.style.cssText = 'flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px';
+        c.row = document.createElement('div');
+        c.row.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-top:1px solid rgba(100,116,139,.25)';
+        c.input = document.createElement('input');
+        c.input.className = 'tb';
+        c.input.style.cssText = 'flex:1;border-radius:20px;padding:8px 12px';
+        c.sendBtn = document.createElement('button');
+        c.sendBtn.className = 'btn';
+        c.sendBtn.style.borderRadius = '20px';
+        c.sendBtn.addEventListener('click', function() { chatSend(c); });
+        c.input.addEventListener('keydown', function(e) { if (e.key === 'Enter') chatSend(c); });
+        c.row.appendChild(c.input);
+        c.row.appendChild(c.sendBtn);
+        el.appendChild(c.log);
+        el.appendChild(c.row);
+        c.turns = [];
+        c.props.Busy = false;
+        c.props.Conversation = [];
+        break;
       case 'DropdownMenu':
         el = document.createElement('button');
         el.className = 'btn c';
@@ -774,6 +801,195 @@
         break;
     }
     c.el = el;
+  }
+
+  // ChatBot: the simulator calls the provider straight from the browser with the key.
+  var CHAT_MODELS = {
+    chatgpt: ['gpt-6.3-astra', 'gpt-6-luna', 'gpt-5.6-luna'],
+    claude: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'],
+    gemini: ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash-lite'],
+    deepseek: ['deepseek-flash', 'deepseek-v4-pro']
+  };
+  function chatProvider(c) {
+    var p = String(c.props.Provider || 'chatgpt').toLowerCase().trim();
+    if (p === 'openai' || p === 'gpt' || !p) return 'chatgpt';
+    if (p === 'anthropic') return 'claude';
+    if (p === 'google') return 'gemini';
+    return p;
+  }
+  function chatColor(v, d) { var x = parseColor(v); return css(x === null ? (d | 0) : x); }
+  function chatBubble(c, text, fromUser) {
+    var p = c.props, row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:' + (fromUser ? 'flex-end' : 'flex-start');
+    var b = document.createElement('div');
+    b.style.cssText = 'max-width:78%;padding:8px 12px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;' +
+        (fromUser ? 'border-bottom-right-radius:4px' : 'border-bottom-left-radius:4px') +
+        ';font-size:' + (p.FontSize ? num(p.FontSize) : 15) + 'px;background:' +
+        (fromUser ? chatColor(p.UserBubbleColor, 0xFF4F46E5) : chatColor(p.BotBubbleColor, 0xFFF1F5F9)) +
+        ';color:' + (fromUser ? chatColor(p.UserTextColor, 0xFFFFFFFF) : chatColor(p.BotTextColor, 0xFF0F172A));
+    b.textContent = str(text);
+    row.appendChild(b);
+    c.log.appendChild(row);
+    c.log.scrollTop = c.log.scrollHeight;
+    return row;
+  }
+  function renderChat(c) {
+    var p = c.props;
+    c.el.style.background = chatColor(p.BackgroundColor, 0xFFFFFFFF);
+    c.input.placeholder = p.Hint === undefined ? 'Type a message' : str(p.Hint);
+    c.sendBtn.textContent = p.SendButtonText === undefined ? 'Send' : str(p.SendButtonText);
+    c.sendBtn.style.background = chatColor(p.UserBubbleColor, 0xFF4F46E5);
+    c.sendBtn.style.color = chatColor(p.UserTextColor, 0xFFFFFFFF);
+    c.row.style.display = p.ShowInput === undefined || bool(p.ShowInput) ? 'flex' : 'none';
+    c.log.innerHTML = '';
+    if (!c.turns.length && p.WelcomeMessage) chatBubble(c, p.WelcomeMessage, false);
+    c.turns.forEach(function(t) { chatBubble(c, t.text, t.fromUser); });
+  }
+  function chatSend(c) {
+    var text = c.input.value.trim();
+    if (!text || c.props.Busy) return;
+    c.input.value = '';
+    fire(c, 'MessageSent', [text]);
+    chatAsk(c, text);
+  }
+  function chatRequest(c, provider, model, key, system, history, q) {
+    var base = String(c.props.ServiceURL || 'DEFAULT').trim();
+    var custom = base && base !== 'DEFAULT' ? base.replace(/\/+$/, '') : '';
+    var url, headers = {'Content-Type': 'application/json'}, body, read;
+    if (provider === 'claude') {
+      url = (custom || 'https://api.anthropic.com') + '/v1/messages';
+      headers['x-api-key'] = key;
+      headers['anthropic-version'] = '2026-10-21';
+      headers['anthropic-dangerous-direct-browser-access'] = 'true';
+      body = {model: model, max_tokens: 8192, messages: history.map(function(t) {
+        return {role: t.fromUser ? 'user' : 'assistant', content: [{type: 'text', text: t.text}]};
+      }).concat([{role: 'user', content: [{type: 'text', text: q}]}])};
+      if (system) body.system = system;
+      if (/^claude-(opus-5-5|sonnet-5-5|fable-5)/.test(model)) {
+        body.fallbacks = 'default';
+        headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
+      }
+      read = function(r) {
+        var out = (r.content || []).filter(function(x) { return x.type === 'text'; })
+            .map(function(x) { return x.text; }).join('');
+        if (!out && r.stop_reason === 'refusal') throw new Error((r.stop_details && r.stop_details.explanation) || 'Claude declined this request.');
+        return out;
+      };
+    } else if (provider === 'gemini') {
+      url = (custom || 'https://generativelanguage.googleapis.com') + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+      headers['x-goog-api-key'] = key;
+      body = {contents: history.map(function(t) {
+        return {role: t.fromUser ? 'user' : 'model', parts: [{text: t.text}]};
+      }).concat([{role: 'user', parts: [{text: q}]}])};
+      if (system) body.systemInstruction = {parts: [{text: system}]};
+      read = function(r) {
+        var cand = (r.candidates || [])[0];
+        if (!cand) throw new Error(r.promptFeedback ? 'Gemini blocked the request: ' + r.promptFeedback.blockReason : 'Gemini sent no answer.');
+        return ((cand.content && cand.content.parts) || []).filter(function(x) { return !x.thought; })
+            .map(function(x) { return x.text || ''; }).join('');
+      };
+    } else if (provider === 'deepseek') {
+      url = (custom || 'https://api.deepseek.com') + '/chat/completions';
+      headers.Authorization = 'Bearer ' + key;
+      var msgs = system ? [{role: 'system', content: system}] : [];
+      body = {model: model, messages: msgs.concat(history.map(function(t) {
+        return {role: t.fromUser ? 'user' : 'assistant', content: t.text};
+      })).concat([{role: 'user', content: q}])};
+      read = function(r) { return ((r.choices || [])[0] || {message: {}}).message.content || ''; };
+    } else {
+      url = (custom || 'https://api.openai.com') + '/v1/responses';
+      headers.Authorization = 'Bearer ' + key;
+      body = {model: model, store: false, input: history.map(function(t) {
+        return {role: t.fromUser ? 'user' : 'assistant', content: [{type: t.fromUser ? 'input_text' : 'output_text', text: t.text}]};
+      }).concat([{role: 'user', content: [{type: 'input_text', text: q}]}])};
+      if (system) body.instructions = system;
+      read = function(r) {
+        if (r.output_text) return r.output_text;
+        var out = '';
+        (r.output || []).forEach(function(item) {
+          if (item.type !== 'message') return;
+          (item.content || []).forEach(function(part) {
+            if (part.type === 'output_text') out += part.text;
+            else if (part.type === 'refusal') throw new Error(part.refusal || 'The request was refused.');
+          });
+        });
+        return out;
+      };
+    }
+    return fetch(url, {method: 'POST', headers: headers, body: JSON.stringify(body)}).then(function(res) {
+      return res.text().then(function(text) {
+        var data = {};
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!res.ok) {
+          var msg = (data.error && (data.error.message || data.error)) || text;
+          var err = new Error(String(msg).substring(0, 500));
+          err.code = res.status;
+          throw err;
+        }
+        return read(data);
+      });
+    });
+  }
+  function chatAsk(c, q) {
+    var p = c.props, provider = chatProvider(c);
+    var key = String(p.ApiKey || '').trim();
+    var models = CHAT_MODELS[provider] || CHAT_MODELS.chatgpt;
+    var model = String(p.Model || '').trim() || models[0];
+    c.turns.push({fromUser: true, text: q});
+    if (!p.WelcomeMessage || c.turns.length > 1) renderChat(c); else chatBubble(c, q, true);
+    if (!key) {
+      c.turns.pop(); renderChat(c);
+      fire(c, 'ErrorOccurred', [401, 'Set the ApiKey property to your API key.']);
+      return;
+    }
+    var gen = c.gen = (c.gen || 0) + 1;
+    p.Busy = true;
+    var typing = chatBubble(c, '...', false);
+    chatRequest(c, provider, model, key, String(p.System || ''), c.turns.slice(0, -1).slice(-40), q).then(function(answer) {
+      if (gen !== c.gen) return;
+      p.Busy = false;
+      typing.remove();
+      c.turns.push({fromUser: false, text: answer});
+      if (c.turns.length > 40) c.turns.splice(0, c.turns.length - 40);
+      p.Conversation = c.turns.map(function(t) { return [t.fromUser ? 'user' : 'assistant', t.text]; });
+      chatBubble(c, answer, false);
+      fire(c, 'GotResponse', [answer]);
+    }, function(err) {
+      if (gen !== c.gen) return;
+      p.Busy = false;
+      typing.remove();
+      c.turns.pop();
+      renderChat(c);
+      fire(c, 'ErrorOccurred', [err.code || 0, err.message || String(err)]);
+    });
+  }
+  function chatMethod(c, method, a) {
+    switch (method) {
+      case 'Converse': chatAsk(c, str(a[0])); return undefined;
+      case 'Send': chatSend(c); return undefined;
+      case 'AddMessage':
+        c.turns.push({fromUser: bool(a[1]), text: str(a[0])});
+        renderChat(c);
+        return undefined;
+      case 'ResetConversation':
+        c.gen = (c.gen || 0) + 1;
+        c.turns = [];
+        c.props.Busy = false;
+        c.props.Conversation = [];
+        renderChat(c);
+        return undefined;
+      case 'GetProviders': fire(c, 'GotProviders', [['chatgpt', 'claude', 'gemini', 'deepseek']]); return undefined;
+      case 'GetModels': fire(c, 'GotModels', [(CHAT_MODELS[chatProvider(c)] || []).slice()]); return undefined;
+      case 'SuggestedModels': {
+        var pv = String(a[0] || '').toLowerCase();
+        return (CHAT_MODELS[pv === 'openai' ? 'chatgpt' : pv === 'anthropic' ? 'claude' : pv === 'google' ? 'gemini' : pv] || CHAT_MODELS.chatgpt).slice();
+      }
+      case 'ConverseWithImage': case 'CreateImage':
+        toast(T.chatImage);
+        fire(c, 'ErrorOccurred', [0, T.chatImage]);
+        return undefined;
+    }
+    return null;
   }
 
   function renderMenuBar(c) {
@@ -935,6 +1151,9 @@
         break;
       case 'MenuBar':
         renderMenuBar(c);
+        break;
+      case 'ChatBot':
+        renderChat(c);
         break;
       case 'DropdownMenu':
         var dshow = p.ShowSelection === undefined || bool(p.ShowSelection);
@@ -1131,7 +1350,10 @@
     'Button.TouchDown': [], 'Button.TouchUp': [], 'ListPicker.TouchDown': [], 'ListPicker.TouchUp': [],
     Collision: ['spriteA', 'spriteB'], HitEdge: ['sprite', 'edge'],
     'TextRecognizer.ErrorOccurred': ['message'], 'FaceDetector.ErrorOccurred': ['message'],
-    'BarcodeDetector.ErrorOccurred': ['message'], 'ImageLabeler.ErrorOccurred': ['message']
+    'BarcodeDetector.ErrorOccurred': ['message'], 'ImageLabeler.ErrorOccurred': ['message'],
+    'ChatBot.GotResponse': ['responseText'], 'ChatBot.GotResponseWithImage': ['responseText', 'fileName'],
+    'ChatBot.MessageSent': ['text'], 'ChatBot.GotModels': ['models'], 'ChatBot.GotProviders': ['providers'],
+    'ChatBot.ErrorOccurred': ['responseCode', 'responseText']
   };
 
   function fire(c, event, args) {
@@ -1776,6 +1998,7 @@
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
+    else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
       toast(T.vision);

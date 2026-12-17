@@ -5540,6 +5540,13 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("")
   String chatBotExperimentalWarning();
 
+  @DefaultMessage("ChatBot talks to ChatGPT, Claude, Gemini or DeepSeek with your own API key.<br>" +
+    "1. Get a key from the provider you chose in Provider.<br>" +
+    "2. Paste it in ApiKey, or set it in the blocks.<br>" +
+    "Anyone who opens the app file can read the key, so use a key with a spending limit.")
+  @Description("Shown once when a ChatBot is added to the screen.")
+  String chatBotKeyWarning();
+
   @DefaultMessage("ImageBot is an experimental feature " +
     "which may change in the future. It''s usage may be restricted, " +
     "see <a href=\"https://appinv.us/imagebot\" target=\"_blank\">" +

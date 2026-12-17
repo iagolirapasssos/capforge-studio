@@ -956,6 +956,15 @@ public final class YoungAndroidFormUpgrader {
       // The GetModels and GetProviders methods with GotModels and GotProviders events were added
       srcCompVersion = 6;
     }
+    if (srcCompVersion < 7) {
+      // ChatBot became a visible chat window that calls the providers directly. The proxy
+      // Token is gone, and the old model names may no longer exist. Old apps used it as a
+      // hidden helper, so it stays hidden there.
+      componentProperties.remove("Token");
+      componentProperties.remove("Model");
+      componentProperties.put("Visible", new ClientJsonString("False"));
+      srcCompVersion = 7;
+    }
     return srcCompVersion;
   }
 

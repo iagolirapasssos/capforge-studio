@@ -62,6 +62,7 @@ public enum ComponentCategory {
   PAYMENTS("Payments"),
   MENUS("Menus"),
   COMPUTERVISION("Computer Vision"),
+  ARTIFICIALINTELLIGENCE("Artificial Intelligence"),
   LEGOMINDSTORMS("LEGO® MINDSTORMS®"),
   EXPERIMENTAL("Experimental"),
   EXTENSION("Extension"),
@@ -90,6 +91,7 @@ public enum ComponentCategory {
     DOC_MAP.put("Payments", "payments");
     DOC_MAP.put("Menus", "menus");
     DOC_MAP.put("Computer Vision", "computervision");
+    DOC_MAP.put("Artificial Intelligence", "artificialintelligence");
     DOC_MAP.put("LEGO® MINDSTORMS®", "legomindstorms");
     DOC_MAP.put("Experimental", "experimental");
     DOC_MAP.put("Extension", "extension");

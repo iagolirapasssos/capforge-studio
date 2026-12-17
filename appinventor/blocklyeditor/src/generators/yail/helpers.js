@@ -53,7 +53,12 @@ AI.Yail.forBlock['helpers_providermodel'] = function(block, generator) {
     return [AI.Yail.quote_(''), AI.Yail.ORDER_ATOMIC];
   }
   var fielddisplayvalue = field.getValue();
-  var fieldvalue = top.chatproxyinfo['model'][fielddisplayvalue];
+  var fieldvalue = Blockly.WorkspaceSvg.CHATBOT_INFO_['model'][fielddisplayvalue];
+  if (fieldvalue === undefined) {
+    // A model saved by an older version: keep the name after "Provider: ".
+    var text = String(fielddisplayvalue || '');
+    fieldvalue = text.indexOf(': ') >= 0 ? text.substring(text.lastIndexOf(': ') + 2) : text;
+  }
   return [AI.Yail.quote_(fieldvalue), AI.Yail.ORDER_ATOMIC];
 };
 

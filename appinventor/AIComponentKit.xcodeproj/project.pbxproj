@@ -246,6 +246,7 @@
 		06C791DB29511CDC00C1BB1B /* Chart2DDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C791DA29511CDC00C1BB1B /* Chart2DDataModel.swift */; };
 		06C8CE962A3B5EFA00C39EBC /* chat.pb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C8CE932A3B5EFA00C39EBC /* chat.pb.swift */; };
 		06C8CE982A3B5EFA00C39EBC /* ChatBot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */; };
+		9D44414F05483683C0649FF2 /* AiService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9386E415B29BF971466C494A /* AiService.swift */; };
 		06C94A391D99D10400341AAE /* EventDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C94A381D99D10400341AAE /* EventDispatcher.swift */; };
 		06D151901DC45E9700FC981E /* ErrorMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D1518F1DC45E9700FC981E /* ErrorMessages.swift */; };
 		06D1519B1DC4736800FC981E /* NSString_SHA1.h in Headers */ = {isa = PBXBuildFile; fileRef = 06D151991DC4736800FC981E /* NSString_SHA1.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -682,6 +683,7 @@
 		06C791DA29511CDC00C1BB1B /* Chart2DDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chart2DDataModel.swift; sourceTree = "<group>"; };
 		06C8CE932A3B5EFA00C39EBC /* chat.pb.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = chat.pb.swift; sourceTree = "<group>"; };
 		06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatBot.swift; sourceTree = "<group>"; };
+		9386E415B29BF971466C494A /* AiService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AiService.swift; sourceTree = "<group>"; };
 		06C94A381D99D10400341AAE /* EventDispatcher.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EventDispatcher.swift; sourceTree = "<group>"; };
 		06D1518F1DC45E9700FC981E /* ErrorMessages.swift */ = {isa = PBXFileReference; fileEncoding = 4; indentWidth = 2; lastKnownFileType = sourcecode.swift; path = ErrorMessages.swift; sourceTree = "<group>"; tabWidth = 2; };
 		06D151991DC4736800FC981E /* NSString_SHA1.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NSString_SHA1.h; sourceTree = "<group>"; };
@@ -1387,6 +1389,7 @@
 				06EC0A1D1D959CD4001CD8DC /* BarcodeScanner.swift */,
 				DE3F6B082080F72400A0BA69 /* Camera.swift */,
 				06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */,
+				9386E415B29BF971466C494A /* AiService.swift */,
 				15551DBF2F72E05F00091545 /* DataFileUtils.swift */,
 				068E0EB01DC251240086FFDA /* Clock.swift */,
 				15551DBD2F72DB4E00091545 /* DataFile.swift */,
@@ -2120,6 +2123,7 @@
 				060A83D51E004E1E00C6B7D9 /* JsonUtil.swift in Sources */,
 				DED1129F20E53D940051DEDC /* FeatureCollection.swift in Sources */,
 				06C8CE982A3B5EFA00C39EBC /* ChatBot.swift in Sources */,
+				9D44414F05483683C0649FF2 /* AiService.swift in Sources */,
 				06EF265A2998A94600D6093C /* ComponentUtil.swift in Sources */,
 				4618099D2A671448001854C4 /* MagneticFieldSensor.swift in Sources */,
 				043ACD8B20104F52002C74DD /* DatePicker.swift in Sources */,

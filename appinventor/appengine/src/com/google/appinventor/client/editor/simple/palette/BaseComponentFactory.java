@@ -115,9 +115,6 @@ public class BaseComponentFactory implements ComponentFactory {
       } else if (name.equals(MockTranslator.TYPE)) {
         return new MockTranslator(editor, name,
           getImageFromPath(componentDatabase.getIconName(name), null));
-      } else if (name.equals(MockChatBot.TYPE)) {
-        return new MockChatBot(editor, name,
-          getImageFromPath(componentDatabase.getIconName(name), null));
       } else if (name.equals(MockImageBot.TYPE)) {
         return new MockImageBot(editor, name,
           getImageFromPath(componentDatabase.getIconName(name), null));
@@ -223,6 +220,8 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockTrendline(editor);
     } else if (name.equals(MockMenuBar.TYPE)) {
       return new MockMenuBar(editor);
+    } else if (name.equals(MockChatBot.TYPE)) {
+      return new MockChatBot(editor);
     } else if (name.equals(MockDropdownMenu.TYPE)) {
       return new MockDropdownMenu(editor);
     } else {

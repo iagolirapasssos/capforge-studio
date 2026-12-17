@@ -652,7 +652,9 @@ public class YaVersion {
   // - WEBVIEWER_COMPONENT_VERSION was incremented to 12.
   // For YOUNG_ANDROID_VERSION 243:
   // - FIREBASE_COMPONENT_VERSION was incremented to 4.
-  public static final int YOUNG_ANDROID_VERSION = 243;
+  // For YOUNG_ANDROID_VERSION 244:
+  // - CHATBOT_COMPONENT_VERSION was incremented to 7.
+  public static final int YOUNG_ANDROID_VERSION = 244;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -977,7 +979,10 @@ public class YaVersion {
   // API.
   // For CHATBOT_COMPONENT_VERSION 6:
   // - Added GetModels and GetProviders methods with GotModels and GotProviders events
-  public static final int CHATBOT_COMPONENT_VERSION = 6;
+  // For CHATBOT_COMPONENT_VERSION 7:
+  // - ChatBot became a visible chat window that calls ChatGPT, Claude, Gemini or DeepSeek
+  //   directly with the app's own key. The Token property was removed.
+  public static final int CHATBOT_COMPONENT_VERSION = 7;
 
   // For CHECKBOX_COMPONENT_VERSION 2:
   // - The Value property was renamed to Checked.

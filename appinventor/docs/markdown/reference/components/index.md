@@ -18,7 +18,11 @@ Each component can have methods, events, and properties. Most properties can be 
 * [Social components](social.html)
 * [Storage components](storage.html)
 * [Connectivity components](connectivity.html)
+* [Ads components](ads.html)
+* [Payments components](payments.html)
+* [Menu components](menus.html)
+* [Computer Vision components](computervision.html)
+* [Artificial Intelligence components](artificialintelligence.html)
 * [LEGO® MINDSTORMS® components](legomindstorms.html)
-* [Experimental components](experimental.html)
 
 LEGO and MINDSTORMS are registered trademarks of the LEGO Group.
