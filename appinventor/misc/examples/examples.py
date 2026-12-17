@@ -443,3 +443,139 @@ ex('PhysicsPlayground', 'drawing', 'bubble_chart',
           call(*PW, 'SetVelocity', comp('Ball', 'Player'), num(0), num(0)),
           call(*PW, 'SetVelocity', comp('Ball', 'BigBall'), num(0), num(0)),
           call(*PW, 'SetVelocity', comp('Ball', 'BouncyBall'), num(0), num(0)))])
+
+# 28-31. In App Billing: the four ways to sell in an app. Products are created in the
+# Google Play Console with these IDs; purchases work in the app installed from Google Play.
+BILL = ('InAppBilling', 'InAppBilling1')
+NOTE = lambda key: call('Notifier', 'Notifier1', 'ShowAlert', T(key))
+ERR = event(*BILL, 'BillingError',
+            call('Notifier', 'Notifier1', 'ShowAlert', join(T('billingError'), text(' '), lget('message'))))
+CANCELED = event(*BILL, 'PurchaseCanceled', NOTE('purchaseCanceled'))
+PENDING = event(*BILL, 'PurchasePending', NOTE('purchasePending'))
+HELP = lambda: label('HelpLabel', '{{billingHelp}}', FontSize='12', Width=FILL, HasMargins='True')
+BIG = dict(FontSize='24', FontBold='True', Width=FILL, TextAlignment='1', HasMargins='True')
+
+
+def owns(var, product, *then):
+    """In a loop over purchases: runs then when var is a paid purchase of product."""
+    return if_(eq(lookup('ProductId', lget(var)), text(product)),
+               if_(eq(lookup('State', lget(var)), text('purchased')), list(then)))
+
+
+# 28. One-time purchase that stays (full version, remove ads)
+def unlock():
+    return [call('TinyDB', 'TinyDB1', 'StoreValue', text('fullVersion'), true()),
+            set_('Label', 'StatusLabel', 'Text', T('fullVersionOn')),
+            set_('Button', 'BuyButton', 'Enabled', false())]
+ex('FullVersion', 'payments', 'workspace_premium',
+   [label('StatusLabel', '{{freeVersion}}', **BIG),
+    btn('BuyButton', 'buyFullVersion', Width=FILL),
+    btn('RestoreButton', 'restorePurchases', Width=FILL),
+    HELP(), C(*BILL), C('TinyDB', 'TinyDB1'), C('Notifier', 'Notifier1')],
+   [event('Form', 'Screen1', 'Initialize',
+          if_(call('TinyDB', 'TinyDB1', 'GetValue', text('fullVersion'), false()), unlock()),
+          call(*BILL, 'Connect')),
+    event(*BILL, 'Connected', call(*BILL, 'RestorePurchases')),
+    event('Button', 'BuyButton', 'Click', call(*BILL, 'Buy', text('full_version'))),
+    event('Button', 'RestoreButton', 'Click', call(*BILL, 'RestorePurchases')),
+    event(*BILL, 'PurchaseCompleted', if_(eq(lget('productId'), text('full_version')), unlock())),
+    event(*BILL, 'PurchasesReceived',
+          for_each('purchase', lget('purchases'), owns('purchase', 'full_version', *unlock()))),
+    PENDING, CANCELED, ERR],
+   dict(AlignHorizontal='3'))
+
+# 29. Consumable purchase (coins, lives): consume it so it can be bought again
+ex('CoinShop', 'payments', 'paid',
+   [label('CoinsLabel', '0', FontSize='56', FontBold='True', Width=FILL, TextAlignment='1'),
+    label('CoinsCaption', '{{coins}}', Width=FILL, TextAlignment='1'),
+    btn('BuyButton', 'buyCoins', Width=FILL),
+    HELP(), C(*BILL), C('TinyDB', 'TinyDB1'), C('Notifier', 'Notifier1')],
+   [gdecl('coins', num(0)),
+    event('Form', 'Screen1', 'Initialize',
+          gset('coins', call('TinyDB', 'TinyDB1', 'GetValue', text('coins'), num(0))),
+          set_('Label', 'CoinsLabel', 'Text', gget('coins')),
+          call(*BILL, 'Connect')),
+    event(*BILL, 'Connected',
+          call(*BILL, 'QueryProducts', make_list(text('coins_100'))),
+          call(*BILL, 'RestorePurchases')),
+    event(*BILL, 'ProductsReceived',
+          for_each('product', lget('products'),
+                   set_('Button', 'BuyButton', 'Text',
+                        join(T('buyCoins'), text(' · '), lookup('Price', lget('product')))))),
+    event('Button', 'BuyButton', 'Click', call(*BILL, 'Buy', text('coins_100'))),
+    event(*BILL, 'PurchaseCompleted',
+          if_(eq(lget('productId'), text('coins_100')),
+              call(*BILL, 'Consume', lookup('PurchaseToken', lget('purchase'))))),
+    # A purchase that was paid but not consumed yet (the app closed in the middle).
+    event(*BILL, 'PurchasesReceived',
+          for_each('purchase', lget('purchases'),
+                   owns('purchase', 'coins_100',
+                        call(*BILL, 'Consume', lookup('PurchaseToken', lget('purchase')))))),
+    # The coins are given once Google Play confirms the consumption.
+    event(*BILL, 'PurchaseConsumed',
+          gset('coins', add(gget('coins'), num(100))),
+          call('TinyDB', 'TinyDB1', 'StoreValue', text('coins'), gget('coins')),
+          set_('Label', 'CoinsLabel', 'Text', gget('coins')),
+          NOTE('coinsAdded')),
+    PENDING, CANCELED, ERR],
+   dict(AlignHorizontal='3'))
+
+# 30. Subscription with a monthly and a yearly plan
+def plan_button(button, plan, key):
+    return if_(eq(lookup('BasePlanId', lget('offer')), text(plan)),
+               set_('Button', button, 'Text', join(T(key), text(' · '), lookup('Price', lget('offer')))))
+ex('PremiumSubscription', 'payments', 'card_membership',
+   [label('StatusLabel', '{{premiumOff}}', **BIG),
+    btn('MonthlyButton', 'subscribeMonthly', Width=FILL),
+    btn('YearlyButton', 'subscribeYearly', Width=FILL),
+    btn('ManageButton', 'manageSubscription', Width=FILL),
+    HELP(), C(*BILL), C('Notifier', 'Notifier1')],
+   [event('Form', 'Screen1', 'Initialize', call(*BILL, 'Connect')),
+    event(*BILL, 'Connected',
+          call(*BILL, 'QuerySubscriptions', make_list(text('premium'))),
+          call(*BILL, 'RestorePurchases')),
+    event(*BILL, 'ProductsReceived',
+          for_each('product', lget('products'),
+                   for_each('offer', lookup('Offers', lget('product'), empty_list()),
+                            plan_button('MonthlyButton', 'monthly', 'subscribeMonthly'),
+                            plan_button('YearlyButton', 'yearly', 'subscribeYearly')))),
+    event('Button', 'MonthlyButton', 'Click', call(*BILL, 'Subscribe', text('premium'), text('monthly'))),
+    event('Button', 'YearlyButton', 'Click', call(*BILL, 'Subscribe', text('premium'), text('yearly'))),
+    event('Button', 'ManageButton', 'Click', call(*BILL, 'OpenSubscriptionManagement', text('premium'))),
+    event(*BILL, 'PurchaseCompleted',
+          if_(eq(lget('productId'), text('premium')), set_('Label', 'StatusLabel', 'Text', T('premiumOn')))),
+    # Only an active subscription comes back here, so an expired one turns Premium off.
+    event(*BILL, 'PurchasesReceived',
+          set_('Label', 'StatusLabel', 'Text', T('premiumOff')),
+          for_each('purchase', lget('purchases'),
+                   owns('purchase', 'premium', set_('Label', 'StatusLabel', 'Text', T('premiumOn'))))),
+    PENDING, CANCELED, ERR],
+   dict(AlignHorizontal='3'))
+
+# 31. Restore purchases and acknowledge them by hand (AutoAcknowledge off)
+ex('PurchaseHistory', 'payments', 'receipt_long',
+   [btn('BuyButton', 'buyFullVersion', Width=FILL),
+    btn('RestoreButton', 'restorePurchases', Width=FILL),
+    C('ListView', 'PurchasesList', Width=FILL, Height=FILL),
+    HELP(), C(*BILL, AutoAcknowledge='False'), C('Notifier', 'Notifier1')],
+   [gdecl('rows', empty_list()),
+    event('Form', 'Screen1', 'Initialize', call(*BILL, 'Connect')),
+    event(*BILL, 'Connected', call(*BILL, 'RestorePurchases')),
+    event('Button', 'BuyButton', 'Click', call(*BILL, 'Buy', text('full_version'))),
+    event('Button', 'RestoreButton', 'Click', call(*BILL, 'RestorePurchases')),
+    event(*BILL, 'PurchaseCompleted',
+          call(*BILL, 'Acknowledge', lookup('PurchaseToken', lget('purchase'))),
+          call(*BILL, 'RestorePurchases')),
+    event(*BILL, 'PurchasesReceived',
+          gset('rows', empty_list()),
+          for_each('purchase', lget('purchases'),
+                   list_add(gget('rows'), join(lookup('ProductId', lget('purchase')), text(' · '),
+                                               lookup('State', lget('purchase')))),
+                   if_(eq(lookup('State', lget('purchase')), text('purchased')),
+                       if_(not_(lookup('Acknowledged', lget('purchase'), false())),
+                           call(*BILL, 'Acknowledge', lookup('PurchaseToken', lget('purchase')))))),
+          if_(cmp('EQ', list_length(gget('rows')), num(0)),
+              set_('ListView', 'PurchasesList', 'Elements', make_list(T('noPurchases'))),
+              set_('ListView', 'PurchasesList', 'Elements', gget('rows')))),
+    event(*BILL, 'PurchaseAcknowledged', NOTE('acknowledged')),
+    PENDING, CANCELED, ERR])

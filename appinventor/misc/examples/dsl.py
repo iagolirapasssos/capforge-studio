@@ -275,3 +275,13 @@ def comp(ctype, inst):
     return ('<block type="component_component_block" id="%s"><mutation component_type="%s" '
             'instance_name="%s"></mutation><field name="COMPONENT_SELECTOR">%s</field></block>'
             % (bid(), ctype, inst, inst))
+
+
+def for_each(var, lst, *body):
+    return ('<block type="controls_forEach" id="%s"><field name="VAR">%s</field><value name="LIST">%s</value>'
+            '<statement name="DO">%s</statement></block>' % (bid(), var, lst, _stmts(body)))
+
+
+def lookup(key, dct, notfound=None):
+    return ('<block type="dictionaries_lookup" id="%s">%s</block>'
+            % (bid(), _vals(['KEY', 'DICT', 'NOTFOUND'], [text(key), dct, notfound if notfound else text('')])))
