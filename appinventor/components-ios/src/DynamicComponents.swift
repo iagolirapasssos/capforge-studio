@@ -258,7 +258,7 @@ import UIKit
       if let list = class_copyPropertyList(c, &count) {
         for i in 0..<Int(count) {
           let key = String(cString: property_getName(list[i]))
-          let attrs = String(cString: property_getAttributes(list[i]) ?? "")
+          let attrs = property_getAttributes(list[i]).map { String(cString: $0) } ?? ""
           if let first = key.first, first.isUppercase, !attrs.contains(",R"),
              !keys.contains(key), key != "Width", key != "Height" {
             keys.append(key)
