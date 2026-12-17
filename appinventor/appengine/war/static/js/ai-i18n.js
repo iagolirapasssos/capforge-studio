@@ -8,8 +8,11 @@
 import { STRINGS } from './ai-strings.js';
 
 export function localeCode() {
-  const raw = new URLSearchParams(location.search).get('locale') || navigator.language || 'en';
-  const code = raw.replace('-', '_');
+  // App Inventor puts its language on <html lang> (see Ode.onModuleLoad); English
+  // has no ?locale=, so the browser's language is only the last resort.
+  const raw = new URLSearchParams(location.search).get('locale')
+    || document.documentElement.lang || navigator.language || 'en';
+  const code = raw.replace('-', '_') === 'default' ? 'en' : raw.replace('-', '_');
   if (/^zh/i.test(code)) {
     return /TW|HK|Hant/i.test(code) ? 'zh_TW' : 'zh_CN';
   }

@@ -715,6 +715,13 @@ public class Ode implements EntryPoint {
    */
   @Override
   public void onModuleLoad() {
+    // The browser-only dialogs (CapForge builds, extension editor, help) read the
+    // interface language from <html lang>, also when ?locale= is absent (English).
+    String uiLocale = com.google.gwt.i18n.client.LocaleInfo.getCurrentLocale().getLocaleName();
+    if (uiLocale == null || uiLocale.isEmpty() || "default".equals(uiLocale)) {
+      uiLocale = "en";
+    }
+    com.google.gwt.dom.client.Document.get().getDocumentElement().setLang(uiLocale.replace('_', '-'));
     // Handler for any otherwise unhandled exceptions
     GWT.setUncaughtExceptionHandler(new GWT.UncaughtExceptionHandler() {
       @Override
