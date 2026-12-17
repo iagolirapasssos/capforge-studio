@@ -79,7 +79,7 @@
   function drag(handle) {
     var sx, sy, ox, oy;
     handle.addEventListener('pointerdown', function (e) {
-      if (e.target.tagName === 'BUTTON') return;
+      if (e.target.closest && e.target.closest('button')) return;
       var r = box.getBoundingClientRect();
       sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
       box.classList.add('drag');
