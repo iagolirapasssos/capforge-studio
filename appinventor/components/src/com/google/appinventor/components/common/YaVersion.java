@@ -1491,6 +1491,13 @@ public class YaVersion {
   // Initial version (CapForge Studio), Google Play Billing Library 9.
   public static final int INAPPBILLING_COMPONENT_VERSION = 1;
 
+  // For OPTIONSMENU, POPUPMENU, BOTTOMSHEETMENU and SIDEMENU_COMPONENT_VERSION:
+  // Initial version (CapForge Studio), Menus category for Android and iOS.
+  public static final int OPTIONSMENU_COMPONENT_VERSION = 1;
+  public static final int POPUPMENU_COMPONENT_VERSION = 1;
+  public static final int BOTTOMSHEETMENU_COMPONENT_VERSION = 1;
+  public static final int SIDEMENU_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

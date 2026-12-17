@@ -352,7 +352,9 @@
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
     ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1
   };
-  var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1};
+  var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
+    OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
+  var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
 
   function buildUi(st, form) {
     var screen = $('screen');
@@ -397,6 +399,145 @@
     } else f.el.style.backgroundImage = '';
     applyArrangementAlign(f);
     if (p.Scrollable === 'True' || p.Scrollable === true) f.el.style.overflowY = 'auto';
+    renderTitleMenus(f);
+  }
+
+  // ---------------------------------------------------------------- menus
+  function menuItems(c) {
+    if (isList(c.menuItems)) return c.menuItems;
+    var s = c.props.ItemsFromString;
+    if (!s) return [];
+    return String(s).split(',').map(function(x) { return x.trim(); }).filter(function(x) { return x; });
+  }
+
+  // The OptionsMenu items: the first ActionCount as buttons, the rest behind a menu button.
+  function renderTitleMenus(f, st) {
+    var bar = f.titleBar;
+    st = st || current;
+    if (!bar || !st || !st.comps) return;
+    var old = bar.querySelector('.sim-menus');
+    if (old) old.remove();
+    var box = document.createElement('span');
+    box.className = 'sim-menus';
+    box.style.cssText = 'float:right;display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px';
+    Object.keys(st.comps).forEach(function(name) {
+      var c = st.comps[name];
+      if (!c || c.type !== 'OptionsMenu' || c.props.Visible === 'False') return;
+      var items = menuItems(c), n = Math.max(0, num(c.props.ActionCount || 0));
+      items.forEach(function(item, i) {
+        if (i >= n) return;
+        var b = document.createElement('span');
+        b.textContent = str(item);
+        b.style.cursor = 'pointer';
+        b.onclick = function() { fire(c, 'ItemSelected', [i + 1, item]); };
+        box.appendChild(b);
+      });
+      if (items.length > n) {
+        var more = document.createElement('span');
+        more.textContent = '\u22EE';
+        more.style.cssText = 'cursor:pointer;font-size:20px;padding:0 4px';
+        more.onclick = function() {
+          openMenu(c, 'popup', items.slice(n).map(function(x, k) { return {index: n + k + 1, text: x}; }));
+        };
+        box.appendChild(more);
+      }
+    });
+    if (box.childNodes.length) bar.appendChild(box);
+  }
+
+  // style: popup (a list in the middle), sheet (from the bottom), side (a drawer).
+  function openMenu(c, style, entries) {
+    var p = c.props;
+    entries = entries || menuItems(c).map(function(x, i) { return {index: i + 1, text: x}; });
+    var back = document.createElement('div');
+    back.className = 'dialog-back';
+    var box = document.createElement('div');
+    box.className = 'dialog';
+    box.style.overflow = 'auto';
+    var bgc = parseColor(p.BackgroundColor), txc = parseColor(p.TextColor);
+    if (style !== 'popup') {
+      if (bgc !== null && (bgc >>> 0) !== 0) box.style.background = css(bgc);
+      if (txc !== null && (txc >>> 0) !== 0) box.style.color = css(txc);
+    }
+    if (style === 'sheet') {
+      back.style.alignItems = 'flex-end';
+      box.style.cssText += ';width:100%;border-radius:18px 18px 0 0;max-height:70%';
+    } else if (style === 'side') {
+      back.style.justifyContent = bool(p.FromRight) ? 'flex-end' : 'flex-start';
+      back.style.alignItems = 'stretch';
+      var w = p.WidthPercent === undefined ? 75 : Math.max(20, Math.min(100, num(p.WidthPercent)));
+      box.style.cssText += ';width:' + w + '%;border-radius:0;padding:0;max-height:none';
+    } else {
+      box.style.maxHeight = '80%';
+    }
+    var done = false;
+    function close(chosen) {
+      back.remove();
+      c.closeMenu = null;
+      if (style === 'side') { c.open = false; fire(c, 'Closed', []); }
+      if (!chosen && !done) {
+        if (style === 'sheet') fire(c, 'Canceled', []);
+        else if (c.type === 'PopupMenu') fire(c, 'Dismissed', []);
+      }
+      done = true;
+    }
+    if (p.Title) {
+      var h = document.createElement('h3');
+      h.textContent = p.Title;
+      if (style === 'side') {
+        var hc = parseColor(p.HeaderColor), htc = parseColor(p.HeaderTextColor);
+        h.style.cssText = 'margin:0;padding:32px 20px 20px;background:' + css(hc === null ? (0xFF3F51B5 | 0) : hc) +
+            ';color:' + css(htc === null ? (0xFFFFFFFF | 0) : htc);
+      }
+      box.appendChild(h);
+    }
+    var ul = document.createElement('ul');
+    ul.className = 'lv';
+    entries.forEach(function(e) {
+      var li = document.createElement('li');
+      li.textContent = str(e.text);
+      if (p.FontSize) li.style.fontSize = num(p.FontSize) + 'px';
+      li.onclick = function() { close(true); done = true; fire(c, 'ItemSelected', [e.index, e.text]); };
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (style === 'sheet' && p.CancelText !== '') {
+      var cancel = document.createElement('div');
+      cancel.textContent = p.CancelText === undefined ? T.cancel : p.CancelText;
+      cancel.style.cssText = 'padding:12px 4px;cursor:pointer;opacity:.8';
+      cancel.onclick = function() { close(false); };
+      box.appendChild(cancel);
+    }
+    back.appendChild(box);
+    back.addEventListener('click', function(ev) { if (ev.target === back) close(false); });
+    current.root.appendChild(back);
+    c.closeMenu = close;
+    if (style === 'side') { c.open = true; fire(c, 'Opened', []); }
+  }
+
+  function menuMethod(st, c, method, a) {
+    if (!MENUS[c.type]) return null;
+    var list;
+    switch (method) {
+      case 'AddItem':
+        list = menuItems(c).slice(); if (str(a[0]).trim()) list.push(str(a[0]).trim());
+        c.menuItems = list; break;
+      case 'RemoveItem':
+        list = menuItems(c).slice(); var i = list.indexOf(str(a[0])); if (i >= 0) list.splice(i, 1);
+        c.menuItems = list; break;
+      case 'Clear': c.menuItems = []; break;
+      case 'Show':
+        if (c.type === 'PopupMenu') openMenu(c, 'popup');
+        else if (c.type === 'BottomSheetMenu') { if (c.closeMenu) c.closeMenu(false); openMenu(c, 'sheet'); }
+        break;
+      case 'Hide': if (c.closeMenu) c.closeMenu(false); break;
+      case 'Open': if (!c.open) openMenu(c, 'side'); break;
+      case 'Close': if (c.open && c.closeMenu) c.closeMenu(false); break;
+      case 'Toggle': if (c.open) { if (c.closeMenu) c.closeMenu(false); } else openMenu(c, 'side'); break;
+      default: return null;
+    }
+    if (c.type === 'OptionsMenu' && st.form) renderTitleMenus(st.form, st);
+    return undefined;
   }
 
   function makeComponent(st, def, parent) {
@@ -745,6 +886,10 @@
   // ---------------------------------------------------------------- non-visible
   function setupNonVisible(st, c) {
     var p = c.props;
+    if (c.type === 'OptionsMenu') {
+      setTimeout(function() { if (st.form) renderTitleMenus(st.form, st); }, 0);
+      return;
+    }
     if (c.type === 'Clock') {
       c.timer = null;
       c.syncTimer = function() {
@@ -1352,6 +1497,12 @@
       refreshForm(st.form);
       return;
     }
+    if (MENUS[c.type] && (prop === 'Items' || prop === 'ItemsFromString')) {
+      if (prop === 'Items') c.menuItems = isList(value) ? value.slice() : [];
+      else { c.menuItems = null; p.ItemsFromString = str(value); }
+      if (c.type === 'OptionsMenu' && st.form) renderTitleMenus(st.form, st);
+      return;
+    }
     switch (prop) {
       case 'Elements':
         c.elements = isList(value) ? value.slice() : [];
@@ -1371,6 +1522,7 @@
         p[prop] = value;
     }
     if (c.type === 'Clock') { c.syncTimer(); return; }
+    if (c.type === 'OptionsMenu') { if (st.form) renderTitleMenus(st.form, st); return; }
     if (c.type === 'Sound' || c.type === 'Player') {
       if (prop === 'Source') c.audio.src = assetUrl(value);
       if (prop === 'Volume') c.audio.volume = Math.max(0, Math.min(1, num(value) / 100));
@@ -1395,6 +1547,8 @@
         if (c.el && (c.el.tagName === 'INPUT' || c.el.tagName === 'TEXTAREA') && c.el.type !== 'range') return c.el.value;
         return p.Text === undefined ? '' : p.Text;
       case 'Elements': return isList(c.elements) ? c.elements : elementsOf(c);
+      case 'Items': return MENUS[c.type] ? menuItems(c) : (p.Items === undefined ? '' : p.Items);
+      case 'IsOpen': return !!c.open;
       case 'Visible': return p.Visible === undefined ? true : bool(p.Visible);
       case 'Enabled': return p.Enabled === undefined ? true : bool(p.Enabled);
       case 'Checked': case 'On': case 'FontBold': case 'FontItalic': case 'TimerAlwaysFires': return bool(p[prop]);
@@ -1437,6 +1591,7 @@
     if (c.sprite) special = spriteMethod(c, method, a);
     else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
+    else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     if (special !== null) return special;
     switch (type + '.' + method) {
       case 'Notifier.ShowAlert': toast(str(a[0])); return undefined;
