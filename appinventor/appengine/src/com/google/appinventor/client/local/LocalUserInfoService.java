@@ -63,7 +63,7 @@ public class LocalUserInfoService implements UserInfoServiceAsync {
     config.setTutorialsUrl("help.html#tutorials");
     config.setExtensionsUrl("help.html#extensions");
     config.setTroubleshootingUrl("help.html#problems");
-    config.setForumsUrl("help.html#community");
+    config.setForumsUrl("https://capforge.discourse.group/");
     config.setFeedbackUrl("https://github.com/iagolirapasssos/capforge-studio/issues");
     config.setReleaseNotesUrl("help.html#news");
     config.setTosUrl("");
