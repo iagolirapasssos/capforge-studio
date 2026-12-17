@@ -1,4 +1,5 @@
 {
+	"Blockly.Msg.LANG_DYNAMIC_FILL_PROPERTIES": "Fill in the properties of this type",
     "Blockly.Msg.DIALOG_SECURE_ESTABLISHED": "30 Безпечне з’єднання встановлено",
     "Blockly.Msg.DIALOG_SECURE_ESTABLISHING": "20 Встановлення безпечного з'єднання",
     "Blockly.Msg.DIALOG_RENDEZVOUS_NEGOTIATING": "15 Рандеву (будь ласка, зачекайте)",

@@ -134,9 +134,14 @@
       return isList(x) ? show(x) : (typeof x === 'string' && /\s/.test(x) ? '"' + x + '"' : show(x));
     }).join(' ') + ')';
     if (v && v.__component) return v.name;
+    if (isDict(v)) return '{' + Object.keys(v.map).map(function(k) {
+      return JSON.stringify(k) + ':' + JSON.stringify(isDict(v.map[k]) || isList(v.map[k]) ? show(v.map[k]) : v.map[k]);
+    }).join(',') + '}';
     return String(v);
   }
   function str(v) { return show(v); }
+  function isDict(v) { return !!(v && v.__dict); }
+  function newDict() { return {__dict: true, map: {}}; }
   function equal(a, b) {
     var na = toNum(a), nb = toNum(b);
     if (typeof a !== 'boolean' && typeof b !== 'boolean' && !isNaN(na) && !isNaN(nb) &&
@@ -357,7 +362,7 @@
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
-    TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
+    TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1};
 
@@ -518,6 +523,63 @@
     current.root.appendChild(back);
     c.closeMenu = close;
     if (style === 'side') { c.open = true; fire(c, 'Opened', []); }
+  }
+
+  // DynamicComponents: creates and removes components while the app runs.
+  function dynamicMethod(st, c, method, a) {
+    var dyn = c.dyn || (c.dyn = {});
+    function byRef(v) { return v && v.__component ? v : st.comps[str(v)]; }
+    function idOf(comp) { for (var k in dyn) if (dyn[k] === comp) return k; return comp ? comp.name : ''; }
+    function fail(fn, msg) { fire(c, 'ErrorOccurred', [fn, msg]); return undefined; }
+    function apply(comp, props) {
+      if (!isDict(props)) return;
+      Object.keys(props.map).forEach(function(k) { setProperty(st, comp, k, props.map[k]); });
+    }
+    function remove(id) {
+      var comp = dyn[id];
+      if (!comp) return false;
+      if (comp.el && comp.el.parentNode) comp.el.parentNode.removeChild(comp.el);
+      delete dyn[id]; delete st.comps[comp.name];
+      fire(c, 'Removed', [id]);
+      return true;
+    }
+    switch (method) {
+      case 'Create': case 'Copy': {
+        var parent = byRef(a[0]), type, id, props;
+        if (method === 'Create') { type = str(a[1]).split('.').pop(); id = str(a[2]); props = a[3]; }
+        else { var src = byRef(a[0]); parent = byRef(a[1]); type = src && src.type; id = str(a[2]); props = a[3]; }
+        if (!parent) return fail(method, 'container');
+        if (!id) id = type + '_' + (Object.keys(dyn).length + 1);
+        if (dyn[id]) return fail(method, id);
+        if (!VISIBLE[type]) return fail(method, type);
+        var def = {$Type: type, $Name: '__dyn_' + id};
+        if (method === 'Copy') Object.keys(src.props).forEach(function(k) { def[k] = src.props[k]; });
+        var made = addChild(st, parent, def);
+        dyn[id] = made;
+        apply(made, props); refresh(made);
+        fire(c, 'Created', [id, made, type]);
+        return made;
+      }
+      case 'SetProperties': { var sp = byRef(a[0]); if (sp) { apply(sp, a[1]); refresh(sp); } return undefined; }
+      case 'SetProperty': { var s1 = byRef(a[0]); if (s1) { setProperty(st, s1, str(a[1]), a[2]); refresh(s1); } return undefined; }
+      case 'GetProperty': { var g1 = byRef(a[0]); return g1 ? getProperty(st, g1, str(a[1])) : ''; }
+      case 'GetComponent': return dyn[str(a[0])] || st.comps[str(a[0])] || '';
+      case 'GetId': return idOf(byRef(a[0]));
+      case 'Exists': return !!dyn[str(a[0])];
+      case 'TypeOf': { var tc = byRef(a[0]); return tc ? tc.type : ''; }
+      case 'IdsIn': { var pc = byRef(a[0]); return Object.keys(dyn).filter(function(k) { return dyn[k].parent === pc; }); }
+      case 'Remove': return remove(str(a[0])), undefined;
+      case 'RemoveComponent': return remove(idOf(byRef(a[0]))), undefined;
+      case 'RemoveAll': Object.keys(dyn).forEach(remove); return undefined;
+      case 'Move': {
+        var mc = byRef(a[0]), mp = byRef(a[1]);
+        if (mc && mp && mc.el) { (mp.inner || mp.el).appendChild(mc.el); mc.parent = mp; }
+        return undefined;
+      }
+      case 'PropertiesOf': { var pd = newDict(); pd.map.Width = 'auto'; pd.map.Height = 'auto'; return pd; }
+      case 'CallMethod': return fail(method, str(a[1]));
+    }
+    return null;
   }
 
   function menuMethod(st, c, method, a) {
@@ -1139,7 +1201,7 @@
       case 'text_add': // not a standard block; ignore gracefully
       default:
         // Value blocks used as statements are evaluated and the result ignored.
-        if (/^(lists_add_items|lists_insert_item|lists_replace_item|lists_remove_item|lists_append_list)$/.test(type)) {
+        if (/^(lists_add_items|lists_insert_item|lists_replace_item|lists_remove_item|lists_append_list|dictionaries_set_pair)$/.test(type)) {
           evalValue(st, b, env);
           return;
         }
@@ -1381,6 +1443,32 @@
       case 'text_replace_all': return str(V(st, b, 'TEXT', env)).split(str(V(st, b, 'SEGMENT', env))).join(str(V(st, b, 'REPLACEMENT', env)));
       case 'text_reverse': return str(V(st, b, 'VALUE', env)).split('').reverse().join('');
       case 'obfuscated_text': return field(b, 'TEXT') || '';
+      // dictionaries
+      case 'pair': return {__pair: [str(V(st, b, 'KEY', env)), V(st, b, 'VALUE', env)]};
+      case 'dictionaries_create_with': {
+        var nd = newDict();
+        repeated(st, b, 'ADD', env).forEach(function(pr) { if (pr && pr.__pair) nd.map[pr.__pair[0]] = pr.__pair[1]; });
+        return nd;
+      }
+      case 'dictionaries_lookup': {
+        var dl = V(st, b, 'DICT', env), dk = str(V(st, b, 'KEY', env));
+        return isDict(dl) && Object.prototype.hasOwnProperty.call(dl.map, dk) ? dl.map[dk] : V(st, b, 'NOTFOUND', env);
+      }
+      case 'dictionaries_set_pair': {
+        var ds = V(st, b, 'DICT', env);
+        if (isDict(ds)) ds.map[str(V(st, b, 'KEY', env))] = V(st, b, 'VALUE', env);
+        return undefined;
+      }
+      case 'dictionaries_getters': {
+        var dg = V(st, b, 'DICT', env);
+        if (!isDict(dg)) return [];
+        return field(b, 'OP') === 'VALUES' ? Object.keys(dg.map).map(function(k) { return dg.map[k]; }) : Object.keys(dg.map);
+      }
+      case 'dictionaries_is_key_in': {
+        var dh = V(st, b, 'DICT', env);
+        return isDict(dh) && Object.prototype.hasOwnProperty.call(dh.map, str(V(st, b, 'KEY', env)));
+      }
+      case 'dictionaries_length': { var dn = V(st, b, 'DICT', env); return isDict(dn) ? Object.keys(dn.map).length : 0; }
       // lists
       case 'lists_create_with': return repeated(st, b, 'ADD', env).map(function(v) { return v === undefined ? '' : v; });
       case 'lists_add_items': {
@@ -1541,6 +1629,10 @@
   }
 
   function getProperty(st, c, prop) {
+    if (c && c.type === 'DynamicComponents') {
+      var ids = Object.keys(c.dyn || {});
+      return prop === 'Count' ? ids.length : prop === 'Ids' ? ids : '';
+    }
     if (!c) return undefined;
     var p = c.props;
     if (c.sprite) return spriteGet(c, prop);
@@ -1600,6 +1692,7 @@
     else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
+    else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
       toast(T.vision);

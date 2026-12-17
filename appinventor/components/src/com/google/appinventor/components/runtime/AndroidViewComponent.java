@@ -142,6 +142,16 @@ public abstract class AndroidViewComponent extends VisibleComponent {
     Width(v);
   }
 
+  /** The last value given to Width, such as -2 (fill parent) or -1050 (50 percent). */
+  public int getLastSetWidth() {
+    return lastSetWidth;
+  }
+
+  /** The last value given to Height. */
+  public int getLastSetHeight() {
+    return lastSetHeight;
+  }
+
   public void setLastWidth(int width) {
 //    System.err.println(this + " percentWidthHolder being set to " + width);
     percentWidthHolder = width;

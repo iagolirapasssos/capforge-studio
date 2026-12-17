@@ -1508,6 +1508,12 @@ public class YaVersion {
   public static final int BARCODEDETECTOR_COMPONENT_VERSION = 1;
   public static final int IMAGELABELER_COMPONENT_VERSION = 1;
 
+  // For DYNAMICCOMPONENTS_COMPONENT_VERSION:
+  // - Initial version: Create, Copy, PropertiesOf, SetProperties, SetProperty, GetProperty,
+  //   CallMethod, GetComponent, GetId, Exists, TypeOf, IdsIn, Move, Remove, RemoveComponent,
+  //   RemoveAll; Ids and Count; Created, Removed and ErrorOccurred events.
+  public static final int DYNAMICCOMPONENTS_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

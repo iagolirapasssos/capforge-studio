@@ -1,4 +1,5 @@
 {
+	"Blockly.Msg.LANG_DYNAMIC_FILL_PROPERTIES": "Fill in the properties of this type",
     "Blockly.Msg.LANG_PROCEDURES_MUTATORARG_TOOLTIP": " ",
     "Blockly.Msg.LANG_PROCEDURES_MUTATORCONTAINER_TOOLTIP": " ",
     "Blockly.Msg.LANG_VARIABLES_LOCAL_MUTATOR_ARG_DEFAULT_VARIABLE": "x",

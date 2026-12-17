@@ -1071,8 +1071,120 @@ Blockly.Blocks.component_method = {
 
   customContextMenu: function(options) {
     Blockly.ComponentBlock.addGenericOption(this, options);
+    if (this.typeName === 'DynamicComponents' &&
+        Blockly.ComponentBlock.DYNAMIC_PROPS_ARG[this.methodName] !== undefined) {
+      var block = this;
+      options.push({
+        enabled: true,
+        text: Blockly.Msg.LANG_DYNAMIC_FILL_PROPERTIES,
+        callback: function() { Blockly.ComponentBlock.fillDynamicProperties(block, true); }
+      });
+    }
+  },
+
+  onchange: function(e) {
+    // A DynamicComponents Create or Copy block that comes out of the drawer
+    // gets its type and a dictionary with the type's properties filled in.
+    if (e && e.type === Blockly.Events.BLOCK_CREATE && e.blockId === this.id &&
+        this.typeName === 'DynamicComponents' && !this.isInFlyout &&
+        Blockly.ComponentBlock.DYNAMIC_PROPS_ARG[this.methodName] !== undefined) {
+      Blockly.ComponentBlock.fillDynamicProperties(this, false);
+    }
   }
 
+};
+
+/**
+ * Index of the properties argument of the DynamicComponents methods that take
+ * a dictionary of properties, and of their type argument (-1 when the type
+ * comes from another component).
+ */
+Blockly.ComponentBlock.DYNAMIC_PROPS_ARG = {Create: 3, SetProperties: 1};
+Blockly.ComponentBlock.DYNAMIC_TYPE_ARG = {Create: 1, SetProperties: -1};
+
+/**
+ * Fills the properties argument of a DynamicComponents block with a dictionary
+ * that holds every Designer property of the chosen type and its default value.
+ * @param {Blockly.BlockSvg} block The Create or SetProperties block.
+ * @param {boolean} replace Replace a dictionary that is already attached.
+ */
+Blockly.ComponentBlock.fillDynamicProperties = function(block, replace) {
+  var ws = block.workspace;
+  if (!ws || ws.isFlyout || !ws.rendered) return;
+  var propsIndex = Blockly.ComponentBlock.DYNAMIC_PROPS_ARG[block.methodName];
+  var typeIndex = Blockly.ComponentBlock.DYNAMIC_TYPE_ARG[block.methodName];
+  var propsInput = block.getInput('ARG' + propsIndex);
+  if (!propsInput) return;
+  if (propsInput.connection.targetBlock() && !replace) return;
+  var typeName = 'Button';
+  if (typeIndex >= 0) {
+    var typeInput = block.getInput('ARG' + typeIndex);
+    var typeBlock = typeInput && typeInput.connection.targetBlock();
+    if (typeBlock && typeBlock.type === 'text') {
+      typeName = (typeBlock.getFieldValue('TEXT') || '').trim() || typeName;
+    } else if (!typeBlock && typeInput) {
+      var newText = ws.newBlock('text');
+      newText.setFieldValue(typeName, 'TEXT');
+      newText.initSvg(); newText.render();
+      typeInput.connection.connect(newText.outputConnection);
+    }
+  } else {
+    var compInput = block.getInput('ARG0');
+    var compBlock = compInput && compInput.connection.targetBlock();
+    if (compBlock && compBlock.typeName) typeName = compBlock.typeName;
+  }
+  var db = ws.getComponentDatabase ? ws.getComponentDatabase() :
+      block.getTopWorkspace().getComponentDatabase();
+  var info = db && db.getType(typeName.split('.').pop());
+  var pairs = [['Width', 'auto'], ['Height', 'auto']];
+  if (info && info.componentInfo && info.componentInfo.properties) {
+    info.componentInfo.properties.forEach(function(p) {
+      var editor = p.editorType || '';
+      if (p.name === 'Width' || p.name === 'Height' || p.name === 'Uuid' ||
+          /asset|component|sensor|subset|choices|units|navigation|geojson|data_file|keyfile|chart|project|license|toggle_switch|equation/i.test(editor)) {
+        return;
+      }
+      var setter = info.properties[p.name];
+      if (setter && setter.rw === 'read-only') return;
+      var v = p.defaultValue === undefined ? '' : String(p.defaultValue);
+      // Colors as #RRGGBB, or #AARRGGBB when they are not opaque.
+      if (/^&H[0-9A-F]{8}$/i.test(v)) v = '#' + (v.substr(2, 2).toUpperCase() === 'FF' ? v.substr(4) : v.substr(2)).toUpperCase();
+      pairs.push([p.name, v, editor]);
+    });
+  }
+  Blockly.Events.setGroup(true);
+  try {
+    var old = propsInput.connection.targetBlock();
+    if (old) old.dispose(true);
+    var dict = ws.newBlock('dictionaries_create_with');
+    dict.domToMutation(Blockly.utils.xml.textToDom('<mutation items="' + pairs.length + '"></mutation>'));
+    dict.initSvg();
+    pairs.forEach(function(pr, i) {
+      var pair = ws.newBlock('pair');
+      var key = ws.newBlock('text');
+      key.setFieldValue(pr[0], 'TEXT');
+      var val;
+      if (pr[1] === 'True' || pr[1] === 'False') {
+        val = ws.newBlock('logic_boolean');
+        val.setFieldValue(pr[1] === 'True' ? 'TRUE' : 'FALSE', 'BOOL');
+      } else if (/^-?\d+(\.\d+)?$/.test(pr[1]) && !/textArea|string|text$/i.test(pr[2] || '')) {
+        val = ws.newBlock('math_number');
+        val.setFieldValue(pr[1], 'NUM');
+      } else {
+        val = ws.newBlock('text');
+        val.setFieldValue(pr[1], 'TEXT');
+      }
+      [pair, key, val].forEach(function(b) { b.initSvg(); });
+      pair.getInput('KEY').connection.connect(key.outputConnection);
+      pair.getInput('VALUE').connection.connect(val.outputConnection);
+      dict.getInput('ADD' + i).connection.connect(pair.outputConnection);
+      [key, val, pair].forEach(function(b) { b.render(); });
+    });
+    dict.render();
+    propsInput.connection.connect(dict.outputConnection);
+  } finally {
+    Blockly.Events.setGroup(false);
+  }
 };
 
 

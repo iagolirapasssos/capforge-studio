@@ -9,6 +9,7 @@ title: Layout
 Table of Contents:
 
 * [AbsoluteArrangement](#AbsoluteArrangement)
+* [DynamicComponents](#DynamicComponents)
 * [HorizontalArrangement](#HorizontalArrangement)
 * [HorizontalScrollArrangement](#HorizontalScrollArrangement)
 * [TableArrangement](#TableArrangement)
@@ -87,6 +88,90 @@ None
 {:.methods}
 None
 
+
+## DynamicComponents  {#DynamicComponents}
+
+Creates any visible component while the app runs: buttons, labels, text boxes,
+ arrangements, images, sliders, lists and the rest, or copies of a component
+ made in the Designer. Each new component gets an id. Its properties come
+ from a dictionary, and the "any component" blocks and events work with it.
+
+
+
+### Properties  {#DynamicComponents-Properties}
+
+{:.properties}
+
+{:id="DynamicComponents.Count" .number .ro .bo} *Count*
+: How many components exist.
+
+{:id="DynamicComponents.Ids" .list .ro .bo} *Ids*
+: The ids of all the components that exist, in the order they were made.
+
+### Events  {#DynamicComponents-Events}
+
+{:.events}
+
+{:id="DynamicComponents.Created"} Created(*id*{:.text},*component*{:.any},*type*{:.text})
+: A component was created by Create or Copy.
+
+{:id="DynamicComponents.ErrorOccurred"} ErrorOccurred(*function*{:.text},*message*{:.text})
+: Something went wrong, for example an unknown type or property.
+
+{:id="DynamicComponents.Removed"} Removed(*id*{:.text})
+: A component was removed.
+
+### Methods  {#DynamicComponents-Methods}
+
+{:.methods}
+
+{:id="DynamicComponents.CallMethod" class="method returns any"} <i/> CallMethod(*component*{:.component},*method*{:.text},*arguments*{:.list})
+: Calls a method of a component by its name, with a list of arguments, and returns its result.
+
+{:id="DynamicComponents.Copy" class="method returns any"} <i/> Copy(*component*{:.component},*in*{:.component},*id*{:.text},*changes*{:.dictionary})
+: Creates a copy of a component, with the same type and Designer properties, inside an arrangement or the Screen. Changes is a dictionary of properties to set on the copy (it can be empty). Copies of arrangements include their children. Returns the new component.
+
+{:id="DynamicComponents.Create" class="method returns any"} <i/> Create(*in*{:.component},*type*{:.text},*id*{:.text},*properties*{:.dictionary})
+: Creates a component of the given type (for example "Button", "Label" or "VerticalArrangement") inside an arrangement or the Screen. Give it an id, or leave the id empty to get one made for you. Properties is a dictionary of property names and values, such as Text, BackgroundColor, Width ("fill", "auto", "50%" or pixels) and FontSize. Returns the new component.
+
+{:id="DynamicComponents.Exists" class="method returns boolean"} <i/> Exists(*id*{:.text})
+: Tells whether a component with this id exists.
+
+{:id="DynamicComponents.GetComponent" class="method returns any"} <i/> GetComponent(*id*{:.text})
+: Returns the component with this id, or an empty text if there is none.
+
+{:id="DynamicComponents.GetId" class="method returns text"} <i/> GetId(*component*{:.component})
+: Returns the id of a component made by this DynamicComponents, or an empty text.
+
+{:id="DynamicComponents.GetProperty" class="method returns any"} <i/> GetProperty(*component*{:.component},*name*{:.text})
+: Returns the value of a property of a component by its name.
+
+{:id="DynamicComponents.IdsIn" class="method returns list"} <i/> IdsIn(*in*{:.component})
+: Returns the ids of the components made inside an arrangement (or the Screen), in order.
+
+{:id="DynamicComponents.Move" class="method"} <i/> Move(*component*{:.component},*in*{:.component})
+: Moves a component to another arrangement (or the Screen), at the end.
+
+{:id="DynamicComponents.PropertiesOf" class="method returns dictionary"} <i/> PropertiesOf(*type*{:.text})
+: Returns a dictionary with the Designer properties of a component type and their default values, ready to change and pass to Create.
+
+{:id="DynamicComponents.Remove" class="method"} <i/> Remove(*id*{:.text})
+: Removes the component with this id, and the components inside it.
+
+{:id="DynamicComponents.RemoveAll" class="method"} <i/> RemoveAll()
+: Removes every component made by this DynamicComponents.
+
+{:id="DynamicComponents.RemoveComponent" class="method"} <i/> RemoveComponent(*component*{:.component})
+: Removes a component made by this DynamicComponents.
+
+{:id="DynamicComponents.SetProperties" class="method"} <i/> SetProperties(*component*{:.component},*properties*{:.dictionary})
+: Sets the properties in the dictionary on a component.
+
+{:id="DynamicComponents.SetProperty" class="method"} <i/> SetProperty(*component*{:.component},*name*{:.text},*value*{:.any})
+: Sets one property of a component by its name.
+
+{:id="DynamicComponents.TypeOf" class="method returns text"} <i/> TypeOf(*component*{:.component})
+: Returns the type of a component, such as Button.
 
 ## HorizontalArrangement  {#HorizontalArrangement}
 

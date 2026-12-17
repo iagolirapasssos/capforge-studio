@@ -1,4 +1,5 @@
 {
+	"Blockly.Msg.LANG_DYNAMIC_FILL_PROPERTIES": "Fill in the properties of this type",
     "Blockly.Msg.CLEAN_UP": "ブロックを消去",
     "Blockly.Msg.REDO": "やり直し",
     "Blockly.Msg.UNDO": "元に戻す",

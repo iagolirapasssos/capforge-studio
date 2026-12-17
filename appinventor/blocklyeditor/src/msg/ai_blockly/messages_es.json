@@ -1,4 +1,5 @@
 {
+	"Blockly.Msg.LANG_DYNAMIC_FILL_PROPERTIES": "Rellenar las propiedades de este tipo",
     "@metadata.author": "Ellen Spertus <ellen.spertus@gmail.com>",
     "@metadata.lastupdated": "2019-12-17 16:55:22.863126",
     "@metadata.locale": "es",
