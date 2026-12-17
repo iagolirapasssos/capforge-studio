@@ -72,6 +72,10 @@ Container for components that arranges them absolutely.
 : Specifies the horizontal width of the `AbsoluteArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="AbsoluteArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `AbsoluteArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#AbsoluteArrangement-Events}
 
 {:.events}
@@ -177,6 +181,10 @@ None
 : Specifies the horizontal width of the `HorizontalArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="HorizontalArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `HorizontalArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#HorizontalArrangement-Events}
 
 {:.events}
@@ -258,6 +266,10 @@ A formatting element in which to place components that should be displayed from 
 {:id="HorizontalScrollArrangement.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `HorizontalScrollArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="HorizontalScrollArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `HorizontalScrollArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#HorizontalScrollArrangement-Events}
 
@@ -343,6 +355,10 @@ Use a table arrangement component to display a group of components in a tabular 
 {:id="TableArrangement.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `TableArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="TableArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `TableArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#TableArrangement-Events}
 
@@ -449,6 +465,10 @@ None
 : Specifies the horizontal width of the `VerticalArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="VerticalArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `VerticalArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#VerticalArrangement-Events}
 
 {:.events}
@@ -530,6 +550,10 @@ A formatting element in which to place components that should be displayed one b
 {:id="VerticalScrollArrangement.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `VerticalScrollArrangement` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="VerticalScrollArrangement.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `VerticalScrollArrangement`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#VerticalScrollArrangement-Events}
 

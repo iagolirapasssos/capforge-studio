@@ -118,6 +118,10 @@ The Chart component plots data originating from it's attached Data components. F
 : Determines whether the Y axis origin is set at 0 or the minimum y value
  across all data series.
 
+{:id="Chart.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Chart`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Chart-Events}
 
 {:.events}

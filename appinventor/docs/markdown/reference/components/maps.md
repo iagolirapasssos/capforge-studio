@@ -204,6 +204,10 @@ A `FeatureCollection` groups one or more map features together. Any events that 
 : Specifies the horizontal width of the `FeatureCollection` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="FeatureCollection.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `FeatureCollection`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#FeatureCollection-Events}
 
 {:.events}
@@ -521,6 +525,10 @@ A two-dimensional container that renders map tiles in the background and allows 
 {:id="Map.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `Map` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="Map.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Map`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 {:id="Map.ZoomLevel" .number} *ZoomLevel*
 : Specifies the zoom level of the map.

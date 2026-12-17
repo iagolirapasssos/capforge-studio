@@ -262,6 +262,10 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 : Specifies the horizontal width of the `Canvas` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Canvas.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Canvas`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Canvas-Events}
 
 {:.events}

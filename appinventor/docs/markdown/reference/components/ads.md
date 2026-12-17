@@ -72,6 +72,10 @@ A banner ad from Google AdMob, shown inside the screen like any other component.
 : Specifies the horizontal width of the `AdMobBanner` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="AdMobBanner.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `AdMobBanner`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#AdMobBanner-Events}
 
 {:.events}

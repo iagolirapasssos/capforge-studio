@@ -202,6 +202,10 @@ The <code>FilePicker</code> component is a button-like component that when click
 : Specifies the horizontal width of the `FilePicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="FilePicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `FilePicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#FilePicker-Events}
 
 {:.events}
@@ -340,6 +344,10 @@ A special-purpose button. When the user taps an `ImagePicker`, the device's imag
 {:id="ImagePicker.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `ImagePicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="ImagePicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `ImagePicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#ImagePicker-Events}
 
@@ -814,6 +822,10 @@ A multimedia component capable of playing videos. When the application is run, t
 {:id="VideoPlayer.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `VideoPlayer` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="VideoPlayer.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `VideoPlayer`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#VideoPlayer-Events}
 

@@ -72,6 +72,7 @@ public abstract class MockVisibleComponent extends MockComponent {
   protected static final String PROPERTY_NAME_BORDERWIDTH = "BorderWidth";
   protected static final String PROPERTY_NAME_BORDERCOLOR = "BorderColor";
   protected static final String PROPERTY_NAME_ELEVATION = "Elevation";
+  protected static final String PROPERTY_NAME_ZINDEX = "ZIndex";
   protected static final String PROPERTY_NAME_TOP = "Top";
   protected static final String PROPERTY_NAME_LISTVIEW_ADD_DATA = "ListData";
   protected static final String PROPERTY_NAME_LISTVIEW_LAYOUT = "ListViewLayout";
@@ -216,6 +217,23 @@ public abstract class MockVisibleComponent extends MockComponent {
         || propertyName.equals(PROPERTY_NAME_BORDERCOLOR)
         || propertyName.equals(PROPERTY_NAME_ELEVATION)) {
       applyDecoration();
+    } else if (propertyName.equals(PROPERTY_NAME_ZINDEX)) {
+      // CapForge: the same stacking order in the designer, where components overlap.
+      int z = 0;
+      try {
+        z = Integer.parseInt(newValue.trim());
+      } catch (NumberFormatException e) {
+        // keep 0
+      }
+      com.google.gwt.dom.client.Style style = getElement().getStyle();
+      if (z == 0) {
+        style.clearZIndex();
+      } else {
+        style.setZIndex(z);
+        if (style.getPosition() == null || style.getPosition().isEmpty()) {
+          style.setProperty("position", "relative");
+        }
+      }
     }
   }
 

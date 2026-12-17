@@ -154,6 +154,10 @@ A button that, when clicked on, displays a list of the contacts to choose among.
 : Specifies the horizontal width of the `ContactPicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="ContactPicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `ContactPicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#ContactPicker-Events}
 
 {:.events}
@@ -293,6 +297,10 @@ An `EmailPicker` is a kind of text box. If the user begins entering the name or 
 {:id="EmailPicker.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `EmailPicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="EmailPicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `EmailPicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#EmailPicker-Events}
 
@@ -521,6 +529,10 @@ A button that, when clicked on, displays a list of the contacts' phone numbers t
 {:id="PhoneNumberPicker.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `PhoneNumberPicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="PhoneNumberPicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `PhoneNumberPicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#PhoneNumberPicker-Events}
 

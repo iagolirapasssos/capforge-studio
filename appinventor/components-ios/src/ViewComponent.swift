@@ -82,6 +82,20 @@ import Foundation
   private var _borderWidth: Int32 = 0
   private var _borderColor: Int32 = Int32(bitPattern: 0xFF444444)
   private var _elevation: Int32 = 0
+  private var _zIndex: Int32 = 0
+
+  // CapForge: stacking order among the components of the same arrangement.
+  @objc open var ZIndex: Int32 {
+    get {
+      return _zIndex
+    }
+    set(z) {
+      _zIndex = z
+      if _delegate != nil {
+        view.layer.zPosition = CGFloat(z)
+      }
+    }
+  }
 
   @objc open var CornerRadius: Int32 {
     get {

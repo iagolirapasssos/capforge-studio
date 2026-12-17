@@ -309,6 +309,14 @@
       el.style.boxShadow = '';
     }
     c.decorated = r > 0 || bw > 0 || e > 0;
+    // ZIndex: stacking order among components of the same arrangement.
+    var z = parseInt(p.ZIndex, 10) || 0;
+    if (z !== 0) {
+      el.style.zIndex = String(z);
+      if (!el.style.position) el.style.position = 'relative';
+    } else if (el.style.zIndex) {
+      el.style.zIndex = '';
+    }
   }
 
   function applyFont(c, el) {

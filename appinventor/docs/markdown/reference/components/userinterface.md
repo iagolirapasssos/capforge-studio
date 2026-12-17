@@ -127,6 +127,10 @@ Button with the ability to detect clicks. Many aspects of its appearance can be 
 : Specifies the horizontal width of the `Button` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Button.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Button`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Button-Events}
 
 {:.events}
@@ -242,6 +246,10 @@ None
 : Specifies the horizontal width of the `CheckBox` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="CheckBox.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `CheckBox`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#CheckBox-Events}
 
 {:.events}
@@ -311,6 +319,10 @@ Component for CircularProgress
 {:id="CircularProgress.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `CircularProgress` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="CircularProgress.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `CircularProgress`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#CircularProgress-Events}
 
@@ -440,6 +452,10 @@ A button that, when clicked on, launches a popup dialog to allow the user to sel
 {:id="DatePicker.Year" .number .ro .bo} *Year*
 : Returns the Year that was last picked using the DatePicker.
 
+{:id="DatePicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `DatePicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#DatePicker-Events}
 
 {:.events}
@@ -553,6 +569,10 @@ Component for displaying images and basic animations.
 : Specifies the horizontal width of the `Image` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Image.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Image`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Image-Events}
 
 {:.events}
@@ -664,6 +684,10 @@ Labels are components used to show text.
 : Specifies the horizontal width of the `Label` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Label.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Label`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Label-Events}
 
 {:.events}
@@ -734,6 +758,10 @@ Component for LinearProgress
 {:id="LinearProgress.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `LinearProgress` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="LinearProgress.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `LinearProgress`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#LinearProgress-Events}
 
@@ -881,6 +909,10 @@ A button that, when clicked on, displays a list of texts for the user to choose 
 {:id="ListPicker.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `ListPicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="ListPicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `ListPicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#ListPicker-Events}
 
@@ -1094,6 +1126,10 @@ This is a visible component that displays a list of text and image elements in y
 {:id="ListView.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `ListView` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="ListView.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `ListView`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#ListView-Events}
 
@@ -1340,6 +1376,10 @@ Users enter passwords in a password text box component, which hides the text tha
 {:id="PasswordTextBox.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `PasswordTextBox` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="PasswordTextBox.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `PasswordTextBox`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#PasswordTextBox-Events}
 
@@ -1709,6 +1749,10 @@ This class is used to display a `Slider`.
 : Specifies the horizontal width of the `Slider` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Slider.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Slider`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Slider-Events}
 
 {:.events}
@@ -1840,6 +1884,10 @@ A `Spinner` component that displays a dialog with a list of elements. These elem
 : Specifies the horizontal width of the `Spinner` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Spinner.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Spinner`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#Spinner-Events}
 
 {:.events}
@@ -1955,6 +2003,10 @@ A `Spinner` component that displays a dialog with a list of elements. These elem
 {:id="Switch.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `Switch` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="Switch.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `Switch`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#Switch-Events}
 
@@ -2102,6 +2154,10 @@ Users enter text in a text box component.
 : Specifies the horizontal width of the `TextBox` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="TextBox.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `TextBox`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
 ### Events  {#TextBox-Events}
 
 {:.events}
@@ -2247,6 +2303,10 @@ A button that, when clicked on, opens a dialog to allow the user to select a tim
 {:id="TimePicker.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `TimePicker` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="TimePicker.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `TimePicker`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#TimePicker-Events}
 
@@ -2411,6 +2471,10 @@ Component for viewing Web pages.
 {:id="WebViewer.WidthPercent" .number .wo .bo} *WidthPercent*
 : Specifies the horizontal width of the `WebViewer` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="WebViewer.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `WebViewer`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
 
 ### Events  {#WebViewer-Events}
 

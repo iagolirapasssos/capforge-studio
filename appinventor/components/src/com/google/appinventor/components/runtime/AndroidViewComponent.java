@@ -49,6 +49,7 @@ public abstract class AndroidViewComponent extends VisibleComponent {
   private int borderWidth = 0;
   private int borderColor = COLOR_DKGRAY;
   private int elevation = 0;
+  private int zIndex = 0;
   private boolean decorationApplied = false;
 
   /**
@@ -412,6 +413,52 @@ public abstract class AndroidViewComponent extends VisibleComponent {
     elevation = Math.max(0, depth);
     applyDecoration();
   }
+
+  /**
+   * Returns the stacking order of the `%type%`.
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "Stacking order of the %type% among the components of the same "
+      + "arrangement. A component with a higher ZIndex is drawn on top of one with a lower "
+      + "ZIndex where they overlap, as in an AbsoluteArrangement. Components with the same "
+      + "ZIndex share a layer and keep their order in the arrangement. Can be negative.")
+  public int ZIndex() {
+    return zIndex;
+  }
+
+  /**
+   * Specifies the stacking order of the `%type%`. A higher ZIndex is drawn on top where
+   * components overlap; the same ZIndex keeps the order of the arrangement.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void ZIndex(int z) {
+    zIndex = z;
+    applyZIndex();
+  }
+
+  /**
+   * Android draws the children of a layout in order of their Z, so a small
+   * translationZ per level puts the view on its layer without a visible shadow.
+   */
+  protected void applyZIndex() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+      return;
+    }
+    View view = getView();
+    if (view == null) {
+      return;
+    }
+    view.setTranslationZ(zIndex * Z_STEP);
+    View parent = view.getParent() instanceof View ? (View) view.getParent() : null;
+    if (parent != null) {
+      parent.invalidate();
+    }
+  }
+
+  /** translationZ of one ZIndex level, in pixels: orders views, too small to cast a shadow. */
+  private static final float Z_STEP = 0.01f;
 
   /**
    * Applies CornerRadius, BorderWidth, BorderColor and Elevation to the view.
