@@ -516,6 +516,10 @@ public final class DragSourceSupport implements MouseListener, TouchStartHandler
   }
 
   private void onDragContinue(Widget sender, int x, int y) {
+    if (dragWidgetPopup == null || dropTargets == null) {
+      // The drag never started (onDragStart failed), so there is nothing to move.
+      return;
+    }
     int absX = x + sender.getAbsoluteLeft();
     int absY = y + sender.getAbsoluteTop();
 
@@ -582,28 +586,34 @@ public final class DragSourceSupport implements MouseListener, TouchStartHandler
   private void onDragEnd(Widget sender, int x, int y) {
     // Make sure the current hover-target is still valid,
     // and send the guaranteed onDragContinue() prior to onDrop()
+    if (dragWidgetPopup == null) {
+      // The drag never started, so there is nothing to drop.
+      return;
+    }
     onDragContinue(sender, x, y);
 
-    // Hide drag widget popup
-    dragWidgetPopup.hide();
+    try {
+      // Hide drag widget popup
+      dragWidgetPopup.hide();
 
-    // Inform the hover-target of the drop
-    if (hoverDropTarget != null) {
-      Widget targetWidget = hoverDropTarget.getDropTargetWidget();
-      Widget dragWidget = getDragWidget();
-      hoverDropTarget.onDrop(dragSource,
-          /*localX*/ (/*absX*/ x + sender.getAbsoluteLeft()) - targetWidget.getAbsoluteLeft(),
-          /*localY*/ (/*absY*/ y + sender.getAbsoluteTop()) - targetWidget.getAbsoluteTop(),
-          getDragWidgetOffsetX(dragWidget),
-          getDragWidgetOffsetY(dragWidget));
+      // Inform the hover-target of the drop
+      if (hoverDropTarget != null) {
+        Widget targetWidget = hoverDropTarget.getDropTargetWidget();
+        Widget dragWidget = getDragWidget();
+        hoverDropTarget.onDrop(dragSource,
+            /*localX*/ (/*absX*/ x + sender.getAbsoluteLeft()) - targetWidget.getAbsoluteLeft(),
+            /*localY*/ (/*absY*/ y + sender.getAbsoluteTop()) - targetWidget.getAbsoluteTop(),
+            getDragWidgetOffsetX(dragWidget),
+            getDragWidgetOffsetY(dragWidget));
+      }
+
+      // Notify drag source of the drag end
+      dragSource.onDragEnd();
+    } finally {
+      // Clean up, even when a drop fails, so the next drag starts fresh
+      dropTargets = null;
+      dragWidgetPopup = null;
+      hoverDropTarget = null;
     }
-
-    // Notify drag source of the drag end
-    dragSource.onDragEnd();
-
-    // Clean up
-    dropTargets = null;
-    dragWidgetPopup = null;
-    hoverDropTarget = null;
   }
 }

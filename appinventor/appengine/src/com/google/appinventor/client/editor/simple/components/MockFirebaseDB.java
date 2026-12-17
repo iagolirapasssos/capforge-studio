@@ -71,7 +71,16 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
   public final void initComponent(Widget widget) {
     super.initComponent(widget);
 
-    String devBucket = Ode.getInstance().getUser().getUserEmail().replace(".", ":") + "";
+    String email = null;
+    try {
+      email = Ode.getInstance().getUser() == null ? null : Ode.getInstance().getUser().getUserEmail();
+    } catch (RuntimeException e) {
+      LOG.warning("FirebaseDB: no user e-mail available");
+    }
+    if (email == null || email.isEmpty()) {
+      email = "local-user";
+    }
+    String devBucket = email.replace(".", ":");
     DesignToolbar.DesignProject currentProject = Ode.getInstance().getDesignToolbar().getCurrentProject();
     String projectName = "";
     if (currentProject != null) {
@@ -93,7 +102,16 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
     // is loaded from the "Flag" module which reads properties from
     // appengine-web.xml (in the App Engine version). The standalone version
     // stores it in appinventor.xml (at least for now)
-    String defaultURL = Ode.getSystemConfig().getFirebaseURL();
+    String defaultURL = null;
+    try {
+      defaultURL = Ode.getSystemConfig() == null ? null : Ode.getSystemConfig().getFirebaseURL();
+    } catch (RuntimeException e) {
+      LOG.warning("FirebaseDB: no default Firebase URL in the system config");
+    }
+    if (defaultURL == null) {
+      // CapForge Studio has no shared Firebase account: each app uses its own.
+      defaultURL = "";
+    }
     changeProperty(PROPERTY_NAME_DEFAULT_URL, defaultURL);
     LOG.info("Default Firebase URL = " + defaultURL);
 
@@ -118,7 +136,10 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
         // one already there. This is a bit of a kludge, but I haven't
         // figured out a better way without making larger scale
         // alterations to Mock instantiation --Jeff
-        if (oldJWT.equals("") || FirebaseURL.equals("DEFAULT")) {
+        if (JWT == null || JWT.isEmpty()) {
+          return;
+        }
+        if (oldJWT == null || oldJWT.equals("") || "DEFAULT".equals(FirebaseURL)) {
           changeProperty(PROPERTY_NAME_FIREBASE_TOKEN, JWT);
           onPropertyChange(PROPERTY_NAME_FIREBASE_TOKEN, JWT);
         }
@@ -130,7 +151,19 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
       }
     };
 
-    Ode.getInstance().getFirebaseAuthService().getToken(projectName, callback);
+    if (defaultURL.isEmpty()) {
+      // No shared Firebase server here, so there is no token to fetch and
+      // "DEFAULT" would point nowhere: the app needs its own database.
+      if ("DEFAULT".equals(getPropertyValue(PROPERTY_NAME_FIREBASE_URL))) {
+        changeProperty(PROPERTY_NAME_FIREBASE_URL, "");
+      }
+      return;
+    }
+    try {
+      Ode.getInstance().getFirebaseAuthService().getToken(projectName, callback);
+    } catch (RuntimeException e) {
+      LOG.warning("FirebaseDB: token service unavailable: " + e);
+    }
   }
 
   /**
@@ -143,7 +176,7 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
     if (!warningGiven) {
       warningGiven = true;
       MessageDialog.messageDialog(MESSAGES.warningDialogTitle(),
-        MESSAGES.firebaseExperimentalWarning(),
+        MESSAGES.firebaseOwnProjectWarning(),
         MESSAGES.okButton(), null, null);
     }
   }
@@ -191,7 +224,7 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
       // non-persistant, but output it in YAIL
       EditableProperty firebaseToken = properties.getProperty(PROPERTY_NAME_FIREBASE_TOKEN);
       int tokenType = firebaseToken.getType();
-      if (newValue.equals("DEFAULT")) {
+      if ("DEFAULT".equals(newValue)) {
         persistToken = false;
         tokenType |= EditableProperty.TYPE_NONPERSISTED;
         tokenType |= EditableProperty.TYPE_DOYAIL;
@@ -200,7 +233,7 @@ public class MockFirebaseDB extends MockNonVisibleComponent {
         persistToken = true;
 
         // Warn if FirebaseUrl looks like a typo or custom backend.
-        String url = newValue.trim().toLowerCase();
+        String url = newValue == null ? "" : newValue.trim().toLowerCase();
         while (url.endsWith("/")) {
           url = url.substring(0, url.length() - 1);
         }

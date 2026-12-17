@@ -5517,6 +5517,15 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("")
   String firebaseExperimentalWarning();
 
+  @DefaultMessage("FirebaseDB needs your own Firebase Realtime Database.<br>" +
+    "1. Create a project in the Firebase console and add a Realtime Database.<br>" +
+    "2. Paste its address (https://...firebaseio.com or ...firebasedatabase.app) in FirebaseURL.<br>" +
+    "3. Paste a token or database secret in FirebaseToken.<br>" +
+    "Anyone who has the app can read the token, so protect your data with " +
+    "Realtime Database rules instead of open read and write access.")
+  @Description("Shown when FirebaseDB is added to a project in CapForge Studio.")
+  String firebaseOwnProjectWarning();
+
   @DefaultMessage("This doesn''t look like a standard Firebase URL " +
     "(usually ending in “firebaseio.com” or “firebasedatabase.app”).<br>" +
     "If you''re using a custom backend, that''s fine. Otherwise, please check for typos.")

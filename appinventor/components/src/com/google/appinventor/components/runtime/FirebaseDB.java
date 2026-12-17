@@ -448,6 +448,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
 
   @SimpleFunction(description = "Remove the tag from Firebase")
   public void ClearTag(final String tag) {
+    if (!firebaseReady()) {
+      return;
+    }
     this.myFirebase.child(tag).removeValue();
   }
 
@@ -468,6 +471,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
       throw new YailRuntimeError("Value failed to convert to JSON.", "JSON Creation Error.");
     }
 
+    if (!firebaseReady()) {
+      return;
+    }
     // perform the store operation
     this.myFirebase.child(tag).setValue(valueToStore);
   }
@@ -483,6 +489,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
    */
   @SimpleFunction
   public void GetValue(final String tag, final Object valueIfTagNotThere) {
+    if (!firebaseReady()) {
+      return;
+    }
     this.myFirebase.child(tag).addListenerForSingleValueEvent(new ValueEventListener() {
       @Override
       public void onDataChange(final DataSnapshot snapshot) {
@@ -583,10 +592,38 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
     }
   }
 
+  /**
+   * Makes sure there is a connection to use. Reports a FirebaseError and
+   * returns false when FirebaseURL is not set up.
+   */
+  private boolean firebaseReady() {
+    if (myFirebase == null && isInitialized) {
+      connectFirebase();
+    }
+    if (myFirebase == null) {
+      if (isInitialized) {
+        // connectFirebase already reported why.
+        return false;
+      }
+      FirebaseError("FirebaseDB is not ready yet.");
+      return false;
+    }
+    return true;
+  }
+
   private void connectFirebase() {
     if (SdkLevel.getLevel() < SdkLevel.LEVEL_GINGERBREAD_MR1) {
       Notifier.oneButtonAlert(activity, "The version of Android on this device is too old to use Firebase.",
         "Android Too Old", "OK");
+      return;
+    }
+    if (firebaseURL == null || firebaseURL.trim().isEmpty() || firebaseURL.trim().equals("/")) {
+      FirebaseError("FirebaseURL is empty. Set FirebaseURL and FirebaseToken to your own "
+          + "Firebase Realtime Database in the Designer.");
+      return;
+    }
+    if (!firebaseURL.startsWith("https://")) {
+      FirebaseError("FirebaseURL must start with https:// so that data is sent encrypted.");
       return;
     }
     if(useDefault) {
@@ -625,8 +662,8 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
     "in the blocks editor. Note: You should not normally need to use this block as part of " +
     "an application.")
   public void Unauthenticate() {
-    if (myFirebase == null) {
-      connectFirebase();
+    if (!firebaseReady()) {
+      return;
     }
     myFirebase.unauth();
   }
@@ -642,6 +679,11 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
   @SimpleProperty(category = PropertyCategory.BEHAVIOR,
     userVisible = false)
   public void DefaultURL(String url) {
+    if (url == null || url.isEmpty()) {
+      // CapForge Studio has no shared Firebase server; keep any URL already set.
+      defaultURL = null;
+      return;
+    }
     defaultURL = url;
     if (useDefault) {
       firebaseURL = defaultURL;
@@ -654,6 +696,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
     "the other will get the second element, or an error if there is no available element. " +
     "When the element is available, the \"FirstRemoved\" event will be triggered.")
   public void RemoveFirst(final String tag) {
+    if (!firebaseReady()) {
+      return;
+    }
     final ReturnVal result = new ReturnVal();
     Firebase firebaseChild = myFirebase.child(tag);
     Transactional toRun = new Transactional(null, null, result) {
@@ -707,6 +752,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
     "When complete a \"TagList\" event will be triggered with the list of " +
     "known tags.")
   public void GetTagList() {
+    if (!firebaseReady()) {
+      return;
+    }
     Firebase zFireBase = myFirebase.child(""); // Does this really clone the parent?
     zFireBase.addListenerForSingleValueEvent(new ValueEventListener() {
         @Override
@@ -747,6 +795,9 @@ public class FirebaseDB extends AndroidNonvisibleComponent implements Component 
     "If two devices use this function simultaneously, both will be appended and no " +
     "data lost.")
   public void AppendValue(final String tag, final Object valueToAdd) {
+    if (!firebaseReady()) {
+      return;
+    }
     final ReturnVal result = new ReturnVal();
     Firebase firebaseChild = myFirebase.child(tag);
     Transactional toRun = new Transactional(null, null, result) {

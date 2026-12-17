@@ -20,11 +20,13 @@ public final class BugReport {
    * filled in).
    */
 
-  // This URL goes to the dogfooding bug report form.
-  // TODO(halabelson): Decide what to do when we release.
-  // TODO(user): Decide what to do.
+  // CapForge Studio has no feedback server: reports open a new topic,
+  // already filled in, in the CapForge discussion group.
   private static final String BUG_REPORT_FORM_LINK =
-    "/ode/feedback";
+    "https://capforge.discourse.group/new-topic";
+
+  // Keep the link short enough for every browser and for Discourse.
+  private static final int MAX_FAULT_LENGTH = 1500;
 
   public static String getBugReportLink() {
     return getBugReportLink("");
@@ -49,17 +51,32 @@ public final class BugReport {
    * Returns an URL for creating a bug report.
    */
   private static String getBugReportLink(String additionalInformation) {
-    // TODO(user): additionalInformation, notes and foundIn all appear to be ignored.
-    String notes = Urls.escapeQueryParameter("Browser: " + getUserAgent());
-    String foundIn = Urls.escapeQueryParameter(GitBuildId.getVersion());
     long projectId = -1;        // Default value if the attempt to get the value fails...
     try {
       projectId = Ode.getInstance().getCurrentYoungAndroidProjectRootNode().getProjectId();
     } catch (Exception e) {
       // Not sure there is much we can do here!
     }
-    additionalInformation = Urls.escapeQueryParameter(additionalInformation); // encode
-    return BUG_REPORT_FORM_LINK + "?notes=" + notes + "&foundIn=" + foundIn + "&projectId=" + projectId + "&faultData=" + additionalInformation;
+    String fault = additionalInformation == null ? "" : additionalInformation;
+    if (fault.length() > MAX_FAULT_LENGTH) {
+      fault = fault.substring(0, MAX_FAULT_LENGTH) + " ...";
+    }
+    String firstLine = fault.isEmpty() ? "" : fault.split("\n")[0];
+    if (firstLine.length() > 80) {
+      firstLine = firstLine.substring(0, 80) + "...";
+    }
+    String title = "Bug report: " + (firstLine.isEmpty() ? "CapForge Studio" : firstLine);
+    StringBuilder body = new StringBuilder();
+    body.append("What were you doing when this happened?\n\n\n");
+    body.append("---\n");
+    body.append("Version: ").append(GitBuildId.getVersion()).append("\n");
+    body.append("Browser: ").append(getUserAgent()).append("\n");
+    body.append("Project id: ").append(projectId).append("\n");
+    if (!fault.isEmpty()) {
+      body.append("\nError:\n```\n").append(fault).append("\n```\n");
+    }
+    return BUG_REPORT_FORM_LINK + "?title=" + Urls.escapeQueryParameter(title)
+        + "&body=" + Urls.escapeQueryParameter(body.toString());
   }
 
   /**
