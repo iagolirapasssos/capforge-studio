@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The only class that talks to the Google Play Billing Library. The
@@ -131,9 +132,15 @@ public final class BillingSdk {
     client.queryProductDetailsAsync(
         QueryProductDetailsParams.newBuilder().setProductList(list).build(),
         new ProductDetailsResponseListener() {
+          private final AtomicBoolean done = new AtomicBoolean();
+
           @Override
           public void onProductDetailsResponse(BillingResult result,
               QueryProductDetailsResult details) {
+            // Play Billing can answer twice, a timeout and then a disconnect.
+            if (done.getAndSet(true)) {
+              return;
+            }
             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
               error(action, result);
               return;
@@ -322,8 +329,13 @@ public final class BillingSdk {
     final List<Map<Object, Object>> all = new ArrayList<>();
     client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(INAPP).build(),
         new PurchasesResponseListener() {
+          private final AtomicBoolean done = new AtomicBoolean();
+
           @Override
           public void onQueryPurchasesResponse(BillingResult result, List<Purchase> inapp) {
+            if (done.getAndSet(true)) {
+              return;
+            }
             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
               error("RestorePurchases", result);
               return;
@@ -332,8 +344,13 @@ public final class BillingSdk {
             client.queryPurchasesAsync(
                 QueryPurchasesParams.newBuilder().setProductType(SUBS).build(),
                 new PurchasesResponseListener() {
+                  private final AtomicBoolean done2 = new AtomicBoolean();
+
                   @Override
                   public void onQueryPurchasesResponse(BillingResult r2, List<Purchase> subs) {
+                    if (done2.getAndSet(true)) {
+                      return;
+                    }
                     // A device whose Google Play cannot sell subscriptions still
                     // reports its one-time products.
                     if (r2.getResponseCode() == BillingClient.BillingResponseCode.OK) {
@@ -378,8 +395,13 @@ public final class BillingSdk {
   public void consume(final String token) {
     client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),
         new ConsumeResponseListener() {
+          private final AtomicBoolean done = new AtomicBoolean();
+
           @Override
           public void onConsumeResponse(BillingResult result, String purchaseToken) {
+            if (done.getAndSet(true)) {
+              return;
+            }
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
               events.onConsumed(token);
             } else {
@@ -393,8 +415,13 @@ public final class BillingSdk {
     client.acknowledgePurchase(
         AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(),
         new AcknowledgePurchaseResponseListener() {
+          private final AtomicBoolean done = new AtomicBoolean();
+
           @Override
           public void onAcknowledgePurchaseResponse(BillingResult result) {
+            if (done.getAndSet(true)) {
+              return;
+            }
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
               events.onAcknowledged(token);
             } else {
