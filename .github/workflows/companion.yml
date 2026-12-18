@@ -17,6 +17,8 @@ on:
       - ".github/workflows/companion.yml"
       - "appinventor/aiplayapp/**"
       - "appinventor/components-ios/**"
+      - "appinventor/components/src/**"
+      - "appinventor/buildserver/src/**"
       - "appinventor/schemekit/src/**"
       - "appinventor/components/src/com/google/appinventor/components/common/YaVersion.java"
 
@@ -24,7 +26,6 @@ permissions:
   contents: write
 
 env:
-  BS_URL: https://github.com/iagolirapasssos/capforge/releases/download/ai-buildserver/BuildServer.tar.gz
   TAG: companion
 
 jobs:
@@ -35,18 +36,25 @@ jobs:
       KEYSTORE_B64: ${{ secrets.COMPANION_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          sparse-checkout: appinventor/aiplayapp
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+      - name: Build the build server from this commit
+        # The Companion must hold the same components as the editor, so the build
+        # server comes from this commit and not from a release built earlier.
+        working-directory: appinventor/buildserver
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ant
+          ant BuildServer
       - name: Build the Companion APK
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/bs" out
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bs.tar.gz" "$BS_URL"
-          tar -xzf "$RUNNER_TEMP/bs.tar.gz" -C "$RUNNER_TEMP/bs"
+          mkdir -p "$RUNNER_TEMP/bs/admob" out
+          cp -r appinventor/buildserver/build/run/lib "$RUNNER_TEMP/bs/lib"
+          A=appinventor/lib/admob
+          cp "$A"/fetch-admob.sh "$A"/resolve.py "$A"/prepare.py "$A"/manifest-components.txt "$A"/VERSION "$A"/BILLING_VERSION "$RUNNER_TEMP/bs/admob/"
+          cp -r appinventor/lib/android/support "$RUNNER_TEMP/bs/admob/support"
           cd appinventor/aiplayapp
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > android.keystore
