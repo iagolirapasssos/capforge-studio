@@ -1574,6 +1574,11 @@ public class YaVersion {
   //   other apps on Android with the overlay permission, inside the app on iOS.
   public static final int FLOATINGWINDOW_COMPONENT_VERSION = 1;
 
+  // For DASHBOARDCHART_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): modern dashboard charts (column, bar, stacked, line,
+  //   area, scatter, pie, donut, gauge, KPI, funnel, treemap, heatmap) drawn offline.
+  public static final int DASHBOARDCHART_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

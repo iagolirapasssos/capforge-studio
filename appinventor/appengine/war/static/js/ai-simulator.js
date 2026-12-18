@@ -409,7 +409,7 @@
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
     ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1, ChatBot: 1,
-    CardView: 1, PdfViewer: 1, YouTubePlayer: 1
+    CardView: 1, PdfViewer: 1, YouTubePlayer: 1, DashboardChart: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
@@ -855,6 +855,16 @@
         c.props.CurrentPage = 0;
         c.props.PageCount = 0;
         break;
+      case 'DashboardChart':
+        el = document.createElement('iframe');
+        el.className = 'web c';
+        el.style.background = 'transparent';
+        el.style.border = '0';
+        c.dash = {labels: [], names: [], values: [], colors: [], kpi: null};
+        el.addEventListener('load', function() { c.dashLoaded = true; renderDashboard(c); });
+        el.src = 'static/dashboard/dashboard.html';
+        dashWatch();
+        break;
       case 'YouTubePlayer':
         el = document.createElement('iframe');
         el.className = 'web c';
@@ -916,6 +926,106 @@
       return undefined;
     }
     return null;
+  }
+
+  // DashboardChart: the same page the apps use, drawn in an iframe.
+  var dashWatching = false;
+  function dashWatch() {
+    if (dashWatching) return;
+    dashWatching = true;
+    window.addEventListener('message', function(e) {
+      var o = e.data && e.data.capforgeDash;
+      if (!o || o.event !== 'click') return;
+      var frames = document.querySelectorAll('iframe');
+      for (var i = 0; i < frames.length; i++) {
+        if (frames[i].contentWindow === e.source && frames[i].dashComp) {
+          fire(frames[i].dashComp, 'ItemClick', [o.series, o.label, o.value, o.index]);
+        }
+      }
+    });
+  }
+  function dashNum(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+  function dashList(v) { return Array.isArray(v) ? v : (v === undefined || v === null || v === '' ? [] : [v]); }
+  function dashSpec(c) {
+    var p = c.props, d = c.dash, o = {
+      type: p.ChartType || 'Column', title: str(p.Title || ''), subtitle: str(p.Subtitle || ''),
+      theme: String(p.Theme || 'Light').toLowerCase(), palette: String(p.Palette || 'Modern').toLowerCase(),
+      legend: p.ShowLegend === undefined || bool(p.ShowLegend),
+      animate: p.Animated === undefined || bool(p.Animated),
+      prefix: str(p.Prefix || ''), suffix: str(p.Suffix || ''),
+      centerLabel: p.CenterLabel === undefined ? 'Total' : str(p.CenterLabel),
+      labels: d.labels.slice(), series: d.names.map(function(n, i) { return {name: n, values: d.values[i].slice()}; })
+    };
+    var dec = p.Decimals === undefined ? -1 : num(p.Decimals);
+    if (dec >= 0) o.decimals = dec;
+    if (p.Minimum !== undefined && String(p.Minimum).trim() !== '') o.min = dashNum(p.Minimum);
+    if (p.Maximum !== undefined && String(p.Maximum).trim() !== '') o.max = dashNum(p.Maximum);
+    if (p.EmptyText) o.emptyText = str(p.EmptyText);
+    if (d.colors.length) o.colors = d.colors;
+    if (d.kpi) o.kpi = d.kpi;
+    return o;
+  }
+  function renderDashboard(c) {
+    if (!c.props.Height) c.el.style.height = '260px';
+    c.el.dashComp = c;
+    if (!c.dashLoaded) return;
+    try { c.el.contentWindow.postMessage({capforgeDashRender: dashSpec(c)}, '*'); } catch (e) {}
+  }
+  function dashboardMethod(c, method, a) {
+    var d = c.dash, title = c.props.Title ? str(c.props.Title) : 'Series 1', i;
+    switch (method) {
+      case 'SetData':
+        d.labels = dashList(a[0]).map(str); d.names = [title]; d.values = [dashList(a[1]).map(dashNum)]; break;
+      case 'SetLabels': d.labels = dashList(a[0]).map(str); break;
+      case 'AddSeries':
+        i = d.names.indexOf(str(a[0]));
+        if (i >= 0) d.values[i] = dashList(a[1]).map(dashNum);
+        else { d.names.push(str(a[0])); d.values.push(dashList(a[1]).map(dashNum)); }
+        break;
+      case 'RemoveSeries':
+        i = d.names.indexOf(str(a[0]));
+        if (i >= 0) { d.names.splice(i, 1); d.values.splice(i, 1); }
+        break;
+      case 'AddPoint':
+        var v = dashList(a[1]).map(dashNum);
+        d.labels.push(str(a[0]));
+        while (d.names.length < v.length) {
+          d.names.push('Series ' + (d.names.length + 1));
+          d.values.push(d.labels.slice(1).map(function() { return 0; }));
+        }
+        d.values.forEach(function(vals, s) { vals.push(s < v.length ? v[s] : 0); });
+        break;
+      case 'KeepLast':
+        var keep = Math.max(0, num(a[0]));
+        while (d.labels.length > keep) { d.labels.shift(); d.values.forEach(function(vals) { vals.shift(); }); }
+        break;
+      case 'SetDataFromDictionary':
+        var m = isDict(a[0]) ? a[0].map : {};
+        d.labels = Object.keys(m); d.names = [title];
+        d.values = [d.labels.map(function(k) { return dashNum(m[k]); })];
+        break;
+      case 'LoadCSV':
+        var rows = String(a[0] || '').split(/\r?\n/).filter(function(r) { return r.trim(); })
+          .map(function(r) { return r.split(',').map(function(x) { return x.trim().replace(/^"|"$/g, ''); }); });
+        if (!rows.length) break;
+        d.names = rows[0].slice(1); d.labels = []; d.values = d.names.map(function() { return []; });
+        rows.slice(1).forEach(function(r) {
+          d.labels.push(r[0]);
+          d.names.forEach(function(n, k) { d.values[k].push(dashNum(r[k + 1])); });
+        });
+        break;
+      case 'SetKPI':
+        d.kpi = {value: dashNum(a[0]), label: str(a[1])};
+        if (dashNum(a[2]) !== 0) d.kpi.change = dashNum(a[2]);
+        break;
+      case 'SetColors':
+        d.colors = dashList(a[0]).map(function(x) { var n = typeof x === 'number' ? x : parseColor(x); return css(n | 0); });
+        break;
+      case 'ClearData': d.labels = []; d.names = []; d.values = []; d.kpi = null; break;
+      default: return null;
+    }
+    renderDashboard(c);
+    return undefined;
   }
 
   function youTubeId(text) {
@@ -1619,6 +1729,9 @@
       case 'YouTubePlayer':
         renderYouTube(c);
         break;
+      case 'DashboardChart':
+        renderDashboard(c);
+        break;
       case 'WebViewer':
         var url = p.HomeUrl || p.Url || '';
         if (url && el.getAttribute('data-url') !== url) {
@@ -1819,6 +1932,8 @@
     'PdfViewer.PageChanged': ['page'],
     'PdfViewer.ErrorOccurred': ['message'],
     'YouTubePlayer.StateChanged': ['state'],
+    'DashboardChart.ItemClick': ['series', 'label', 'value', 'index'],
+    'DashboardChart.ErrorOccurred': ['message'],
     'YouTubePlayer.ErrorOccurred': ['code', 'message'],
     'Imgur.ImageDeleted': ['deleteHash', 'success'],
     'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
@@ -2521,6 +2636,8 @@
     if (!c) return undefined;
     var p = c.props;
     if (c.type === 'Internet') return internetGet(prop);
+    if (c.type === 'DashboardChart' && prop === 'Labels') return c.dash.labels.slice();
+    if (c.type === 'DashboardChart' && prop === 'SeriesNames') return c.dash.names.slice();
     if (c.type === 'FloatingWindow' && prop === 'CanDrawOverlays') return false;
     if (c.type === 'FloatingWindow' && prop === 'BubbleVisible') return !!c.bubble;
     if (c.type === 'AppTranslator') { var tv = translatorGet(c, prop); if (tv !== undefined) return tv; }
@@ -2590,6 +2707,7 @@
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
     else if (c.type === 'PdfViewer') special = pdfMethod(c, method, a);
     else if (c.type === 'YouTubePlayer') special = youTubeMethod(c, method, a);
+    else if (c.type === 'DashboardChart') special = dashboardMethod(c, method, a);
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
     else if (c.type === 'Internet') special = internetMethod(c, method, a);
     else if (c.type === 'Imgur') special = imgurMethod(c, method, a);

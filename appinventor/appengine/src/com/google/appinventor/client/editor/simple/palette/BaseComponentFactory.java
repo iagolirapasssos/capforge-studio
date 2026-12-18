@@ -17,6 +17,7 @@ import com.google.appinventor.client.editor.simple.components.MockCardView;
 import com.google.appinventor.client.editor.simple.components.MockChatBot;
 import com.google.appinventor.client.editor.simple.components.MockPdfViewer;
 import com.google.appinventor.client.editor.simple.components.MockYouTubePlayer;
+import com.google.appinventor.client.editor.simple.components.MockDashboardChart;
 import com.google.appinventor.client.editor.simple.components.MockCheckBox;
 import com.google.appinventor.client.editor.simple.components.MockCircle;
 import com.google.appinventor.client.editor.simple.components.MockCircularProgress;
@@ -231,6 +232,8 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockCardView(editor);
     } else if (name.equals(MockPdfViewer.TYPE)) {
       return new MockPdfViewer(editor);
+    } else if (name.equals(MockDashboardChart.TYPE)) {
+      return new MockDashboardChart(editor);
     } else if (name.equals(MockYouTubePlayer.TYPE)) {
       return new MockYouTubePlayer(editor);
     } else {

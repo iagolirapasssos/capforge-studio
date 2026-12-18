@@ -83,7 +83,7 @@ import WebKit
     let post = "window.webkit.messageHandlers.capforgeYT.postMessage"
     let html = "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\""
       + "width=device-width,initial-scale=1\"><style>html,body{margin:0;height:100%;"
-      + "background:#000;overflow:hidden}#p{position:absolute;inset:0;width:100%;"
+      + "background:#000;overflow:hidden}#p{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;"
       + "height:100%}</style></head><body><div id=\"p\"></div><script>"
       + "var player;function onYouTubeIframeAPIReady(){player=new YT.Player('p',{"
       + "width:'100%',height:'100%',videoId:" + js(_videoId) + ",playerVars:{autoplay:"

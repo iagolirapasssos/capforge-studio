@@ -10,6 +10,7 @@ Table of Contents:
 
 * [Chart](#Chart)
 * [ChartData2D](#ChartData2D)
+* [DashboardChart](#DashboardChart)
 * [Trendline](#Trendline)
 
 ## Chart  {#Chart}
@@ -390,6 +391,155 @@ A ChartData2D component represents a single two-dimensional Data Series in the C
 {:id="ChartData2D.RemoveEntry" class="method"} <i/> RemoveEntry(*x*{:.text},*y*{:.text})
 : Removes an entry with the specified x and y value, provided it exists.
  See [`AddEntry`](#ChartData2D.AddEntry) for an explanation of the valid entry values.
+
+## DashboardChart  {#DashboardChart}
+
+A modern chart in the style of business dashboards: column, bar, stacked, line, area,
+ scatter, pie, donut, gauge, KPI card, funnel, treemap and heatmap. It draws offline, with
+ tooltips and animation, and reports the item the user taps.
+
+
+
+### Properties  {#DashboardChart-Properties}
+
+{:.properties}
+
+{:id="DashboardChart.Animated" .boolean} *Animated*
+: Animates the chart when new data arrives.
+
+{:id="DashboardChart.BorderColor" .color} *BorderColor*
+: Specifies the color of the `DashboardChart`'s border.
+
+{:id="DashboardChart.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `DashboardChart`'s border, in pixels. 0 means no border.
+
+{:id="DashboardChart.CenterLabel" .text} *CenterLabel*
+: The text under the total in the middle of a Donut.
+
+{:id="DashboardChart.ChartType" .text} *ChartType*
+: The kind of chart: Column, Bar, StackedColumn, StackedBar, Line, Area, Scatter, Pie, Donut, Gauge, KPI, Funnel, Treemap or Heatmap.
+
+{:id="DashboardChart.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `DashboardChart`'s corners, in pixels. 0 means square corners.
+
+{:id="DashboardChart.Decimals" .number} *Decimals*
+: Decimal places in values. -1 shortens big numbers, like 12.5k.
+
+{:id="DashboardChart.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `DashboardChart`, in pixels. 0 means no shadow.
+
+{:id="DashboardChart.EmptyText" .text} *EmptyText*
+: The text shown while the chart has no data.
+
+{:id="DashboardChart.Height" .number .bo} *Height*
+: Specifies the `DashboardChart`'s vertical height, measured in pixels.
+
+{:id="DashboardChart.HeightPercent" .number .wo .bo} *HeightPercent*
+: Specifies the `DashboardChart`'s vertical height as a percentage
+ of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="DashboardChart.Labels" .list .ro .bo} *Labels*
+: The labels of the items, along the axis or in the legend.
+
+{:id="DashboardChart.Left" .number} *Left*
+: Specifies the position of the Left edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="DashboardChart.Maximum" .text} *Maximum*
+: The highest value of the scale and of a Gauge (100 when empty). Empty means automatic.
+
+{:id="DashboardChart.Minimum" .text} *Minimum*
+: The lowest value of the scale and of a Gauge. Empty means automatic.
+
+{:id="DashboardChart.Palette" .text} *Palette*
+: The set of colors: Modern, PowerBI, Pastel, Vivid or Ocean. SetColors overrides it.
+
+{:id="DashboardChart.Prefix" .text} *Prefix*
+: Text before every value, like R$ or US$.
+
+{:id="DashboardChart.SeriesNames" .list .ro .bo} *SeriesNames*
+: The names of the series.
+
+{:id="DashboardChart.ShowLegend" .boolean} *ShowLegend*
+: Shows the legend under the chart.
+
+{:id="DashboardChart.Subtitle" .text} *Subtitle*
+: A smaller text beside the title.
+
+{:id="DashboardChart.Suffix" .text} *Suffix*
+: Text after every value, like % or kg.
+
+{:id="DashboardChart.Theme" .text} *Theme*
+: Light or Dark.
+
+{:id="DashboardChart.Title" .text} *Title*
+: The title shown above the chart.
+
+{:id="DashboardChart.Top" .number} *Top*
+: Specifies the position of the Top edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="DashboardChart.Visible" .boolean} *Visible*
+: Specifies whether the `DashboardChart` should be visible on the screen.  Value is `true`{:.logic.block}
+ if the `DashboardChart` is showing and `false`{:.logic.block} if hidden.
+
+{:id="DashboardChart.Width" .number .bo} *Width*
+: Specifies the horizontal width of the `DashboardChart`, measured in pixels.
+
+{:id="DashboardChart.WidthPercent" .number .wo .bo} *WidthPercent*
+: Specifies the horizontal width of the `DashboardChart` as a percentage
+ of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="DashboardChart.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `DashboardChart`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
+### Events  {#DashboardChart-Events}
+
+{:.events}
+
+{:id="DashboardChart.ErrorOccurred"} ErrorOccurred(*message*{:.text})
+: Something went wrong, such as a CSV that could not be read.
+
+{:id="DashboardChart.ItemClick"} ItemClick(*series*{:.text},*label*{:.text},*value*{:.number},*index*{:.number})
+: The user tapped an item: its series, label, value and position, counted from 1.
+
+### Methods  {#DashboardChart-Methods}
+
+{:.methods}
+
+{:id="DashboardChart.AddPoint" class="method"} <i/> AddPoint(*label*{:.text},*values*{:.list})
+: Adds one item at the end: its label and one value for each series, in order. Good for live data.
+
+{:id="DashboardChart.AddSeries" class="method"} <i/> AddSeries(*name*{:.text},*values*{:.list})
+: Adds a series of numbers with a name, or replaces the series with that name.
+
+{:id="DashboardChart.ClearData" class="method"} <i/> ClearData()
+: Removes all data.
+
+{:id="DashboardChart.KeepLast" class="method"} <i/> KeepLast(*count*{:.number})
+: Keeps only the last items, for a moving window of live data.
+
+{:id="DashboardChart.LoadCSV" class="method"} <i/> LoadCSV(*csv*{:.text})
+: Reads a CSV table. The first row names the series, the first column holds the labels and the other columns hold the numbers.
+
+{:id="DashboardChart.RemoveSeries" class="method"} <i/> RemoveSeries(*name*{:.text})
+: Removes the series with that name.
+
+{:id="DashboardChart.SetColors" class="method"} <i/> SetColors(*colorList*{:.list})
+: Uses these colors for the series or slices, in order, in place of the Palette. An empty list goes back to the Palette.
+
+{:id="DashboardChart.SetData" class="method"} <i/> SetData(*labels*{:.list},*values*{:.list})
+: Shows one series: a list of labels and a list of numbers.
+
+{:id="DashboardChart.SetDataFromDictionary" class="method"} <i/> SetDataFromDictionary(*data*{:.dictionary})
+: Shows one series from a dictionary: its keys are the labels and its values the numbers.
+
+{:id="DashboardChart.SetKPI" class="method"} <i/> SetKPI(*value*{:.number},*label*{:.text},*change*{:.number})
+: For a KPI card: the big value, its label and the change in percent (use 0 for no change). The first series, if any, draws the small line.
+
+{:id="DashboardChart.SetLabels" class="method"} <i/> SetLabels(*labels*{:.list})
+: Sets the labels of the items.
 
 ## Trendline  {#Trendline}
 
