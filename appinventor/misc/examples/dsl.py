@@ -1,6 +1,7 @@
 import os
 # Small DSL that writes App Inventor .scm and .bky content for the CapForge examples.
 import itertools
+import re
 import json
 from xml.sax.saxutils import escape
 
@@ -260,15 +261,53 @@ def text_length(v):
     return '<block type="text_length" id="%s"><value name="VALUE">%s</value></block>' % (bid(), v)
 
 
-def bky(*top):
+_LAYOUT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'layout.json')
+# Heights of the top-level blocks of each example as Blockly draws them, in order, measured in the
+# editor (see README). Blocks without a measure use an estimate.
+LAYOUT = json.load(open(_LAYOUT_FILE)) if os.path.exists(_LAYOUT_FILE) else {}
+
+
+def _height(b, key=None, i=0):
+    known = LAYOUT.get(key) or []
+    if i < len(known) and known[i]:
+        return known[i]
+    return int(48 + 24 * b.count('<value') + 27 * b.count('<next>') + 21 * b.count('<statement'))
+
+
+def bky(*top, key=None):
     placed = []
+    y = 20
     for i, b in enumerate(top):
         if b.startswith('<block') and ' x="0" y="0"' in b[:120]:
-            b = b.replace(' x="0" y="0"', ' x="%d" y="%d"' % (20 + (i % 2) * 520, 20 + (i // 2) * 260), 1)
+            b = b.replace(' x="0" y="0"', ' x="20" y="%d"' % y, 1)
+            y += _height(b, key, i) + 28
         placed.append(b)
     return ('<xml xmlns="https://developers.google.com/blockly/xml">' + ''.join(placed) +
             '<yacodeblocks xmlns="http://www.w3.org/1999/xhtml" ya-version="%s" language-version="%s">'
             '</yacodeblocks></xml>' % (YA_VERSION, LANG_VERSION))
+
+
+def event_any(ctype, ev, *body):
+    """A generic event ("when any Button.Click") for components made at run time."""
+    return ('<block type="component_event" id="%s" x="0" y="0"><mutation component_type="%s" '
+            'is_generic="true" event_name="%s"></mutation><statement name="DO">%s</statement></block>'
+            % (bid(), ctype, ev, _stmts(body)))
+
+
+def opt(key, name):
+    """A dropdown helper block, such as opt('LOBFValues', 'Slope')."""
+    return ('<block type="helpers_dropdown" id="%s"><mutation key="%s"></mutation>'
+            '<field name="OPTION">%s</field></block>' % (bid(), key, name))
+
+
+def pair(k, v):
+    return ('<block type="pair" id="%s"><value name="KEY">%s</value><value name="VALUE">%s</value></block>'
+            % (bid(), text(k), v))
+
+
+def dict_(*pairs):
+    """A dictionary from (key, value-block) tuples."""
+    return _nary('dictionaries_create_with', 'ADD', [pair(k, v) for k, v in pairs])
 
 
 def comp(ctype, inst):

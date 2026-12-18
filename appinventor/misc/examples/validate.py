@@ -25,5 +25,11 @@ for e in EX:
                     pass
     for inst in set(re.findall(r'instance_name="(\w+)"',b)):
         if inst not in m: print(e['id'],'no comp',inst); errs+=1
+    for t, inst in re.findall(r'component_type="(\w+)"[^>]*?instance_name="(\w+)"', b):
+        if m.get(inst) not in (None, t): print(e['id'], 'type', inst, t, '!=', m[inst]); errs += 1
+    for pos, t, mn in re.findall(r'(<statement name="\w+">|<next>|<value name="\w+">)<block type="component_method" id="\w+"><mutation component_type="(\w+)" method_name="(\w+)"', b):
+        rt = [x.get('returnType') for x in SC[t]['methods'] if x['name'] == mn]
+        if rt and bool(rt[0]) != pos.startswith('<value'):
+            print(e['id'], 'method', t, mn, 'used as', 'value' if pos.startswith('<value') else 'statement'); errs += 1
     # event params used via lget
 print('examples',len(EX),'errs',errs)

@@ -23,7 +23,7 @@ EX = []
 
 def ex(id_, cat, icon, comps, blocks, form=None):
     EX.append({'id': id_, 'cat': cat, 'icon': icon,
-               'scm': screen(id_, comps, **(form or {})), 'bky': bky(*blocks)})
+               'scm': screen(id_, comps, **(form or {})), 'bky': bky(*blocks, key=id_)})
 
 
 # 1. Hello world
@@ -579,3 +579,267 @@ ex('PurchaseHistory', 'payments', 'receipt_long',
               set_('ListView', 'PurchasesList', 'Elements', gget('rows')))),
     event(*BILL, 'PurchaseAcknowledged', NOTE('acknowledged')),
     PENDING, CANCELED, ERR])
+
+# ---- CapForge Studio components (menus, charts, vision, data science, layout and more) ----
+SHOW = lambda key, *rest: set_('Label', 'ChoiceLabel', 'Text', join(T(key), text(' '), *rest))
+
+
+# 32. Every menu: tabs, options, side menu, dropdown, popup and bottom sheet
+ex('MenusTour', 'menus', 'menu',
+   [C('MenuBar', 'TabsMenu', ItemsFromString='{{menuTabs}}', Style='Tabs', Width=FILL),
+    C('OptionsMenu', 'OptionsMenu1', ItemsFromString='{{menuOptions}}'),
+    C('SideMenu', 'SideMenu1', ItemsFromString='{{menuSide}}', Title='{{title}}'),
+    label('ChoiceLabel', '{{pickAMenu}}', FontSize='18', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C('DropdownMenu', 'SortMenu', ItemsFromString='{{menuSort}}', Text='{{sortBy}}', Width=FILL),
+    btn('SideButton', 'openSideMenu', Width=FILL),
+    btn('PopupButton', 'showPopup', Width=FILL),
+    btn('SheetButton', 'showSheet', Width=FILL),
+    C('PopupMenu', 'PopupMenu1', ItemsFromString='{{menuPopup}}'),
+    C('BottomSheetMenu', 'ShareSheet', ItemsFromString='{{menuShare}}', Title='{{shareWith}}')],
+   [event('MenuBar', 'TabsMenu', 'ItemSelected', SHOW('tabChosen', lget('item'))),
+    event('OptionsMenu', 'OptionsMenu1', 'ItemSelected', SHOW('optionChosen', lget('item'))),
+    event('SideMenu', 'SideMenu1', 'ItemSelected', SHOW('sideChosen', lget('item'))),
+    event('DropdownMenu', 'SortMenu', 'ItemSelected', SHOW('sortChosen', lget('item'))),
+    event('PopupMenu', 'PopupMenu1', 'ItemSelected', SHOW('popupChosen', lget('item'))),
+    event('BottomSheetMenu', 'ShareSheet', 'ItemSelected', SHOW('sheetChosen', lget('item'))),
+    event('Button', 'SideButton', 'Click', call('SideMenu', 'SideMenu1', 'Open')),
+    event('Button', 'PopupButton', 'Click', call('PopupMenu', 'PopupMenu1', 'Show', comp('Button', 'PopupButton'))),
+    event('Button', 'SheetButton', 'Click', call('BottomSheetMenu', 'ShareSheet', 'Show'))])
+
+# 33. A sales dashboard like Power BI: KPI card, columns and a donut
+DASH = 'DashboardChart'
+MONTHS = lambda: make_list(*[T('m%d' % i) for i in range(1, 7)])
+ex('SalesDashboard', 'charts', 'monitoring',
+   [C(DASH, 'TotalCard', ChartType='KPI', Title='{{revenue}}', Prefix='$', Height='150', Width=FILL),
+    C(DASH, 'SalesChart', ChartType='Column', Title='{{salesByMonth}}', Palette='PowerBI', Width=FILL),
+    C(DASH, 'ChannelChart', ChartType='Donut', Title='{{salesByChannel}}', Palette='PowerBI', Width=FILL),
+    label('ChoiceLabel', '{{tapABar}}', Width=FILL, TextAlignment='1', HasMargins='True'),
+    btn('AddButton', 'addMonth', Width=FILL)],
+   [gdecl('month', num(6)),
+    event('Form', 'Screen1', 'Initialize',
+          call(DASH, 'SalesChart', 'SetLabels', MONTHS()),
+          call(DASH, 'SalesChart', 'AddSeries', T('online'),
+               make_list(num(120), num(150), num(170), num(160), num(210), num(240))),
+          call(DASH, 'SalesChart', 'AddSeries', T('store'),
+               make_list(num(90), num(95), num(110), num(105), num(120), num(130))),
+          call(DASH, 'ChannelChart', 'SetData', make_list(T('online'), T('store')),
+               make_list(num(1050), num(650))),
+          call(DASH, 'TotalCard', 'SetKPI', num(1700), T('revenue'), num(12.5))),
+    event(DASH, 'SalesChart', 'ItemClick',
+          SHOW('chosenBar', lget('label'), text(' · '), lget('series'), text(': '), lget('value'))),
+    event('Button', 'AddButton', 'Click',
+          gset('month', add(gget('month'), num(1))),
+          call(DASH, 'SalesChart', 'AddPoint', join(T('month'), text(' '), gget('month')),
+               make_list(rand(num(150), num(300)), rand(num(90), num(160)))),
+          call(DASH, 'SalesChart', 'KeepLast', num(6)))])
+
+# 34. Forecast with DataScience: line of best fit and anomalies, shown on a dashboard
+REG = ('Regression', 'Regression1')
+XS = lambda: make_list(*[num(i) for i in range(1, 9)])
+ex('SalesForecast', 'charts', 'trending_up',
+   [C(DASH, 'TrendChart', ChartType='Line', Title='{{salesByMonth}}', Palette='Ocean', Width=FILL),
+    C(DASH, 'NextCard', ChartType='KPI', Title='{{nextMonth}}', Height='150', Width=FILL),
+    label('ChoiceLabel', '', Width=FILL, HasMargins='True'),
+    C('Regression', 'Regression1'), C('AnomalyDetection', 'AnomalyDetection1')],
+   [gdecl('sales', make_list(*[num(v) for v in (120, 132, 128, 145, 300, 158, 166, 171)])),
+    event('Form', 'Screen1', 'Initialize',
+          call(DASH, 'TrendChart', 'SetData', make_list(*[join(T('month'), text(' %d' % i)) for i in range(1, 9)]),
+               gget('sales')),
+          call(DASH, 'NextCard', 'SetKPI',
+               round_(add(mul(call(*REG, 'CalculateLineOfBestFitValue', XS(), gget('sales'), opt('LOBFValues', 'Slope')),
+                              num(9)),
+                          call(*REG, 'CalculateLineOfBestFitValue', XS(), gget('sales'), opt('LOBFValues', 'Yintercept')))),
+               T('forecast'), num(0)),
+          SHOW('anomalies', list_length(call('AnomalyDetection', 'AnomalyDetection1', 'DetectAnomalies',
+                                             gget('sales'), num(2)))))])
+
+# 35. Computer vision feeding a chart: label a photo and chart what was seen
+ex('VisionChart', 'vision', 'image_search',
+   [C('ImagePicker', 'PhotoPicker', Text='{{pickPhoto}}', Shape='1', Width=FILL),
+    C('Image', 'Photo', Height='200', Width=FILL, ScalePictureToFit='True'),
+    C(DASH, 'LabelsChart', ChartType='Bar', Title='{{whatISee}}', Decimals='2', Maximum='1',
+      EmptyText='{{pickPhoto}}', Palette='Vivid', Width=FILL),
+    C('ImageLabeler', 'ImageLabeler1', MaxResults='5'), C('Notifier', 'Notifier1')],
+   [event('ImagePicker', 'PhotoPicker', 'AfterPicking',
+          set_('Image', 'Photo', 'Picture', get('ImagePicker', 'PhotoPicker', 'Selection')),
+          call('ImageLabeler', 'ImageLabeler1', 'Label', get('ImagePicker', 'PhotoPicker', 'Selection'))),
+    event('ImageLabeler', 'ImageLabeler1', 'LabelsReceived',
+          call(DASH, 'LabelsChart', 'SetData', lget('labels'), lget('confidences'))),
+    event('ImageLabeler', 'ImageLabeler1', 'ErrorOccurred',
+          call('Notifier', 'Notifier1', 'ShowAlert', lget('message')))])
+
+# 36. Read the text in a photo and speak it
+ex('TextReader', 'vision', 'document_scanner',
+   [C('ImagePicker', 'PhotoPicker', Text='{{pickPhoto}}', Shape='1', Width=FILL),
+    C('TextBox', 'TextFound', MultiLine='True', Height='240', Width=FILL, Hint='{{textAppearsHere}}'),
+    btn('SpeakButton', 'speak', Width=FILL),
+    C('TextRecognizer', 'TextRecognizer1'), C('TextToSpeech', 'TextToSpeech1'), C('Notifier', 'Notifier1')],
+   [event('ImagePicker', 'PhotoPicker', 'AfterPicking',
+          call('TextRecognizer', 'TextRecognizer1', 'Recognize', get('ImagePicker', 'PhotoPicker', 'Selection'))),
+    event('TextRecognizer', 'TextRecognizer1', 'TextRecognized', set_('TextBox', 'TextFound', 'Text', lget('text'))),
+    event('TextRecognizer', 'TextRecognizer1', 'ErrorOccurred',
+          call('Notifier', 'Notifier1', 'ShowAlert', lget('message'))),
+    event('Button', 'SpeakButton', 'Click',
+          call('TextToSpeech', 'TextToSpeech1', 'Speak', get('TextBox', 'TextFound', 'Text')))])
+
+# 37. PDF reader with page buttons
+PDF = ('PdfViewer', 'PdfViewer1')
+ex('PdfReader', 'media', 'picture_as_pdf',
+   [C('PdfViewer', 'PdfViewer1', Source='https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+      Width=FILL, Height=FILL),
+    C(H, 'Pager', btn('PrevButton', 'previous'),
+      label('PageLabel', '', Width=FILL, TextAlignment='1'),
+      btn('NextButton', 'next'), Width=FILL, AlignVertical='2')],
+   [gdecl('pages', num(0)),
+    event('PdfViewer', 'PdfViewer1', 'DocumentLoaded', gset('pages', lget('pageCount'))),
+    event('PdfViewer', 'PdfViewer1', 'PageChanged',
+          set_('Label', 'PageLabel', 'Text', join(lget('page'), text(' / '), gget('pages')))),
+    event('Button', 'PrevButton', 'Click', call(*PDF, 'PreviousPage')),
+    event('Button', 'NextButton', 'Click', call(*PDF, 'NextPage'))])
+
+# 38. Make buttons while the app runs with DynamicComponents
+DYN = ('DynamicComponents', 'DynamicComponents1')
+ex('DynamicButtons', 'basics', 'dashboard_customize',
+   [C(H, 'Toolbar', btn('AddButton', 'addButton', Width=FILL), btn('ClearButton', 'clear', Width=FILL), Width=FILL),
+    label('ChoiceLabel', '{{tapNewButton}}', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C('VerticalScrollArrangement', 'ButtonsBox', Width=FILL, Height=FILL),
+    C('DynamicComponents', 'DynamicComponents1', IncludeComponents='Button')],
+   [gdecl('count', num(0)), gdecl('lastButton', text('')),
+    event('Button', 'AddButton', 'Click',
+          gset('count', add(gget('count'), num(1))),
+          gset('lastButton', call(*DYN, 'Create', comp('VerticalScrollArrangement', 'ButtonsBox'), text('Button'),
+                                  join(text('item'), gget('count')),
+               dict_(('Text', join(T('button'), text(' '), gget('count'))), ('Width', text('fill')),
+                     ('BackgroundColor', num(-11751600)), ('TextColor', num(-1)), ('FontSize', num(18)))))),
+    event('Button', 'ClearButton', 'Click',
+          call(*DYN, 'RemoveAll'), gset('count', num(0))),
+    event_any('Button', 'Click',
+              if_(call(*DYN, 'Exists', call(*DYN, 'GetId', lget('component'))),
+                  SHOW('youTapped', call(*DYN, 'GetProperty', lget('component'), text('Text')))))])
+
+# 39. Video cards: YouTube player inside a CardView
+YT = ('YouTubePlayer', 'YouTubePlayer1')
+ex('VideoCards', 'media', 'smart_display',
+   [C('CardView', 'PlayerCard',
+      C('YouTubePlayer', 'YouTubePlayer1', VideoId='aqz-KE-bpKQ', Width=FILL, Height='220'),
+      label('VideoTitle', '{{videoOne}}', FontBold='True', FontSize='18', Width=FILL, HasMargins='True'),
+      Width=FILL, CornerRadius='16', Elevation='6', Padding='8'),
+    C(H, 'Choices', btn('OneButton', 'videoOne', Width=FILL), btn('TwoButton', 'videoTwo', Width=FILL), Width=FILL),
+    C(H, 'Controls', btn('PlayButton', 'play', Width=FILL), btn('PauseButton', 'pause', Width=FILL), Width=FILL)],
+   [event('Button', 'OneButton', 'Click', call(*YT, 'LoadVideo', text('aqz-KE-bpKQ')),
+          set_('Label', 'VideoTitle', 'Text', T('videoOne'))),
+    event('Button', 'TwoButton', 'Click', call(*YT, 'LoadVideo', text('eRsGyueVLvQ')),
+          set_('Label', 'VideoTitle', 'Text', T('videoTwo'))),
+    event('Button', 'PlayButton', 'Click', call(*YT, 'Play')),
+    event('Button', 'PauseButton', 'Click', call(*YT, 'Pause'))])
+
+# 40. Map styles: light, dark, satellite and more
+ex('MapStyles', 'web', 'layers',
+   [C('DropdownMenu', 'StyleMenu', ItemsFromString='Light,Dark,Voyager,Topographic,Satellite,Humanitarian',
+      Text='{{mapStyle}}', Width=FILL),
+    C('Map', 'Map1', Width=FILL, Height=FILL, CenterFromString='-5.0892, -42.8019', ZoomLevel='13',
+      ShowZoom='True', TileStyle='Voyager'),
+    label('CreditLabel', '{{tileCredits}}', FontSize='11', Width=FILL, HasMargins='True')],
+   [event('DropdownMenu', 'StyleMenu', 'ItemSelected', set_('Map', 'Map1', 'TileStyle', lget('item')))])
+
+# 41. Translate the whole app with AppTranslator
+TR = ('AppTranslator', 'AppTranslator1')
+def tr3(comp_type, inst, en, es, pt):
+    return [call(*TR, 'AddTranslation', text(lang), get(comp_type, inst, 'Text'), text(v))
+            for lang, v in (('en', en), ('es', es), ('pt', pt))]
+ex('TranslateMyApp', 'basics', 'translate',
+   [label('GreetingLabel', '{{goodMorning}}', FontSize='28', FontBold='True', Width=FILL, TextAlignment='1',
+          HasMargins='True'),
+    label('InfoLabel', '{{translateInfo}}', Width=FILL, TextAlignment='1', HasMargins='True'),
+    C(H, 'Languages', C('Button', 'EnglishButton', Text='English', Width=FILL),
+      C('Button', 'SpanishButton', Text='Español', Width=FILL),
+      C('Button', 'PortugueseButton', Text='Português', Width=FILL), Width=FILL),
+    btn('OriginalButton', 'original', Width=FILL),
+    C('AppTranslator', 'AppTranslator1', DefaultLanguage='original', FollowDeviceLanguage='False')],
+   [event('Form', 'Screen1', 'Initialize',
+          *tr3('Label', 'GreetingLabel', 'Good morning!', '¡Buenos días!', 'Bom dia!'),
+          *tr3('Label', 'InfoLabel', 'Every text on this screen changes language.',
+               'Todos los textos de esta pantalla cambian de idioma.',
+               'Todos os textos desta tela mudam de idioma.'),
+          *tr3('Button', 'OriginalButton', 'Original', 'Original', 'Original')),
+    event('Button', 'EnglishButton', 'Click', call(*TR, 'SetLanguage', text('en'))),
+    event('Button', 'SpanishButton', 'Click', call(*TR, 'SetLanguage', text('es'))),
+    event('Button', 'PortugueseButton', 'Click', call(*TR, 'SetLanguage', text('pt'))),
+    event('Button', 'OriginalButton', 'Click', call(*TR, 'SetLanguage', text('original')))])
+
+# 42. A floating stopwatch that stays on top of other apps
+FW = ('FloatingWindow', 'FloatingWindow1')
+ex('FloatingTimer', 'basics', 'picture_in_picture',
+   [C(V, 'TimerBox',
+      label('TimeLabel', '0', FontSize='40', FontBold='True', TextColor='&HFFFFFFFF', Width=FILL, TextAlignment='1'),
+      btn('StartButton', 'start', Width=FILL),
+      BackgroundColor='&HFF1E293B', Width='220', AlignHorizontal='3'),
+    btn('FloatButton', 'floatIt', Width=FILL),
+    btn('DockButton', 'dockIt', Width=FILL),
+    label('HelpLabel', '{{floatingHelp}}', FontSize='12', Width=FILL, HasMargins='True'),
+    C('FloatingWindow', 'FloatingWindow1'),
+    C('Clock', 'Clock1', TimerEnabled='False', TimerInterval='1000')],
+   [gdecl('seconds', num(0)),
+    event('Button', 'FloatButton', 'Click', call(*FW, 'FloatComponent', comp(V, 'TimerBox'), num(40), num(200),
+                                                 num(0), num(0))),
+    event('Button', 'DockButton', 'Click', call(*FW, 'DockComponent', comp(V, 'TimerBox'))),
+    event('Button', 'StartButton', 'Click',
+          set_('Clock', 'Clock1', 'TimerEnabled', not_(get('Clock', 'Clock1', 'TimerEnabled')))),
+    event('Clock', 'Clock1', 'Timer',
+          gset('seconds', add(gget('seconds'), num(1))),
+          set_('Label', 'TimeLabel', 'Text', gget('seconds'))),
+    event(*FW, 'BubbleClick', call(*FW, 'BringAppToFront'))])
+
+# 43. Paint with layers, the paint bucket and undo
+CV = ('Canvas', 'Canvas1')
+ex('LayerPaint', 'drawing', 'format_paint',
+   [C('Canvas', 'Canvas1', Width=FILL, Height=FILL, LineWidth='6', PaintColor='&HFF4F46E5', FillGap='2'),
+    C(H, 'Tools', btn('PenButton', 'pen', Width=FILL), btn('BucketButton', 'bucket', Width=FILL),
+      btn('UndoButton', 'undo', Width=FILL), Width=FILL),
+    C(H, 'Colors', C('Button', 'BlueButton', BackgroundColor='&HFF4F46E5', Width=FILL),
+      C('Button', 'OrangeButton', BackgroundColor='&HFFF97316', Width=FILL),
+      C('Button', 'GreenButton', BackgroundColor='&HFF22C55E', Width=FILL), Width=FILL),
+    btn('LayerButton', 'hideSketch', Width=FILL)],
+   [gdecl('bucket', false()),
+    event('Form', 'Screen1', 'Initialize',
+          call(*CV, 'AddLayer', text('colors')), call(*CV, 'AddLayer', text('sketch')),
+          set_('Canvas', 'Canvas1', 'ActiveLayer', text('sketch'))),
+    event('Canvas', 'Canvas1', 'Dragged',
+          if_(not_(gget('bucket')),
+              call(*CV, 'DrawLine', lget('prevX'), lget('prevY'), lget('currentX'), lget('currentY')))),
+    event('Canvas', 'Canvas1', 'Touched',
+          if_(gget('bucket'),
+              call(*CV, 'FloodFill', lget('x'), lget('y'), get('Canvas', 'Canvas1', 'PaintColor'), num(40)))),
+    event('Button', 'PenButton', 'Click', gset('bucket', false()),
+          set_('Canvas', 'Canvas1', 'ActiveLayer', text('sketch'))),
+    event('Button', 'BucketButton', 'Click', gset('bucket', true()),
+          set_('Canvas', 'Canvas1', 'ActiveLayer', text('colors'))),
+    event('Button', 'UndoButton', 'Click', call(*CV, 'Undo')),
+    event('Button', 'BlueButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', num(-11581723))),
+    event('Button', 'OrangeButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', num(-438506))),
+    event('Button', 'GreenButton', 'Click', set_('Canvas', 'Canvas1', 'PaintColor', num(-14498466))),
+    event('Button', 'LayerButton', 'Click', call(*CV, 'SetLayerOpacity', text('sketch'), num(0.2)))])
+
+# 44. Dead pixel fixer: flash red, green, blue, white and black over the whole screen
+ex('DeadPixelFixer', 'sensors', 'screenshot_monitor',
+   [C(V, 'Controls',
+      label('HelpLabel', '{{pixelHelp}}', Width=FILL, HasMargins='True'),
+      btn('StartButton', 'start', Width=FILL), Width=FILL),
+    C('Canvas', 'FlashCanvas', Width=FILL, Height=FILL, Visible='False', BackgroundColor='&HFF000000'),
+    C('Clock', 'Clock1', TimerEnabled='False', TimerInterval='100'), C('DeviceInfo', 'DeviceInfo1')],
+   [gdecl('colors', make_list(num(-65536), num(-16711936), num(-16776961), num(-1), num(-16777216))),
+    gdecl('index', num(0)),
+    event('Button', 'StartButton', 'Click',
+          set_(V, 'Controls', 'Visible', false()), set_('Canvas', 'FlashCanvas', 'Visible', true()),
+          set_('DeviceInfo', 'DeviceInfo1', 'KeepScreenOn', true()),
+          set_('DeviceInfo', 'DeviceInfo1', 'HideSystemBars', true()),
+          set_('Clock', 'Clock1', 'TimerEnabled', true())),
+    event('Clock', 'Clock1', 'Timer',
+          gset('index', add(gget('index'), num(1))),
+          if_(cmp('GT', gget('index'), num(5)), gset('index', num(1))),
+          set_('Canvas', 'FlashCanvas', 'BackgroundColor', list_select(gget('colors'), gget('index')))),
+    event('Canvas', 'FlashCanvas', 'Touched',
+          set_('Clock', 'Clock1', 'TimerEnabled', false()),
+          set_('Canvas', 'FlashCanvas', 'Visible', false()), set_(V, 'Controls', 'Visible', true()),
+          set_('DeviceInfo', 'DeviceInfo1', 'KeepScreenOn', false()),
+          set_('DeviceInfo', 'DeviceInfo1', 'HideSystemBars', false()))])
