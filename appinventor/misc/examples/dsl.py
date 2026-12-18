@@ -34,8 +34,8 @@ def C(ctype, name, *children, **props):
     return Comp(ctype, name, list(children), **props)
 
 
-def screen(app_name, comps, **props):
-    form = {'$Name': 'Screen1', '$Type': 'Form', '$Version': VERS['Form'], 'AppName': app_name,
+def screen(app_name, comps, name='Screen1', **props):
+    form = {'$Name': name, '$Type': 'Form', '$Version': VERS['Form'], 'AppName': app_name,
             'Title': '{{title}}', 'Sizing': 'Responsive', 'Theme': 'AppTheme.Light.DarkActionBar',
             'ShowListsAsJson': 'True', 'AccentColor': '&HFFF97316', 'PrimaryColor': '&HFF4F46E5',
             'PrimaryColorDark': '&HFF3730A3', 'Uuid': '0'}
@@ -324,3 +324,134 @@ def for_each(var, lst, *body):
 def lookup(key, dct, notfound=None):
     return ('<block type="dictionaries_lookup" id="%s">%s</block>'
             % (bid(), _vals(['KEY', 'DICT', 'NOTFOUND'], [text(key), dct, notfound if notfound else text('')])))
+
+
+# ---- procedures, generic component blocks, screens ----
+def proc(name, args, *body, x=0, y=0):
+    m = ''.join('<arg name="%s"></arg>' % a for a in args)
+    f = ''.join('<field name="VAR%d">%s</field>' % (i, a) for i, a in enumerate(args))
+    return ('<block type="procedures_defnoreturn" id="%s" x="%d" y="%d"><mutation>%s</mutation>'
+            '<field name="NAME">%s</field>%s<statement name="STACK">%s</statement></block>'
+            % (bid(), x, y, m, name, f, _stmts(body)))
+
+
+def func(name, args, value, *body, x=0, y=0):
+    """A procedure that returns value (body runs first through a do-block when given)."""
+    if body:
+        value = ('<block type="controls_do_then_return" id="%s"><statement name="STM">%s</statement>'
+                 '<value name="VALUE">%s</value></block>' % (bid(), _stmts(body), value))
+    m = ''.join('<arg name="%s"></arg>' % a for a in args)
+    f = ''.join('<field name="VAR%d">%s</field>' % (i, a) for i, a in enumerate(args))
+    return ('<block type="procedures_defreturn" id="%s" x="%d" y="%d"><mutation>%s</mutation>'
+            '<field name="NAME">%s</field>%s<value name="RETURN">%s</value></block>'
+            % (bid(), x, y, m, name, f, value))
+
+
+def pcall(name, *args, params=()):
+    m = ''.join('<arg name="%s"></arg>' % a for a in params)
+    return ('<block type="procedures_callnoreturn" id="%s"><mutation name="%s">%s</mutation>'
+            '<field name="PROCNAME">%s</field>%s</block>'
+            % (bid(), name, m, name, _vals(['ARG%d' % i for i in range(len(args))], args)))
+
+
+def fcall(name, *args, params=()):
+    m = ''.join('<arg name="%s"></arg>' % a for a in params)
+    return ('<block type="procedures_callreturn" id="%s"><mutation name="%s">%s</mutation>'
+            '<field name="PROCNAME">%s</field>%s</block>'
+            % (bid(), name, m, name, _vals(['ARG%d' % i for i in range(len(args))], args)))
+
+
+def set_any(ctype, prop, component, value):
+    return ('<block type="component_set_get" id="%s"><mutation component_type="%s" set_or_get="set" '
+            'property_name="%s" is_generic="true"></mutation><field name="PROP">%s</field>'
+            '<value name="COMPONENT">%s</value><value name="VALUE">%s</value></block>'
+            % (bid(), ctype, prop, prop, component, value))
+
+
+def get_any(ctype, prop, component):
+    return ('<block type="component_set_get" id="%s"><mutation component_type="%s" set_or_get="get" '
+            'property_name="%s" is_generic="true"></mutation><field name="PROP">%s</field>'
+            '<value name="COMPONENT">%s</value></block>' % (bid(), ctype, prop, prop, component))
+
+
+def call_any(ctype, method, component, *args):
+    return ('<block type="component_method" id="%s"><mutation component_type="%s" method_name="%s" '
+            'is_generic="true"></mutation><value name="COMPONENT">%s</value>%s</block>'
+            % (bid(), ctype, method, component, _vals(['ARG%d' % i for i in range(len(args))], args)))
+
+
+def open_screen(name, start=None):
+    if start is None:
+        return ('<block type="controls_openAnotherScreen" id="%s"><value name="SCREEN">%s</value></block>'
+                % (bid(), text(name)))
+    return ('<block type="controls_openAnotherScreenWithStartValue" id="%s"><value name="SCREENNAME">%s</value>'
+            '<value name="STARTVALUE">%s</value></block>' % (bid(), text(name), start))
+
+
+def start_value():
+    return '<block type="controls_getStartValue" id="%s"></block>' % bid()
+
+
+def close_screen():
+    return '<block type="controls_closeScreen" id="%s"></block>' % bid()
+
+
+def and_(a, b):
+    return ('<block type="logic_operation" id="%s"><mutation items="2"></mutation><field name="OP">AND</field>%s</block>'
+            % (bid(), _vals(['A', 'B'], [a, b])))
+
+
+def or_(a, b):
+    return ('<block type="logic_operation" id="%s"><mutation items="2"></mutation><field name="OP">OR</field>%s</block>'
+            % (bid(), _vals(['A', 'B'], [a, b])))
+
+
+def elif_(*pairs, els=None):
+    """if/else if chain: elif_((cond, [stmts]), (cond, [stmts]), els=[stmts])."""
+    m = '<mutation elseif="%d"%s></mutation>' % (len(pairs) - 1, ' else="1"' if els is not None else '')
+    out = '<block type="controls_if" id="%s">%s' % (bid(), m)
+    for i, (c, then) in enumerate(pairs):
+        then = then if isinstance(then, (list, tuple)) else [then]
+        out += '<value name="IF%d">%s</value><statement name="DO%d">%s</statement>' % (i, c, i, _stmts(then))
+    if els is not None:
+        els = els if isinstance(els, (list, tuple)) else [els]
+        out += '<statement name="ELSE">%s</statement>' % _stmts(els)
+    return out + '</block>'
+
+
+def min_(a, b):
+    return ('<block type="math_on_list" id="%s"><mutation items="2"></mutation><field name="OP">MIN</field>%s</block>'
+            % (bid(), _vals(['NUM0', 'NUM1'], [a, b])))
+
+
+def max_(a, b):
+    return ('<block type="math_on_list" id="%s"><mutation items="2"></mutation><field name="OP">MAX</field>%s</block>'
+            % (bid(), _vals(['NUM0', 'NUM1'], [a, b])))
+
+
+def neg(v):
+    return single('NEG', v)
+
+
+def abs_(v):
+    return single('ABS', v)
+
+
+def list_replace(lst, index, item):
+    return ('<block type="lists_replace_item" id="%s">%s</block>'
+            % (bid(), _vals(['LIST', 'NUM', 'ITEM'], [lst, index, item])))
+
+
+def local(names_values, *body):
+    """local variables (initialize local ... in do)."""
+    m = ''.join('<localname name="%s"></localname>' % n for n, _ in names_values)
+    f = ''.join('<field name="VAR%d">%s</field>' % (i, n) for i, (n, _) in enumerate(names_values))
+    v = ''.join('<value name="DECL%d">%s</value>' % (i, val) for i, (_, val) in enumerate(names_values))
+    return ('<block type="local_declaration_statement" id="%s"><mutation>%s</mutation>%s%s'
+            '<statement name="STACK">%s</statement></block>' % (bid(), m, f, v, _stmts(body)))
+
+
+def color_num(argb):
+    """A color as a number block, such as 0xFF4F46E5."""
+    v = argb - (1 << 32) if argb >= (1 << 31) else argb
+    return num(v)

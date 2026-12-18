@@ -8,12 +8,17 @@ def comps(c,out):
     out[c['$Name']]=c['$Type']
     t=SC[c['$Type']]; names={p['name'] for p in t['properties']}
     for k in c:
-        if k.startswith('$') or k=='Uuid': continue
-        if k not in names: print('PROP?',c['$Type'],k); 
+      if k.startswith('$') or k=='Uuid': continue
+      if k not in names: print('PROP?',c['$Type'],k); 
     for ch in c.get('$Components',[]): comps(ch,out)
-for e in EX:
-    m={}; comps(e['scm']['Properties'],m)
-    b=e['bky']
+def units(e):
+    yield e['id'], e['scm'], e['bky']
+    for sc in e.get('screens', []):
+      yield e['id'] + '/' + sc['name'], sc['scm'], sc['bky']
+for e0 in EX:
+  for eid, scm, b in units(e0):
+    e={'id':eid}
+    m={}; comps(scm['Properties'],m)
     for mm in re.finditer(r'component_type="(\w+)"[^>]*?(?:method_name|event_name|property_name)="(\w+)"|component_type="(\w+)" (method_name|set_or_get="\w+" property_name)="(\w+)"',b): pass
     for mt in re.finditer(r'<mutation component_type="(\w+)"([^>]*)>',b):
         t=mt.group(1); a=mt.group(2); s=SC[t]

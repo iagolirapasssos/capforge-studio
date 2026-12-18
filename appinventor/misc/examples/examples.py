@@ -843,3 +843,4 @@ ex('DeadPixelFixer', 'sensors', 'screenshot_monitor',
           set_('Canvas', 'FlashCanvas', 'Visible', false()), set_(V, 'Controls', 'Visible', true()),
           set_('DeviceInfo', 'DeviceInfo1', 'KeepScreenOn', false()),
           set_('DeviceInfo', 'DeviceInfo1', 'HideSystemBars', false()))])
+import games  # noqa: E402,F401  complete multi-screen games

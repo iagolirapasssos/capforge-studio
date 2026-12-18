@@ -16,8 +16,16 @@ out = {'version': 1, 'langs': LANGS, 'strings': strings, 'examples': []}
 for e in EX:
     scm = json.dumps(e['scm'], ensure_ascii=False, separators=(',', ':'))
     scm = scm.replace('{{title}}', '{{%s.t}}' % e['id'])
-    out['examples'].append({'id': e['id'], 'cat': e['cat'], 'icon': e['icon'],
-                            'scm': '#|\n$JSON\n' + scm + '\n|#', 'bky': e['bky']})
+    item = {'id': e['id'], 'cat': e['cat'], 'icon': e['icon'],
+            'scm': '#|\n$JSON\n' + scm + '\n|#', 'bky': e['bky']}
+    if e.get('screens'):
+        item['screens'] = []
+        for sc in e['screens']:
+            s2 = json.dumps(sc['scm'], ensure_ascii=False, separators=(',', ':')).replace('{{title}}', '{{%s.t}}' % e['id'])
+            item['screens'].append({'name': sc['name'], 'scm': '#|\n$JSON\n' + s2 + '\n|#', 'bky': sc['bky']})
+    if e.get('assets'):
+        item['assets'] = e['assets']
+    out['examples'].append(item)
 dest = sys.argv[1]
 json.dump(out, open(dest, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(dest, os.path.getsize(dest))

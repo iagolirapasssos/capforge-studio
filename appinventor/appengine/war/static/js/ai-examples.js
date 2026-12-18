@@ -78,8 +78,20 @@
     zip.file('youngandroidproject/project.properties', properties(ex));
     zip.file(dir + 'Screen1.scm', fill(ex.scm, jsonEsc));
     zip.file(dir + 'Screen1.bky', fill(ex.bky, xmlEsc));
-    zip.folder('assets');
-    return zip.generateAsync({type: 'blob'}).then(function(blob) {
+    (ex.screens || []).forEach(function(sc) {
+      zip.file(dir + sc.name + '.scm', fill(sc.scm, jsonEsc));
+      zip.file(dir + sc.name + '.bky', fill(sc.bky, xmlEsc));
+    });
+    var assets = zip.folder('assets');
+    // Games ship their own pictures, kept beside examples.json.
+    var files = (ex.assets || []).map(function(name) {
+      return fetch('static/examples/assets/' + ex.id + '/' + name)
+        .then(function(r) { if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return r.blob(); })
+        .then(function(b) { assets.file(name, b); });
+    });
+    return Promise.all(files).then(function() {
+      return zip.generateAsync({type: 'blob'});
+    }).then(function(blob) {
       return new File([blob], ex.id + '.aia', {type: 'application/zip'});
     });
   }

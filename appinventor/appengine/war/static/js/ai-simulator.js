@@ -414,7 +414,7 @@
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
-    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1};
+    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1, TileMap: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -1842,6 +1842,8 @@
       c.stop = function() { if (c.timer) clearInterval(c.timer); c.timer = null; };
     } else if (c.type === 'PhysicsWorld') {
       setupPhysics(st, c);
+    } else if (c.type === 'TileMap') {
+      setupTileMap(st, c);
     } else if (c.type === 'Sound' || c.type === 'Player') {
       c.audio = new Audio();
       c.stop = function() { c.audio.pause(); };
@@ -1918,6 +1920,7 @@
     'Canvas.Dragged': ['startX', 'startY', 'prevX', 'prevY', 'currentX', 'currentY', 'draggedAnySprite'],
     'Button.TouchDown': [], 'Button.TouchUp': [], 'ListPicker.TouchDown': [], 'ListPicker.TouchUp': [],
     Collision: ['spriteA', 'spriteB'], HitEdge: ['sprite', 'edge'],
+    TileTouched: ['sprite', 'tileMap', 'tile', 'column', 'row'],
     'TextRecognizer.ErrorOccurred': ['message'], 'FaceDetector.ErrorOccurred': ['message'],
     'BarcodeDetector.ErrorOccurred': ['message'], 'ImageLabeler.ErrorOccurred': ['message'],
     'ChatBot.GotResponse': ['responseText'], 'ChatBot.GotResponseWithImage': ['responseText', 'fileName'],
@@ -2477,6 +2480,13 @@
     if (!c) return;
     var p = c.props;
     if (c.sprite) { spriteSet(c, prop, value); return; }
+    if (c.type === 'TileMap') { tileSet(c, prop, value); return; }
+    if (c.type === 'Canvas' && (prop === 'CameraX' || prop === 'CameraY')) {
+      c[prop === 'CameraX' ? 'camX' : 'camY'] = num(value); clampCamera(c); return;
+    }
+    if (c.type === 'Canvas' && (prop === 'WorldWidth' || prop === 'WorldHeight')) {
+      p[prop] = Math.max(0, num(value)); clampCamera(c); return;
+    }
     if (c.type === 'Canvas' && prop === 'ActiveLayer') { addLayer(c, value); return; }
     if (c.type === 'Canvas' && (prop === 'PaintColor' || prop === 'BackgroundColor')) {
       p[prop] = typeof value === 'number' ? value : parseColor(value); return;
@@ -2645,6 +2655,7 @@
     if (c.type === 'Imgur' && prop === 'LastLink') return c.lastLink || '';
     if (c.type === 'DeviceInfo' && DEVICE_PROPS.indexOf(prop) >= 0) return deviceGet(c, prop);
     if (c.sprite) return spriteGet(c, prop);
+    if (c.type === 'TileMap') { var tmv = tileGet(c, prop); if (tmv !== undefined) return tmv; }
     if (c.type === 'Canvas') {
       var lg = canvasGet(c, prop);
       if (lg !== undefined) return lg;
@@ -2702,6 +2713,7 @@
     if (c.sprite) special = spriteMethod(c, method, a);
     else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
+    else if (c.type === 'TileMap') special = tileMethod(c, method, a);
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
@@ -2847,6 +2859,7 @@
     c.undo = []; c.redo = [];
     c.sprites = [];
     c.w = 0; c.h = 0;
+    c.camX = 0; c.camY = 0; c.follow = null;
     c.ensureSize = function() {
       var r = el.getBoundingClientRect();
       var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
@@ -2863,7 +2876,7 @@
     };
     function pos(e) {
       var r = cv.getBoundingClientRect();
-      return [e.clientX - r.left, e.clientY - r.top];
+      return [e.clientX - r.left + c.camX, e.clientY - r.top + c.camY];
     }
     var drag = null;
     cv.addEventListener('pointerdown', function(e) {
@@ -2871,6 +2884,7 @@
       var p = pos(e);
       drag = {sx: p[0], sy: p[1], px: p[0], py: p[1], moved: false, hit: spritesAt(c, p[0], p[1])};
       c.inStroke = true; c.strokeSnap = false;
+      drag.hit.forEach(function(s) { fire(s, 'TouchDown', [p[0], p[1]]); });
       fire(c, 'TouchDown', [p[0], p[1]]);
     });
     cv.addEventListener('pointermove', function(e) {
@@ -2886,6 +2900,7 @@
     function up(e) {
       if (!drag) return;
       var p = pos(e);
+      spritesAt(c, p[0], p[1]).forEach(function(s) { fire(s, 'TouchUp', [p[0], p[1]]); });
       fire(c, 'TouchUp', [p[0], p[1]]);
       if (!drag.moved) {
         var hit = spritesAt(c, p[0], p[1]);
@@ -2926,6 +2941,10 @@
       if (c.bgImg.complete && c.bgImg.naturalWidth) ctx.drawImage(c.bgImg, 0, 0, c.w, c.h);
     }
     drawLayers(c, ctx);
+    updateFollow(c);
+    ctx.save();
+    ctx.translate(-Math.round(c.camX), -Math.round(c.camY));
+    mapsOf(c).forEach(function(m) { drawTileMap(m, c, ctx); });
     c.sprites.slice().sort(function(a, b) { return num(a.props.Z || 1) - num(b.props.Z || 1); })
       .forEach(function(s) {
         if (!spriteVisible(s)) return;
@@ -2936,14 +2955,15 @@
           ctx.fillStyle = canvasColor(s.props.PaintColor, '#000000');
           ctx.fill();
         } else {
-          var w = spriteW(s), h = spriteH(s);
-          if (s.img && s.img.complete && s.img.naturalWidth) {
+          var w = spriteW(s), h = spriteH(s), im = spriteImg(s);
+          if (im && im.complete && im.naturalWidth) {
             ctx.save();
             ctx.translate(s.sx + w / 2, s.sy + h / 2);
             if (bool(s.props.Rotates === undefined ? true : s.props.Rotates) && s.heading) {
               ctx.rotate(-s.heading * Math.PI / 180);
             }
-            ctx.drawImage(s.img, -w / 2, -h / 2, w, h);
+            if (bool(s.props.FlipHorizontal)) ctx.scale(-1, 1);
+            ctx.drawImage(im, -w / 2, -h / 2, w, h);
             ctx.restore();
           } else {
             ctx.strokeStyle = '#94a3b8';
@@ -2965,6 +2985,169 @@
       });
       ctx.restore();
     }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------- big worlds and camera
+  function worldW(c) { return Math.max(c.w, num(c.props.WorldWidth || 0)); }
+  function worldH(c) { return Math.max(c.h, num(c.props.WorldHeight || 0)); }
+  function clampCamera(c) {
+    c.camX = Math.max(0, Math.min(worldW(c) - c.w, c.camX || 0));
+    c.camY = Math.max(0, Math.min(worldH(c) - c.h, c.camY || 0));
+  }
+  function updateFollow(c) {
+    var s = c.follow;
+    if (s && c.sprites.indexOf(s) >= 0) {
+      c.camX = s.sx + spriteW(s) / 2 - c.w / 2;
+      c.camY = s.sy + spriteH(s) / 2 - c.h / 2;
+    }
+    clampCamera(c);
+  }
+
+  // ---------------------------------------------------------------- TileMap
+  function setupTileMap(st, c) {
+    c.tileImgs = {};
+    c.version = 0;
+    parseTiles(c); parseSolid(c); parseMap(c, c.props.Map || '');
+    c.tileSize = function() { var t = num(c.props.TileSize === undefined || c.props.TileSize === '' ? 32 : c.props.TileSize); return t > 0 ? t : 32; };
+  }
+  function parseTiles(c) {
+    c.tileSrc = {}; c.tileCol = {}; c.tileImgs = {};
+    str(c.props.Tiles || '').split(/[;\n]/).forEach(function(part) {
+      var eq = part.indexOf('=');
+      if (eq < 1) return;
+      var k = part.substring(0, eq).trim(), v = part.substring(eq + 1).trim();
+      if (k.length !== 1 || !v) return;
+      if (/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(v)) {
+        var hx = v.substring(1);
+        c.tileCol[k] = hx.length === 8
+          ? 'rgba(' + parseInt(hx.substr(2, 2), 16) + ',' + parseInt(hx.substr(4, 2), 16) + ',' + parseInt(hx.substr(6, 2), 16) + ',' + (parseInt(hx.substr(0, 2), 16) / 255) + ')'
+          : '#' + hx;
+      } else c.tileSrc[k] = v;
+    });
+    c.version++;
+  }
+  function parseSolid(c) {
+    c.solid = {};
+    str(c.props.SolidTiles || '').split('').forEach(function(ch) { if (!/[\s,;]/.test(ch)) c.solid[ch] = true; });
+    c.version++;
+  }
+  function parseMap(c, text) {
+    var rows = str(text).replace(/\r/g, '').split(/[\n\/|]/);
+    while (rows.length && !rows[rows.length - 1].trim()) rows.pop();
+    var cols = 0;
+    rows.forEach(function(r) { cols = Math.max(cols, r.length); });
+    c.cols = cols;
+    c.grid = rows.map(function(r) {
+      var a = [];
+      for (var x = 0; x < cols; x++) { var ch = x < r.length ? r.charAt(x) : '.'; a.push(ch === ' ' ? '.' : ch); }
+      return a;
+    });
+    c.version++;
+  }
+  function mapCanvas(m) {
+    var st = current, n = m.props.Canvas;
+    if (!st || !n) return null;
+    var cv = n.__component ? n : st.comps[str(n)];
+    return cv && cv.type === 'Canvas' ? cv : null;
+  }
+  function mapsOf(canvas) {
+    var st = current, out = [];
+    if (!st) return out;
+    for (var k in st.comps) {
+      var m = st.comps[k];
+      if (m.type === 'TileMap' && mapCanvas(m) === canvas) out.push(m);
+    }
+    return out;
+  }
+  function tileChar(m, x, y) {
+    if (y < 0 || y >= m.grid.length || x < 0 || x >= m.cols) return '.';
+    return m.grid[y][x];
+  }
+  function drawTileMap(m, c, ctx) {
+    if (!(m.props.Visible === undefined || bool(m.props.Visible))) return;
+    var ts = m.tileSize();
+    var x0 = Math.max(0, Math.floor(c.camX / ts)), y0 = Math.max(0, Math.floor(c.camY / ts));
+    var x1 = Math.min(m.cols - 1, Math.floor((c.camX + c.w) / ts)), y1 = Math.min(m.grid.length - 1, Math.floor((c.camY + c.h) / ts));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var ch = m.grid[y][x];
+        if (ch === '.') continue;
+        if (m.tileCol[ch]) { ctx.fillStyle = m.tileCol[ch]; ctx.fillRect(x * ts, y * ts, ts, ts); continue; }
+        var src = m.tileSrc[ch];
+        if (!src) continue;
+        var im = m.tileImgs[ch];
+        if (!im) { im = m.tileImgs[ch] = new Image(); im.src = assetUrl(src); }
+        if (im.complete && im.naturalWidth) ctx.drawImage(im, x * ts, y * ts, ts, ts);
+      }
+    }
+  }
+  function tileSet(m, prop, value) {
+    m.props[prop] = value;
+    if (prop === 'Tiles') parseTiles(m);
+    else if (prop === 'SolidTiles') parseSolid(m);
+    else if (prop === 'Map') parseMap(m, value);
+    else if (prop === 'TileSize') m.version++;
+  }
+  function tileGet(m, prop) {
+    var ts = m.tileSize();
+    switch (prop) {
+      case 'Columns': return m.cols;
+      case 'Rows': return m.grid.length;
+      case 'MapWidth': return m.cols * ts;
+      case 'MapHeight': return m.grid.length * ts;
+      case 'TileSize': return ts;
+      case 'Map': return m.grid.map(function(r) { return r.join(''); }).join('\n');
+      case 'Visible': return m.props.Visible === undefined ? true : bool(m.props.Visible);
+      case 'Canvas': return mapCanvas(m) || '';
+    }
+    return undefined;
+  }
+  function tileMethod(m, method, a) {
+    var ts = m.tileSize();
+    function get(col, row) { var ch = tileChar(m, col - 1, row - 1); return ch === '.' ? '' : ch; }
+    function first(v) { v = str(v); return !v || v.charAt(0) === ' ' ? '.' : v.charAt(0); }
+    switch (method) {
+      case 'GetTile': return get(num(a[0]), num(a[1]));
+      case 'SetTile': {
+        var x = num(a[0]) - 1, y = num(a[1]) - 1;
+        if (y >= 0 && y < m.grid.length && x >= 0 && x < m.cols) { m.grid[y][x] = first(a[2]); m.version++; }
+        return undefined;
+      }
+      case 'TileAt': return get(Math.floor(num(a[0]) / ts) + 1, Math.floor(num(a[1]) / ts) + 1);
+      case 'IsSolidAt': { var t = tileChar(m, Math.floor(num(a[0]) / ts), Math.floor(num(a[1]) / ts)); return !!m.solid[t]; }
+      case 'ColumnAt': return Math.floor(num(a[0]) / ts) + 1;
+      case 'RowAt': return Math.floor(num(a[0]) / ts) + 1;
+      case 'TileX': return (num(a[0]) - 1) * ts;
+      case 'TileY': return (num(a[0]) - 1) * ts;
+      case 'FindTiles': case 'CountTiles': {
+        var want = first(a[0]), out = [];
+        if (want === '.') return method === 'CountTiles' ? 0 : [];
+        m.grid.forEach(function(r, yy) { r.forEach(function(ch, xx) { if (ch === want) out.push([xx + 1, yy + 1]); }); });
+        return method === 'CountTiles' ? out.length : out;
+      }
+      case 'ReplaceTiles': {
+        var from = str(a[0]);
+        if (!from) return undefined;
+        from = from.charAt(0);
+        var to = first(a[1]);
+        m.grid.forEach(function(r) { for (var i = 0; i < r.length; i++) if (r[i] === from) r[i] = to; });
+        m.version++;
+        return undefined;
+      }
+      case 'LoadMapFile': {
+        fetch(assetUrl(str(a[0]))).then(function(r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function(t) { m.props.Map = t; parseMap(m, t); })
+          .catch(function() { fire(m.canvasForm || current.form, 'ErrorOccurred', [m, 'LoadMapFile', 2101, 'Cannot load ' + str(a[0])]); });
+        return undefined;
+      }
+      case 'FitWorldToMap': {
+        var cv = mapCanvas(m);
+        if (cv) { cv.props.WorldWidth = m.cols * ts; cv.props.WorldHeight = m.grid.length * ts; clampCamera(cv); }
+        return undefined;
+      }
+    }
+    return null;
   }
 
   function drawLayers(c, ctx) {
@@ -3018,6 +3201,10 @@
   function canvasGet(c, prop) {
     switch (prop) {
       case 'ActiveLayer': return c.layers[c.active].name;
+      case 'WorldWidth': return worldW(c);
+      case 'WorldHeight': return worldH(c);
+      case 'CameraX': return c.camX;
+      case 'CameraY': return c.camY;
       case 'Layers': return c.layers.map(function(L) { return L.name; });
       case 'CanUndo': return c.undo.length > 0;
       case 'CanRedo': return c.redo.length > 0;
@@ -3124,6 +3311,11 @@
   function canvasMethod(c, method, a) {
     var g;
     switch (method) {
+      case 'FollowSprite': c.follow = a[0] && a[0].sprite ? a[0] : null; updateFollow(c); return undefined;
+      case 'StopFollowing': c.follow = null; return undefined;
+      case 'CenterCameraOn': c.follow = null; c.camX = num(a[0]) - c.w / 2; c.camY = num(a[1]) - c.h / 2; clampCamera(c); return undefined;
+      case 'ScreenToWorldX': return num(a[0]) + c.camX;
+      case 'ScreenToWorldY': return num(a[0]) + c.camY;
       case 'Clear':
         c.ensureSize(); c.undo = []; c.redo = [];
         c.layers.forEach(function(L) { L.cv.getContext('2d').clearRect(0, 0, c.w, c.h); });
@@ -3217,13 +3409,46 @@
     c.last = performance.now();
     c.colliding = {};
     if (c.type === 'Ball' && bool(p.OriginAtCenter)) { c.sx -= spriteR(c); c.sy -= spriteR(c); }
-    if (c.type === 'ImageSprite') loadSpriteImg(c);
+    if (c.type === 'ImageSprite') {
+      loadSpriteImg(c);
+      if (!p.Picture && costumes(c).length) showCostume(c, 0);
+    }
     canvas.sprites.push(c);
   }
 
   function loadSpriteImg(c) {
     c.img = null;
-    if (c.props.Picture) { c.img = new Image(); c.img.src = assetUrl(c.props.Picture); }
+    if (c.props.Picture) { c.img = imgFor(c, c.props.Picture); }
+  }
+  function imgFor(c, name) {
+    c.imgCache = c.imgCache || {};
+    var im = c.imgCache[name];
+    if (!im) { im = c.imgCache[name] = new Image(); im.src = assetUrl(name); }
+    return im;
+  }
+  function costumes(s) {
+    if (s.costumeList === undefined || s.costumeSrc !== s.props.Costumes) {
+      s.costumeSrc = s.props.Costumes;
+      s.costumeList = str(s.props.Costumes || '').split(/[,\n]/).map(function(x) { return x.trim(); }).filter(Boolean);
+      if (s.costumeIdx === undefined || s.costumeIdx >= s.costumeList.length) s.costumeIdx = 0;
+    }
+    return s.costumeList;
+  }
+  function showCostume(s, i) {
+    var list = costumes(s);
+    if (!list.length) return;
+    s.costumeIdx = ((i % list.length) + list.length) % list.length;
+    s.props.Picture = list[s.costumeIdx];
+    s.img = imgFor(s, s.props.Picture);
+  }
+  function spriteImg(s) { return s.img; }
+  function stepCostumes(s, now) {
+    if (s.type !== 'ImageSprite' || !bool(s.props.CostumesPlaying)) { s.costumeLast = now; return; }
+    var list = costumes(s);
+    if (list.length < 2) return;
+    var iv = Math.max(16, num(s.props.CostumeInterval === undefined || s.props.CostumeInterval === '' ? 150 : s.props.CostumeInterval));
+    if (s.costumeLast === undefined) s.costumeLast = now;
+    if (now - s.costumeLast >= iv) { s.costumeLast = now; showCostume(s, (s.costumeIdx || 0) + 1); }
   }
 
   function spriteVisible(s) { return s.props.Visible === undefined ? true : bool(s.props.Visible); }
@@ -3249,8 +3474,8 @@
   }
 
   function hitEdge(s) {
-    var c = s.canvas, w = spriteW(s), h = spriteH(s);
-    var n = s.sy < 0, so = s.sy + h > c.h, we = s.sx < 0, e = s.sx + w > c.w;
+    var c = s.canvas, w = spriteW(s), h = spriteH(s), cw = worldW(c), chh = worldH(c);
+    var n = s.sy < 0, so = s.sy + h > chh, we = s.sx < 0, e = s.sx + w > cw;
     if (n && e) return 2; if (n && we) return -4; if (so && e) return 4; if (so && we) return -2;
     if (n) return 1; if (so) return -1; if (e) return 3; if (we) return -3;
     return 0;
@@ -3269,6 +3494,7 @@
     var now = performance.now();
     var world = physicsOf(c);
     if (world) world.step(now);
+    c.sprites.forEach(function(s) { stepCostumes(s, now); });
     c.sprites.forEach(function(s) {
       var enabled = s.props.Enabled === undefined ? true : bool(s.props.Enabled);
       var iv = Math.max(10, num(s.props.Interval === undefined ? 100 : s.props.Interval));
@@ -3306,6 +3532,9 @@
         p[prop] = bool(value) ? 'True' : 'False'; return;
       case 'PaintColor': p.PaintColor = typeof value === 'number' ? value : parseColor(value); return;
       case 'Picture': p.Picture = value; loadSpriteImg(s); return;
+      case 'Costumes': p.Costumes = str(value); s.costumeIdx = 0; if (costumes(s).length) showCostume(s, 0); return;
+      case 'Costume': showCostume(s, num(value) - 1); return;
+      case 'CostumesPlaying': case 'FlipHorizontal': p[prop] = bool(value) ? 'True' : 'False'; return;
       default: p[prop] = value;
     }
   }
@@ -3323,6 +3552,10 @@
       case 'Visible': return spriteVisible(s);
       case 'Enabled': return s.props.Enabled === undefined ? true : bool(s.props.Enabled);
       case 'Z': return num(s.props.Z || 1);
+      case 'Costume': return costumes(s).length ? (s.costumeIdx || 0) + 1 : 0;
+      case 'CostumeCount': return costumes(s).length;
+      case 'CostumeInterval': return num(s.props.CostumeInterval === undefined || s.props.CostumeInterval === '' ? 150 : s.props.CostumeInterval);
+      case 'CostumesPlaying': case 'FlipHorizontal': return bool(s.props[prop]);
       case 'PaintColor': { var col = parseColor(s.props.PaintColor); return col === null ? 0xFF000000 | 0 : col; }
     }
     var v = s.props[prop];
@@ -3335,13 +3568,13 @@
       case 'MoveTo': s.sx = num(a[0]) - originOffset(s); s.sy = num(a[1]) - originOffset(s); return undefined;
       case 'MoveToPoint': s.sx = num(a[0]) - spriteW(s) / 2; s.sy = num(a[1]) - spriteH(s) / 2; return undefined;
       case 'MoveIntoBounds':
-        s.sx = Math.max(0, Math.min(c.w - spriteW(s), s.sx));
-        s.sy = Math.max(0, Math.min(c.h - spriteH(s), s.sy));
+        s.sx = Math.max(0, Math.min(worldW(c) - spriteW(s), s.sx));
+        s.sy = Math.max(0, Math.min(worldH(c) - spriteH(s), s.sy));
         return undefined;
       case 'Bounce': {
         var e = num(a[0]);
-        s.sx = Math.max(0, Math.min(c.w - spriteW(s), s.sx));
-        s.sy = Math.max(0, Math.min(c.h - spriteH(s), s.sy));
+        s.sx = Math.max(0, Math.min(worldW(c) - spriteW(s), s.sx));
+        s.sy = Math.max(0, Math.min(worldH(c) - spriteH(s), s.sy));
         if (e === 1 || e === -1) s.heading = -s.heading;
         else if (e === 3 || e === -3) s.heading = 180 - s.heading;
         else if (e) s.heading = s.heading + 180;
@@ -3360,6 +3593,17 @@
         s.heading = -Math.atan2(num(a[1]) - (s.sy + spriteH(s) / 2), num(a[0]) - (s.sx + spriteW(s) / 2)) * 180 / Math.PI;
         return undefined;
       case 'CollidingWith': return !!(a[0] && a[0].sprite && overlap(s, a[0]));
+      case 'NextCostume': showCostume(s, (s.costumeIdx || 0) + 1); return undefined;
+      case 'PlayCostumes': {
+        var names = isList(a[0]) ? a[0].map(str).join(',') : str(a[0]);
+        var changed = names !== s.props.Costumes;
+        if (num(a[1]) > 0) s.props.CostumeInterval = num(a[1]);
+        if (changed) { s.props.Costumes = names; s.costumeIdx = 0; showCostume(s, 0); }
+        if (changed || !bool(s.props.CostumesPlaying)) s.costumeLast = performance.now();
+        s.props.CostumesPlaying = 'True';
+        return undefined;
+      }
+      case 'StopCostumes': s.props.CostumesPlaying = 'False'; return undefined;
     }
     return null;
   }
@@ -3374,10 +3618,33 @@
     }
     return null;
   }
-  function bw(b) { return b.boxW > 0 ? b.boxW : spriteW(b.s); }
-  function bh(b) { return b.boxH > 0 ? b.boxH : spriteH(b.s); }
-  function bcx(b) { return b.s.sx + spriteW(b.s) / 2 + b.offX; }
-  function bcy(b) { return b.s.sy + spriteH(b.s) / 2 + b.offY; }
+  function bw(b) { return b.tile ? b.tw : b.boxW > 0 ? b.boxW : spriteW(b.s); }
+  function bh(b) { return b.tile ? b.th : b.boxH > 0 ? b.boxH : spriteH(b.s); }
+  function bcx(b) { return b.tile ? b.x + b.tw / 2 : b.s.sx + spriteW(b.s) / 2 + b.offX; }
+  function bcy(b) { return b.tile ? b.y + b.th / 2 : b.s.sy + spriteH(b.s) / 2 + b.offY; }
+  // Solid tiles merged into as few rectangles as possible, so bodies slide along floors.
+  function solidRects(m) {
+    if (m.rectsVersion === m.version && m.rectsTs === m.tileSize()) return m.rects;
+    var ts = m.tileSize(), rows = m.grid.length, cols = m.cols, used = [], out = [];
+    for (var y = 0; y < rows; y++) used.push(new Uint8Array(cols));
+    for (y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        if (used[y][x] || !m.solid[m.grid[y][x]]) continue;
+        var x2 = x;
+        while (x2 + 1 < cols && !used[y][x2 + 1] && m.solid[m.grid[y][x2 + 1]]) x2++;
+        var y2 = y, ok = true;
+        while (ok && y2 + 1 < rows) {
+          for (var k = x; k <= x2; k++) if (used[y2 + 1][k] || !m.solid[m.grid[y2 + 1][k]]) { ok = false; break; }
+          if (ok) y2++;
+        }
+        for (var yy = y; yy <= y2; yy++) for (k = x; k <= x2; k++) used[yy][k] = 1;
+        out.push({tile: true, x: x * ts, y: y * ts, tw: (x2 - x + 1) * ts, th: (y2 - y + 1) * ts,
+                  inv: 0, vx: 0, vy: 0, bounce: 0, friction: 0.6, circle: false});
+      }
+    }
+    m.rects = out; m.rectsVersion = m.version; m.rectsTs = ts;
+    return out;
+  }
   function br(b) { return Math.min(bw(b), bh(b)) / 2; }
 
   function setupPhysics(st, c) {
@@ -3391,7 +3658,9 @@
     function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
     function setMass(b, m) { b.mass = m > 0 ? m : 1; b.inv = b.type === 0 ? 1 / b.mass : 0; }
     c.setMass = setMass;
-    function moveBy(b, dx, dy) { b.s.sx += dx; b.s.sy += dy; }
+    function moveBy(b, dx, dy) { if (b.tile) return; b.s.sx += dx; b.s.sy += dy; }
+    c.maps = [];
+    c.tileContacts = {};
     function resolve(a, b) {
       var ax = bcx(a), ay = bcy(a), bx = bcx(b), by = bcy(b), nx, ny, pen;
       if (a.circle && b.circle) {
@@ -3441,8 +3710,8 @@
       return true;
     }
     function edges(b) {
-      var cw = b.s.canvas.w, ch = b.s.canvas.h;
-      if (!cw || !ch) return 0;
+      var cw = worldW(b.s.canvas), ch = worldH(b.s.canvas);
+      if (!b.s.canvas.w || !b.s.canvas.h) return 0;
       var hw = b.circle ? br(b) : bw(b) / 2, hh = b.circle ? br(b) : bh(b) / 2, cx = bcx(b), cy = bcy(b), hit = 0, e = b.bounce;
       if (cx - hw < 0) { moveBy(b, hw - cx, 0); if (b.vx < 0) { if (b.vx < -20) hit = -3; b.vx = -b.vx * e; b.vy *= 1 - b.friction * 0.1; } }
       else if (cx + hw > cw) { moveBy(b, cw - (cx + hw), 0); if (b.vx > 0) { if (b.vx > 20) hit = 3; b.vx = -b.vx * e; b.vy *= 1 - b.friction * 0.1; } }
@@ -3475,12 +3744,36 @@
         }
       }
       c.contacts = now;
+      var touched = [], tnow = {};
+      c.maps.forEach(function(m) {
+        var mc = mapCanvas(m);
+        if (!mc) return;
+        var rects = solidRects(m), ts = m.tileSize();
+        list.forEach(function(b) {
+          if (b.type === 1 || b.s.canvas !== mc || !spriteVisible(b.s)) return;
+          var hw0 = bw(b) / 2, hh0 = bh(b) / 2;
+          rects.forEach(function(r) {
+            if (Math.abs(bcx(b) - bcx(r)) < hw0 + r.tw / 2 && Math.abs(bcy(b) - bcy(r)) < hh0 + r.th / 2) resolve(b, r);
+          });
+          var x0 = Math.floor((bcx(b) - bw(b) / 2 - 1) / ts), x1 = Math.floor((bcx(b) + bw(b) / 2 + 1) / ts);
+          var y0 = Math.floor((bcy(b) - bh(b) / 2 - 1) / ts), y1 = Math.floor((bcy(b) + bh(b) / 2 + 1) / ts);
+          for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+            var ch = tileChar(m, tx, ty);
+            if (ch === '.') continue;
+            var key = b.s.name + '|' + m.name + '|' + tx + '|' + ty;
+            tnow[key] = true;
+            if (!c.tileContacts[key]) touched.push([b.s, m, ch, tx + 1, ty + 1]);
+          }
+        });
+      });
+      c.tileContacts = tnow;
       var hits = [];
       if (p.SolidEdges === undefined || bool(p.SolidEdges)) {
         list.forEach(function(b) { if (b.type !== 1) { var h = edges(b); if (h) hits.push([b.s, h]); } });
       }
       started.forEach(function(x) { fire(c, 'Collision', x); });
       hits.forEach(function(x) { fire(c, 'HitEdge', x); });
+      touched.forEach(function(x) { fire(c, 'TileTouched', x); });
     }
     c.step = function(t) {
       if (c.lastStep === t) return;
@@ -3506,7 +3799,9 @@
         return undefined;
       }
       case 'RemoveBody': if (b) w.bodies.splice(w.bodies.indexOf(b), 1); return undefined;
-      case 'Clear': w.bodies = []; w.contacts = {}; return undefined;
+      case 'Clear': w.bodies = []; w.contacts = {}; w.tileContacts = {}; return undefined;
+      case 'AddTileMap': if (s && s.type === 'TileMap' && w.maps.indexOf(s) < 0) w.maps.push(s); return undefined;
+      case 'RemoveTileMap': if (s) { var mi = w.maps.indexOf(s); if (mi >= 0) w.maps.splice(mi, 1); } return undefined;
       case 'SetMass': if (b) w.setMass(b, num(a[1])); return undefined;
       case 'SetBounciness': if (b) b.bounce = Math.max(0, Math.min(1, num(a[1]))); return undefined;
       case 'SetFriction': if (b) b.friction = Math.max(0, Math.min(1, num(a[1]))); return undefined;
