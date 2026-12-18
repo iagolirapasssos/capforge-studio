@@ -1564,6 +1564,11 @@ public class YaVersion {
   // - Initial version (CapForge Studio): YouTube player with the IFrame Player API.
   public static final int YOUTUBEPLAYER_COMPONENT_VERSION = 1;
 
+  // For APPTRANSLATOR_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): translates the texts of the app's components while
+  //   the app runs, from a JSON file or blocks, on Android and iOS.
+  public static final int APPTRANSLATOR_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

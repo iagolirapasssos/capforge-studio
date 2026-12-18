@@ -8,6 +8,7 @@ title: User Interface
 
 Table of Contents:
 
+* [AppTranslator](#AppTranslator)
 * [Button](#Button)
 * [CheckBox](#CheckBox)
 * [CircularProgress](#CircularProgress)
@@ -27,6 +28,70 @@ Table of Contents:
 * [TextBox](#TextBox)
 * [TimePicker](#TimePicker)
 * [WebViewer](#WebViewer)
+
+## AppTranslator  {#AppTranslator}
+
+Translates the texts of the app's components into other languages while the app runs.
+ The app is written in one language (DefaultLanguage). For each other language the app
+ holds a table from each original text to its translation, in a JSON file or added with
+ blocks. SetLanguage changes every Text, Hint and Title on the screen at once and can be
+ called again to switch back.
+
+
+
+### Properties  {#AppTranslator-Properties}
+
+{:.properties}
+
+{:id="AppTranslator.DefaultLanguage" .text} *DefaultLanguage*
+: The language the app is written in, like pt or en.
+
+{:id="AppTranslator.DeviceLanguage" .text .ro .bo} *DeviceLanguage*
+: The phone's language, like pt-br or en-us.
+
+{:id="AppTranslator.FollowDeviceLanguage" .boolean} *FollowDeviceLanguage*
+: When the app starts, show it in the phone's language if there are translations for it.
+
+{:id="AppTranslator.Language" .text .ro .bo} *Language*
+: The language the app shows now.
+
+{:id="AppTranslator.Languages" .list .ro .bo} *Languages*
+: The languages that have translations, with the DefaultLanguage first.
+
+{:id="AppTranslator.TranslationsFile" .text} *TranslationsFile*
+: A JSON media file with the translations, one table per language.
+
+### Events  {#AppTranslator-Events}
+
+{:.events}
+
+{:id="AppTranslator.ErrorOccurred"} ErrorOccurred(*message*{:.text})
+: Something went wrong, such as a file that could not be read.
+
+{:id="AppTranslator.LanguageChanged"} LanguageChanged(*language*{:.text})
+: The app now shows the given language.
+
+### Methods  {#AppTranslator-Methods}
+
+{:.methods}
+
+{:id="AppTranslator.AddTranslation" class="method"} <i/> AddTranslation(*lang*{:.text},*original*{:.text},*translated*{:.text})
+: Adds one translation: in the given language, original becomes translated.
+
+{:id="AppTranslator.AddTranslations" class="method"} <i/> AddTranslations(*lang*{:.text},*translations*{:.dictionary})
+: Adds many translations for one language from a dictionary that goes from each original text to its translation.
+
+{:id="AppTranslator.LoadTranslations" class="method"} <i/> LoadTranslations(*json*{:.text})
+: Adds translations from JSON text, one table per language.
+
+{:id="AppTranslator.SetLanguage" class="method"} <i/> SetLanguage(*lang*{:.text})
+: Shows every text of the screen in the given language. Use the DefaultLanguage to go back to the original texts.
+
+{:id="AppTranslator.Translate" class="method returns text"} <i/> Translate(*text*{:.text})
+: Returns the text in the language shown now, or the text itself when it has no translation.
+
+{:id="AppTranslator.TranslateComponent" class="method"} <i/> TranslateComponent(*component*{:.component})
+: Translates the texts of one component, such as one made with DynamicComponents, into the language shown now.
 
 ## Button  {#Button}
 

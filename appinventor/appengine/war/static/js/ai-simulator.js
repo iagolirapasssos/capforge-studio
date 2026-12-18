@@ -267,6 +267,7 @@
       if (c.type === 'Clock') c.syncTimer();
       if (c.type === 'Internet') watchInternet(c);
       if (c.type === 'DeviceInfo') watchDevice(st, c);
+      if (c.type === 'AppTranslator') startTranslator(st, c);
     });
   }
 
@@ -407,11 +408,13 @@
     Button: 1, Label: 1, TextBox: 1, PasswordTextBox: 1, EmailPicker: 1, CheckBox: 1, Switch: 1,
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
-    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1, ChatBot: 1
+    ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1, ChatBot: 1,
+    CardView: 1, PdfViewer: 1, YouTubePlayer: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
-    TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1};
+    TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
+    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -1115,6 +1118,95 @@
   var IMAGE_MODELS = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst',
     'gpt-image-2.5-flare', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3', 'gemini-3.1-flash-image',
     'gemini-3-pro-image', 'gemini-3.1-flash-lite-image'];
+  // AppTranslator: swaps Text, Hint, Title, Message and list items for their translations.
+  var TR_PROPS = ['Text', 'Hint', 'Title', 'Message', 'ElementsFromString'];
+  function trNorm(l) { return str(l || '').trim().replace(/_/g, '-').toLowerCase(); }
+  function trState(c) {
+    if (!c.tr) {
+      var def = trNorm(c.props.DefaultLanguage) || 'pt';
+      c.tr = {tables: {}, originals: {}, def: def, lang: def};
+    }
+    return c.tr;
+  }
+  function trTable(c, lang) {
+    var t = trState(c), l = trNorm(lang);
+    return t.tables[l] || (l.indexOf('-') > 0 ? t.tables[l.split('-')[0]] : undefined);
+  }
+  function trAdd(c, lang, map) {
+    var t = trState(c), l = trNorm(lang);
+    t.tables[l] = t.tables[l] || {};
+    Object.keys(map).forEach(function(k) { t.tables[l][k] = str(map[k]); });
+  }
+  function trLoad(c, text) {
+    var root = JSON.parse(text);
+    Object.keys(root).forEach(function(l) { if (root[l] && typeof root[l] === 'object') trAdd(c, l, root[l]); });
+  }
+  function trWord(table, s) {
+    if (!table) return s;
+    return table[s] !== undefined ? table[s] : (table[s.trim()] !== undefined ? table[s.trim()] : s);
+  }
+  function trApply(st, c, target) {
+    var t = trState(c), table = t.lang === t.def ? null : trTable(c, t.lang);
+    var list = target ? [target] : [st.form].concat(Object.keys(st.comps).map(function(k) { return st.comps[k]; }));
+    list.forEach(function(comp) {
+      if (!comp || comp === c || !comp.props) return;
+      var saved = t.originals[comp.name] = t.originals[comp.name] || {};
+      TR_PROPS.forEach(function(prop) {
+        if (saved[prop] === undefined) {
+          if (comp.props[prop] === undefined) return;
+          saved[prop] = str(comp.props[prop]);
+        }
+        var orig = saved[prop];
+        var value = prop === 'ElementsFromString' && orig
+          ? orig.split(',').map(function(x) { return trWord(table, x.trim()); }).join(',')
+          : trWord(table, orig);
+        setProperty(st, comp, prop, value);
+      });
+    });
+  }
+  function trSet(st, c, lang) {
+    var t = trState(c), l = trNorm(lang);
+    if (l !== t.def && !trTable(c, l)) { fire(c, 'ErrorOccurred', ['There are no translations for ' + str(lang) + '.']); return; }
+    t.lang = l;
+    trApply(st, c);
+    fire(c, 'LanguageChanged', [l]);
+  }
+  function deviceLanguage() { return trNorm(navigator.language || 'pt'); }
+  function startTranslator(st, c) {
+    trState(c);
+    var file = str(c.props.TranslationsFile || '');
+    var follow = c.props.FollowDeviceLanguage === undefined || bool(c.props.FollowDeviceLanguage);
+    function go() {
+      var d = deviceLanguage(), t = trState(c);
+      if (follow && current === st && d !== t.lang && (trNorm(d) === t.def || trTable(c, d))) trSet(st, c, d);
+    }
+    if (!file) { go(); return; }
+    fetch(assetUrl(file)).then(function(r) { return r.text(); })
+      .then(function(text) { trLoad(c, text); go(); })
+      .catch(function(e) { fire(c, 'ErrorOccurred', ['Could not read the translations file: ' + (e.message || e)]); });
+  }
+  function translatorMethod(st, c, method, a) {
+    var t = trState(c);
+    switch (method) {
+      case 'SetLanguage': trSet(st, c, a[0]); return undefined;
+      case 'TranslateComponent': if (a[0] && a[0].__component) trApply(st, c, a[0]); return undefined;
+      case 'Translate': return t.lang === t.def ? str(a[0]) : trWord(trTable(c, t.lang), str(a[0]));
+      case 'AddTranslation': var m = {}; m[str(a[1])] = str(a[2]); trAdd(c, a[0], m); return undefined;
+      case 'AddTranslations': if (isDict(a[1])) trAdd(c, a[0], a[1].map); return undefined;
+      case 'LoadTranslations':
+        try { trLoad(c, str(a[0])); } catch (e) { fire(c, 'ErrorOccurred', ['The translations are not valid JSON: ' + e.message]); }
+        return undefined;
+    }
+    return null;
+  }
+  function translatorGet(c, prop) {
+    var t = trState(c);
+    if (prop === 'Language') return t.lang;
+    if (prop === 'DeviceLanguage') return deviceLanguage();
+    if (prop === 'DefaultLanguage') return t.def;
+    if (prop === 'Languages') return [t.def].concat(Object.keys(t.tables).filter(function(l) { return l !== t.def; }));
+    return undefined;
+  }
   // Imgur: real requests from the browser with the Client ID or access token.
   function imgurMethod(c, method, a) {
     var p = c.props, id = str(p.ClientId || '').trim(), token = str(p.AccessToken || '').trim();
@@ -1639,6 +1731,8 @@
     'Imgur.ImageDeleted': ['deleteHash', 'success'],
     'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
     'Imgur.ErrorOccurred': ['method', 'message'],
+    'AppTranslator.LanguageChanged': ['language'],
+    'AppTranslator.ErrorOccurred': ['message'],
     'DeviceInfo.BatteryChanged': ['level', 'isCharging']
   };
 
@@ -2332,6 +2426,7 @@
     if (!c) return undefined;
     var p = c.props;
     if (c.type === 'Internet') return internetGet(prop);
+    if (c.type === 'AppTranslator') { var tv = translatorGet(c, prop); if (tv !== undefined) return tv; }
     if (c.type === 'Imgur' && prop === 'Busy') return !!c.busy;
     if (c.type === 'Imgur' && prop === 'LastLink') return c.lastLink || '';
     if (c.type === 'DeviceInfo' && DEVICE_PROPS.indexOf(prop) >= 0) return deviceGet(c, prop);
@@ -2401,6 +2496,7 @@
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
     else if (c.type === 'Internet') special = internetMethod(c, method, a);
     else if (c.type === 'Imgur') special = imgurMethod(c, method, a);
+    else if (c.type === 'AppTranslator') special = translatorMethod(st, c, method, a);
     else if (c.type === 'DeviceInfo') special = deviceMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
