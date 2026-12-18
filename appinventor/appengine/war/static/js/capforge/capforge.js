@@ -548,11 +548,24 @@ export class CapForge {
     await this._resolveOwner();
     const tree = await this.request('GET', `/repos/${this.slug}/git/trees/${encodeURIComponent(branch)}`);
     const blobs = Object.fromEntries((tree.tree || []).filter((e) => e.type === 'blob').map((e) => [e.path, e]));
+    // Big files come in parts (see the workflow) and each part is retried,
+    // because a browser download of a large blob can be cut off.
     const raw = async (entry) => {
-      const res = await this.request('GET', `/repos/${this.slug}/git/blobs/${entry.sha}`, null,
-        { accept: 'application/vnd.github.raw', raw: true });
-      if (!res.ok) throw new CapForgeError(`Download of ${entry.path} failed (${res.status})`, { status: res.status });
-      return res.arrayBuffer();
+      let last;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (attempt) await new Promise((r) => setTimeout(r, 1500 * attempt));
+        try {
+          const res = await this.request('GET', `/repos/${this.slug}/git/blobs/${entry.sha}`, null,
+            { accept: 'application/vnd.github.raw', raw: true });
+          if (res.ok) return await res.arrayBuffer();
+          last = new CapForgeError(`Download of ${entry.path} failed (${res.status})`, { status: res.status });
+          if (res.status < 500 && res.status !== 429) throw last;
+        } catch (e) {
+          if (e instanceof CapForgeError && e.status && e.status < 500 && e.status !== 429) throw e;
+          last = e;
+        }
+      }
+      throw new CapForgeError(`Download of ${entry.path} failed: ${(last && last.message) || last}`);
     };
     if (!blobs['build.json']) throw new CapForgeError(`The branch ${branch} has no build.json`);
     const info = JSON.parse(new TextDecoder().decode(await raw(blobs['build.json'])));
@@ -560,7 +573,20 @@ export class CapForge {
       throw new CapForgeError(`The branch ${branch} holds build ${info.build_id}, not ${buildId}`);
     }
     const out = [];
+    const parts = info.parts || {};
     for (const name of info.files || []) {
+      if (parts[name]) {
+        const missing = parts[name].filter((p) => !blobs[p]);
+        if (missing.length) throw new CapForgeError(`The branch ${branch} is missing ${missing.join(', ')}`);
+        const chunks = [];
+        for (const p of parts[name]) chunks.push(new Uint8Array(await raw(blobs[p])));
+        const size = chunks.reduce((n, c) => n + c.length, 0);
+        const data = new Uint8Array(size);
+        let at = 0;
+        for (const c of chunks) { data.set(c, at); at += c.length; }
+        out.push({ name, size, data: data.buffer });
+        continue;
+      }
       if (!blobs[name]) continue;
       out.push({ name, size: blobs[name].size, data: await raw(blobs[name]) });
     }
