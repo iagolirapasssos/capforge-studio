@@ -19,6 +19,7 @@ Table of Contents:
 * [TextToSpeech](#TextToSpeech)
 * [Translator](#Translator)
 * [VideoPlayer](#VideoPlayer)
+* [YouTubePlayer](#YouTubePlayer)
 
 ## Camcorder  {#Camcorder}
 
@@ -853,3 +854,120 @@ A multimedia component capable of playing videos. When the application is run, t
 
 {:id="VideoPlayer.Stop" class="method"} <i/> Stop()
 : Resets to start of video and pauses it if video was playing.
+
+## YouTubePlayer  {#YouTubePlayer}
+
+Plays YouTube videos inside the app with the official YouTube player.
+
+
+
+### Properties  {#YouTubePlayer-Properties}
+
+{:.properties}
+
+{:id="YouTubePlayer.AutoPlay" .boolean} *AutoPlay*
+: Start playing as soon as the video loads. Some phones only allow this when Muted is true.
+
+{:id="YouTubePlayer.BorderColor" .color} *BorderColor*
+: Specifies the color of the `YouTubePlayer`'s border.
+
+{:id="YouTubePlayer.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `YouTubePlayer`'s border, in pixels. 0 means no border.
+
+{:id="YouTubePlayer.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `YouTubePlayer`'s corners, in pixels. 0 means square corners.
+
+{:id="YouTubePlayer.CurrentTime" .number .ro .bo} *CurrentTime*
+: Where the video is now, in seconds.
+
+{:id="YouTubePlayer.Duration" .number .ro .bo} *Duration*
+: The length of the video, in seconds.
+
+{:id="YouTubePlayer.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `YouTubePlayer`, in pixels. 0 means no shadow.
+
+{:id="YouTubePlayer.Height" .number .bo} *Height*
+: Specifies the `YouTubePlayer`'s vertical height, measured in pixels.
+
+{:id="YouTubePlayer.HeightPercent" .number .wo .bo} *HeightPercent*
+: Specifies the `YouTubePlayer`'s vertical height as a percentage
+ of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="YouTubePlayer.Left" .number} *Left*
+: Specifies the position of the Left edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="YouTubePlayer.Loop" .boolean} *Loop*
+: Start the video again when it ends.
+
+{:id="YouTubePlayer.Muted" .boolean} *Muted*
+: Play without sound.
+
+{:id="YouTubePlayer.ShowControls" .boolean} *ShowControls*
+: Show the player's buttons.
+
+{:id="YouTubePlayer.State" .text .ro .bo} *State*
+: unstarted, playing, paused, buffering, cued or ended.
+
+{:id="YouTubePlayer.Top" .number} *Top*
+: Specifies the position of the Top edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="YouTubePlayer.VideoId" .text} *VideoId*
+: The video to show: its id (like dQw4w9WgXcQ) or a YouTube link.
+
+{:id="YouTubePlayer.Visible" .boolean} *Visible*
+: Specifies whether the `YouTubePlayer` should be visible on the screen.  Value is `true`{:.logic.block}
+ if the `YouTubePlayer` is showing and `false`{:.logic.block} if hidden.
+
+{:id="YouTubePlayer.Width" .number .bo} *Width*
+: Specifies the horizontal width of the `YouTubePlayer`, measured in pixels.
+
+{:id="YouTubePlayer.WidthPercent" .number .wo .bo} *WidthPercent*
+: Specifies the horizontal width of the `YouTubePlayer` as a percentage
+ of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="YouTubePlayer.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `YouTubePlayer`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
+### Events  {#YouTubePlayer-Events}
+
+{:.events}
+
+{:id="YouTubePlayer.ErrorOccurred"} ErrorOccurred(*code*{:.number},*message*{:.text})
+: The video could not play.
+
+{:id="YouTubePlayer.Ready"} Ready()
+: The player is ready.
+
+{:id="YouTubePlayer.StateChanged"} StateChanged(*state*{:.text})
+: The player changed state: unstarted, playing, paused, buffering, cued or ended.
+
+{:id="YouTubePlayer.VideoEnded"} VideoEnded()
+: The video reached its end.
+
+### Methods  {#YouTubePlayer-Methods}
+
+{:.methods}
+
+{:id="YouTubePlayer.CueVideo" class="method"} <i/> CueVideo(*idOrLink*{:.text})
+: Loads another video, by id or link, without playing it.
+
+{:id="YouTubePlayer.LoadVideo" class="method"} <i/> LoadVideo(*idOrLink*{:.text})
+: Loads another video, by id or link, and plays it.
+
+{:id="YouTubePlayer.Pause" class="method"} <i/> Pause()
+: Pauses the video.
+
+{:id="YouTubePlayer.Play" class="method"} <i/> Play()
+: Plays the video.
+
+{:id="YouTubePlayer.SeekTo" class="method"} <i/> SeekTo(*seconds*{:.number})
+: Jumps to the given second.
+
+{:id="YouTubePlayer.SetVolume" class="method"} <i/> SetVolume(*volume*{:.number})
+: Sets the volume, from 0 to 100.
+
+{:id="YouTubePlayer.Stop" class="method"} <i/> Stop()
+: Stops the video.

@@ -19,6 +19,7 @@ Table of Contents:
 * [ListView](#ListView)
 * [Notifier](#Notifier)
 * [PasswordTextBox](#PasswordTextBox)
+* [PdfViewer](#PdfViewer)
 * [Screen](#Screen)
 * [Slider](#Slider)
 * [Spinner](#Spinner)
@@ -1411,6 +1412,105 @@ Users enter passwords in a password text box component, which hides the text tha
 
 {:id="PasswordTextBox.RequestFocus" class="method"} <i/> RequestFocus()
 : Request focus to current `PasswordTextBox`.
+
+## PdfViewer  {#PdfViewer}
+
+Shows a PDF document inside the app, page by page, with no other app needed.
+
+
+
+### Properties  {#PdfViewer-Properties}
+
+{:.properties}
+
+{:id="PdfViewer.BackgroundColor" .color} *BackgroundColor*
+: The color behind the pages.
+
+{:id="PdfViewer.BorderColor" .color} *BorderColor*
+: Specifies the color of the `PdfViewer`'s border.
+
+{:id="PdfViewer.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `PdfViewer`'s border, in pixels. 0 means no border.
+
+{:id="PdfViewer.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `PdfViewer`'s corners, in pixels. 0 means square corners.
+
+{:id="PdfViewer.CurrentPage" .number .ro .bo} *CurrentPage*
+: The page on screen now, starting at 1.
+
+{:id="PdfViewer.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `PdfViewer`, in pixels. 0 means no shadow.
+
+{:id="PdfViewer.Height" .number .bo} *Height*
+: Specifies the `PdfViewer`'s vertical height, measured in pixels.
+
+{:id="PdfViewer.HeightPercent" .number .wo .bo} *HeightPercent*
+: Specifies the `PdfViewer`'s vertical height as a percentage
+ of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="PdfViewer.Left" .number} *Left*
+: Specifies the position of the Left edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="PdfViewer.PageCount" .number .ro .bo} *PageCount*
+: The number of pages in the document.
+
+{:id="PdfViewer.PageSpacing" .number} *PageSpacing*
+: The space between pages, in pixels.
+
+{:id="PdfViewer.Source" .text} *Source*
+: The PDF to show: a media file, a file on the device or a web address.
+
+{:id="PdfViewer.Top" .number} *Top*
+: Specifies the position of the Top edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="PdfViewer.Visible" .boolean} *Visible*
+: Specifies whether the `PdfViewer` should be visible on the screen.  Value is `true`{:.logic.block}
+ if the `PdfViewer` is showing and `false`{:.logic.block} if hidden.
+
+{:id="PdfViewer.Width" .number .bo} *Width*
+: Specifies the horizontal width of the `PdfViewer`, measured in pixels.
+
+{:id="PdfViewer.WidthPercent" .number .wo .bo} *WidthPercent*
+: Specifies the horizontal width of the `PdfViewer` as a percentage
+ of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="PdfViewer.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `PdfViewer`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
+{:id="PdfViewer.Zoom" .number .bo} *Zoom*
+: The zoom level, from 1 (page fits the width) to 4.
+
+{:id="PdfViewer.ZoomEnabled" .boolean} *ZoomEnabled*
+: Whether the user can pinch to zoom.
+
+### Events  {#PdfViewer-Events}
+
+{:.events}
+
+{:id="PdfViewer.DocumentLoaded"} DocumentLoaded(*pageCount*{:.number})
+: The PDF was opened. pageCount is the number of pages.
+
+{:id="PdfViewer.ErrorOccurred"} ErrorOccurred(*message*{:.text})
+: The PDF could not be opened or shown.
+
+{:id="PdfViewer.PageChanged"} PageChanged(*page*{:.number})
+: Another page is on screen now.
+
+### Methods  {#PdfViewer-Methods}
+
+{:.methods}
+
+{:id="PdfViewer.GoToPage" class="method"} <i/> GoToPage(*page*{:.number})
+: Shows the given page, starting at 1.
+
+{:id="PdfViewer.NextPage" class="method"} <i/> NextPage()
+: Shows the next page.
+
+{:id="PdfViewer.PreviousPage" class="method"} <i/> PreviousPage()
+: Shows the previous page.
 
 ## Screen  {#Screen}
 

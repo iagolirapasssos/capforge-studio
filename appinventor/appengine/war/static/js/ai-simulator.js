@@ -776,8 +776,14 @@
       case 'VerticalArrangement':
       case 'VerticalScrollArrangement':
       case 'TableArrangement':
+      case 'CardView':
         el = document.createElement('div');
         c.dir = t.indexOf('Horizontal') === 0 ? 'h' : 'v';
+        if (t === 'CardView') {
+          ['BackgroundColor', '&HFFFFFFFF', 'CornerRadius', 16, 'Elevation', 4].forEach(function(v, i, l) {
+            if (i % 2 === 0 && c.props[v] === undefined) c.props[v] = l[i + 1];
+          });
+        }
         el.className = 'arr c ' + c.dir + (t.indexOf('Scroll') > 0 ? ' scroll' : '');
         if (t === 'TableArrangement') { el.style.flexWrap = 'wrap'; c.dir = 'h'; el.className = 'arr c h'; }
         c.inner = el;
@@ -839,6 +845,26 @@
           if (c.props.Enabled === undefined || bool(c.props.Enabled)) openMenu(c, 'popup');
         });
         break;
+      case 'PdfViewer':
+        el = document.createElement('iframe');
+        el.className = 'web c';
+        el.style.background = '#e5e7eb';
+        c.props.CurrentPage = 0;
+        c.props.PageCount = 0;
+        break;
+      case 'YouTubePlayer':
+        el = document.createElement('iframe');
+        el.className = 'web c';
+        el.style.background = '#000';
+        el.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+        el.setAttribute('allowfullscreen', '');
+        c.props.State = 'unstarted';
+        el.addEventListener('load', function() {
+          if (c.ytLoaded === el.src) return;
+          c.ytLoaded = el.src;
+          setTimeout(function() { fire(c, 'Ready', []); }, 300);
+        });
+        break;
       case 'WebViewer':
         el = document.createElement('iframe');
         el.className = 'web c';
@@ -847,6 +873,82 @@
         break;
     }
     c.el = el;
+  }
+
+  // CardView, PdfViewer and YouTubePlayer.
+  function applyCard(c) {
+    var p = c.props;
+    c.el.style.padding = (p.Padding === undefined ? 12 : num(p.Padding)) + 'px';
+    c.el.style.boxSizing = 'border-box';
+    c.el.style.margin = '4px';
+  }
+
+  function renderPdf(c) {
+    var src = c.props.Source ? assetUrl(c.props.Source) : '';
+    var bg = parseColor(c.props.BackgroundColor);
+    c.el.style.background = bg === null ? '#e5e7eb' : css(bg);
+    if (c.pdfSrc === src) return;
+    c.pdfSrc = src;
+    c.props.CurrentPage = src ? 1 : 0;
+    c.props.PageCount = 0;
+    c.el.src = src || 'about:blank';
+    if (!src) return;
+    fetch(src).then(function(r) { return r.arrayBuffer(); }).then(function(buf) {
+      var text = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      if (text.slice(0, 5) !== '%PDF-') throw new Error('the file is not a PDF.');
+      var m = text.match(/\/Type\s*\/Page[^s]/g);
+      c.props.PageCount = m ? m.length : 1;
+      fire(c, 'DocumentLoaded', [c.props.PageCount]);
+    }).catch(function(e) { fire(c, 'ErrorOccurred', ['Could not open the PDF: ' + e.message]); });
+  }
+
+  function pdfMethod(c, method, a) {
+    var p = c.props;
+    if (method === 'GoToPage' || method === 'NextPage' || method === 'PreviousPage') {
+      if (!p.PageCount) return undefined;
+      var page = method === 'GoToPage' ? num(a[0]) : num(p.CurrentPage) + (method === 'NextPage' ? 1 : -1);
+      page = Math.max(1, Math.min(p.PageCount, Math.round(page)));
+      if (c.pdfSrc) c.el.src = c.pdfSrc + '#page=' + page;
+      if (page !== p.CurrentPage) { p.CurrentPage = page; fire(c, 'PageChanged', [page]); }
+      return undefined;
+    }
+    return null;
+  }
+
+  function youTubeId(text) {
+    var t = String(text || '').trim();
+    var m = t.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : t;
+  }
+
+  function renderYouTube(c) {
+    var p = c.props, id = youTubeId(p.VideoId);
+    if (!p.Height) c.el.style.height = '220px';
+    var q = 'enablejsapi=1&playsinline=1&rel=0' +
+      '&autoplay=' + (bool(p.AutoPlay) ? 1 : 0) +
+      '&controls=' + (p.ShowControls === undefined || bool(p.ShowControls) ? 1 : 0) +
+      '&mute=' + (bool(p.Muted) ? 1 : 0) +
+      (bool(p.Loop) && id ? '&loop=1&playlist=' + id : '');
+    var src = id ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?' + q : 'about:blank';
+    if (c.el.getAttribute('data-src') !== src) { c.el.setAttribute('data-src', src); c.el.src = src; }
+  }
+
+  function youTubeMethod(c, method, a) {
+    var cmds = {Play: 'playVideo', Pause: 'pauseVideo', Stop: 'stopVideo', SeekTo: 'seekTo', SetVolume: 'setVolume'};
+    var states = {Play: 'playing', Pause: 'paused', Stop: 'unstarted'};
+    if (cmds[method]) {
+      var args = method === 'SeekTo' ? [num(a[0]), true] : method === 'SetVolume' ? [num(a[0])] : [];
+      try { c.el.contentWindow.postMessage(JSON.stringify({event: 'command', func: cmds[method], args: args}), '*'); } catch (e) {}
+      if (states[method] && c.props.State !== states[method]) { c.props.State = states[method]; fire(c, 'StateChanged', [states[method]]); }
+      return undefined;
+    }
+    if (method === 'LoadVideo' || method === 'CueVideo') {
+      c.props.VideoId = youTubeId(a[0]);
+      c.props.AutoPlay = method === 'LoadVideo';
+      renderYouTube(c);
+      return undefined;
+    }
+    return null;
   }
 
   // ChatBot: the simulator calls the provider straight from the browser with the key.
@@ -1327,6 +1429,12 @@
         el.style.fontSize = (p.FontSize ? num(p.FontSize) : 14) + 'px';
         el.disabled = !(p.Enabled === undefined || bool(p.Enabled));
         break;
+      case 'PdfViewer':
+        renderPdf(c);
+        break;
+      case 'YouTubePlayer':
+        renderYouTube(c);
+        break;
       case 'WebViewer':
         var url = p.HomeUrl || p.Url || '';
         if (url && el.getAttribute('data-url') !== url) {
@@ -1339,6 +1447,7 @@
         if (c.dir) {
           applyBackground(c);
           applyArrangementAlign(c);
+          if (c.type === 'CardView') applyCard(c);
           if (p.Image) {
             el.style.backgroundImage = 'url("' + assetUrl(p.Image) + '")';
             el.style.backgroundSize = 'cover';
@@ -1522,6 +1631,11 @@
     'Internet.ConnectionChanged': ['isConnected', 'connectionType'],
     'Internet.PingResult': ['url', 'reachable', 'milliseconds'],
     'Imgur.ImageUploaded': ['link', 'imageId', 'deleteHash', 'response'],
+    'PdfViewer.DocumentLoaded': ['pageCount'],
+    'PdfViewer.PageChanged': ['page'],
+    'PdfViewer.ErrorOccurred': ['message'],
+    'YouTubePlayer.StateChanged': ['state'],
+    'YouTubePlayer.ErrorOccurred': ['code', 'message'],
     'Imgur.ImageDeleted': ['deleteHash', 'success'],
     'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
     'Imgur.ErrorOccurred': ['method', 'message'],
@@ -2282,6 +2396,8 @@
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
+    else if (c.type === 'PdfViewer') special = pdfMethod(c, method, a);
+    else if (c.type === 'YouTubePlayer') special = youTubeMethod(c, method, a);
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
     else if (c.type === 'Internet') special = internetMethod(c, method, a);
     else if (c.type === 'Imgur') special = imgurMethod(c, method, a);

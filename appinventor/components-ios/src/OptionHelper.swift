@@ -103,6 +103,10 @@ import Foundation
     "Canvas": [
       "TextAlignment": TextAlignment.fromUnderlyingValue(_:)
     ],
+    "CardView": [
+      "AlignHorizontal": HorizontalAlignment.fromUnderlyingValue(_:),
+      "AlignVertical": VerticalAlignment.fromUnderlyingValue(_:)
+    ],
     "Chart": [
       "Type": ChartType.fromUnderlyingValue(_:)
     ],

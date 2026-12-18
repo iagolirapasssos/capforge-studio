@@ -13,7 +13,10 @@ import com.google.appinventor.client.editor.simple.components.MockButton;
 import com.google.appinventor.client.editor.simple.components.MockCanvas;
 import com.google.appinventor.client.editor.simple.components.MockChart;
 import com.google.appinventor.client.editor.simple.components.MockChartData2D;
+import com.google.appinventor.client.editor.simple.components.MockCardView;
 import com.google.appinventor.client.editor.simple.components.MockChatBot;
+import com.google.appinventor.client.editor.simple.components.MockPdfViewer;
+import com.google.appinventor.client.editor.simple.components.MockYouTubePlayer;
 import com.google.appinventor.client.editor.simple.components.MockCheckBox;
 import com.google.appinventor.client.editor.simple.components.MockCircle;
 import com.google.appinventor.client.editor.simple.components.MockCircularProgress;
@@ -224,6 +227,12 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockChatBot(editor);
     } else if (name.equals(MockDropdownMenu.TYPE)) {
       return new MockDropdownMenu(editor);
+    } else if (name.equals(MockCardView.TYPE)) {
+      return new MockCardView(editor);
+    } else if (name.equals(MockPdfViewer.TYPE)) {
+      return new MockPdfViewer(editor);
+    } else if (name.equals(MockYouTubePlayer.TYPE)) {
+      return new MockYouTubePlayer(editor);
     } else {
       // TODO(user): add 3rd party mock component proxy here
       throw new UnsupportedOperationException("unknown component: " + name);

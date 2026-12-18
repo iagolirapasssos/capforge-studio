@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M3.5 1.5h6l3 3v10h-9z" fill="#fff" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M9.5 1.5v3h3" fill="none" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="2" y="8" width="9" height="4.6" rx="1" fill="#dc2626"/>
+  <text x="6.5" y="11.7" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#fff" text-anchor="middle">PDF</text>
+</svg>

@@ -1551,6 +1551,19 @@ public class YaVersion {
   // - Initial version, ported from the Imgur extension.
   public static final int IMGUR_COMPONENT_VERSION = 1;
 
+  // For CARDVIEW_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): a vertical arrangement drawn as a card, with
+  //   CornerRadius, Elevation, BorderColor, BorderWidth and Padding.
+  public static final int CARDVIEW_COMPONENT_VERSION = 1;
+
+  // For PDFVIEWER_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): native PDF viewer (PdfRenderer on Android, PDFKit on iOS).
+  public static final int PDFVIEWER_COMPONENT_VERSION = 1;
+
+  // For YOUTUBEPLAYER_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): YouTube player with the IFrame Player API.
+  public static final int YOUTUBEPLAYER_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

@@ -9,6 +9,7 @@ title: Layout
 Table of Contents:
 
 * [AbsoluteArrangement](#AbsoluteArrangement)
+* [CardView](#CardView)
 * [DynamicComponents](#DynamicComponents)
 * [HorizontalArrangement](#HorizontalArrangement)
 * [HorizontalScrollArrangement](#HorizontalScrollArrangement)
@@ -84,6 +85,91 @@ None
 
 
 ### Methods  {#AbsoluteArrangement-Methods}
+
+{:.methods}
+None
+
+
+## CardView  {#CardView}
+
+A card: a vertical arrangement with rounded corners, a shadow and an optional border.
+ CornerRadius, Elevation, BorderWidth and BorderColor come from AndroidViewComponent.
+ Place any components inside it, one below another.
+
+
+
+### Properties  {#CardView-Properties}
+
+{:.properties}
+
+{:id="CardView.AlignHorizontal" .number} *AlignHorizontal*
+: A number that encodes how contents of the `CardView` are aligned horizontally. The choices
+ are: `1` = left aligned, `2` = right aligned, `3` = horizontally centered. Alignment has no
+ effect if the `CardView`'s [`Width`](#CardView.Width) is `Automatic`.
+
+{:id="CardView.AlignVertical" .number} *AlignVertical*
+: A number that encodes how the contents of the `CardView` are aligned vertically. The choices
+ are: `1` = aligned at the top, `2` = vertically centered, `3` = aligned at the bottom.
+ Alignment has no effect if the `CardView`'s [`Height`](#CardView.Height) is `Automatic`.
+
+{:id="CardView.BackgroundColor" .color} *BackgroundColor*
+: The color of the card.
+
+{:id="CardView.BorderColor" .color} *BorderColor*
+: The color of the border. A card starts with no border color.
+
+{:id="CardView.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `CardView`'s border, in pixels. 0 means no border.
+
+{:id="CardView.CornerRadius" .number} *CornerRadius*
+: How round the corners are, in pixels. A card starts at 16.
+
+{:id="CardView.Elevation" .number} *Elevation*
+: How high the card floats above the screen. A card starts at 4.
+
+{:id="CardView.Height" .number .bo} *Height*
+: Specifies the `CardView`'s vertical height, measured in pixels.
+
+{:id="CardView.HeightPercent" .number .wo .bo} *HeightPercent*
+: Specifies the `CardView`'s vertical height as a percentage
+ of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="CardView.Image" .text} *Image*
+: Specifies the path of the background image of the `CardView`.
+
+{:id="CardView.Left" .number} *Left*
+: Specifies the position of the Left edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="CardView.Padding" .number} *Padding*
+: The space between the edge of the card and its content, in pixels.
+
+{:id="CardView.Top" .number} *Top*
+: Specifies the position of the Top edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="CardView.Visible" .boolean} *Visible*
+: Specifies whether the `CardView` should be visible on the screen.  Value is `true`{:.logic.block}
+ if the `CardView` is showing and `false`{:.logic.block} if hidden.
+
+{:id="CardView.Width" .number .bo} *Width*
+: Specifies the horizontal width of the `CardView`, measured in pixels.
+
+{:id="CardView.WidthPercent" .number .wo .bo} *WidthPercent*
+: Specifies the horizontal width of the `CardView` as a percentage
+ of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="CardView.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `CardView`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
+### Events  {#CardView-Events}
+
+{:.events}
+None
+
+
+### Methods  {#CardView-Methods}
 
 {:.methods}
 None
