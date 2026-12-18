@@ -201,6 +201,13 @@ let kMinimumToastWait = 10.0
     view.setNeedsUpdateConstraints()
   }
 
+  open func removeChild(_ component: ViewComponent) {
+    _components.removeAll { $0 === component }
+    _linearView.removeItem(component.view)
+    view.setNeedsLayout()
+    view.setNeedsUpdateConstraints()
+  }
+
   @objc open func layoutSubviews() {
     view.layoutSubviews()
     NSLog("Horizontal frame size: \(view.frame)")

@@ -47,6 +47,12 @@ open class HVArrangement: ViewComponent, ComponentContainer, AbstractMethodsForV
     _view.addItem(LinearViewItem(component.view))
   }
 
+  open func removeChild(_ component: ViewComponent) {
+    _components.removeAll { $0 === component }
+    _view.removeItem(component.view)
+    _view.setNeedsLayout()
+  }
+
   open func setChildWidth(of component: ViewComponent, to width: Int32) {
     guard let form = form else {
       return

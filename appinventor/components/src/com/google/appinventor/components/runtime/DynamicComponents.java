@@ -14,12 +14,14 @@ import android.view.ViewGroup;
 
 import com.google.appinventor.components.annotations.DesignerComponent;
 import com.google.appinventor.components.annotations.DesignerProperty;
+import com.google.appinventor.components.annotations.PropertyCategory;
 import com.google.appinventor.components.annotations.SimpleEvent;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
 import com.google.appinventor.components.annotations.SimpleProperty;
 import com.google.appinventor.components.common.ComponentCategory;
 import com.google.appinventor.components.common.OptionList;
+import com.google.appinventor.components.common.PropertyTypeConstants;
 import com.google.appinventor.components.common.YaVersion;
 import com.google.appinventor.components.runtime.util.YailDictionary;
 import com.google.appinventor.components.runtime.util.YailList;
@@ -43,7 +45,9 @@ import java.util.Map;
         + "component (Button, Label, TextBox, VerticalArrangement, Image, ...) inside an "
         + "arrangement or the Screen, with its properties in a dictionary. Copy duplicates a "
         + "component made in the Designer. Use the \"any component\" event blocks, such as "
-        + "when any Button.Click, to handle events of the new components.",
+        + "when any Button.Click, to handle events of the new components. To create a type that "
+        + "is not in the Designer, such as Map or YouTubePlayer, list it in IncludeComponents so "
+        + "the app gets its permissions and libraries.",
     category = ComponentCategory.LAYOUT,
     nonVisible = true,
     iconName = "images/dynamicComponents.svg")
@@ -247,6 +251,26 @@ public final class DynamicComponents extends AndroidNonvisibleComponent {
       }
     }
     return YailList.makeList(out);
+  }
+
+  private String includeComponents = "";
+
+  /**
+   * Component types, separated by commas, to put in the app even though no component of that
+   * type is in the Designer, so that Create can make them with their permissions and libraries.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_TEXTAREA, defaultValue = "")
+  @SimpleProperty(userVisible = false, description = "Component types, separated by commas, "
+      + "to put in the app even though none is in the Designer, for example Map, YouTubePlayer, "
+      + "DashboardChart. The build adds their permissions and libraries.")
+  public void IncludeComponents(String types) {
+    includeComponents = types == null ? "" : types;
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR,
+      description = "The component types added to the app for Create.")
+  public String IncludeComponents() {
+    return includeComponents;
   }
 
   @SimpleProperty(description = "The ids of all the components that exist, in the order they "

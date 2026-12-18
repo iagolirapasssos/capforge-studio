@@ -32,6 +32,14 @@ import UIKit
 
   // MARK: Events
 
+  fileprivate var _includeComponents = ""
+
+  /// Types to add to the app for Create. Every component is already in the iOS app.
+  @objc open var IncludeComponents: String {
+    get { return _includeComponents }
+    set(v) { _includeComponents = v }
+  }
+
   @objc open func Created(_ id: String, _ component: AnyObject, _ type: String) {
     EventDispatcher.dispatchEvent(of: self, called: "Created",
                                   arguments: id as NSString, component, type as NSString)
@@ -139,11 +147,35 @@ import UIKit
       return "" as NSString
     }
     if arguments.count == 0 && target.responds(to: NSSelectorFromString(method)) {
-      _ = target.perform(NSSelectorFromString(method))
+      return (target.perform(NSSelectorFromString(method))?.takeUnretainedValue()) ?? ("" as NSString)
+    }
+    // With arguments, the blocks runtime makes the call, so the arguments are converted to the
+    // method's types the same way as in the any component blocks.
+    let name = method.filter { $0.isLetter || $0.isNumber || $0 == "_" }
+    guard !name.isEmpty else {
+      ErrorOccurred("CallMethod", "\(method) is not a method of this component")
       return "" as NSString
     }
-    ErrorOccurred("CallMethod", "On iOS, CallMethod runs methods without arguments. Use the any component blocks for \(method).")
-    return "" as NSString
+    let interpreter = SCMInterpreter.shared
+    _callResult = "" as NSString
+    interpreter.setValue(self, forSymbol: "dyncomp$self")
+    interpreter.setValue(target, forSymbol: "dyncomp$target")
+    interpreter.setValue(arguments, forSymbol: "dyncomp$args")
+    interpreter.evalForm("(yail:invoke dyncomp$self 'DynamicCallResult (sanitize-component-data "
+        + "(apply yail:invoke `(,dyncomp$target \(name) ,@(yail-list-contents dyncomp$args)))))")
+    if let error = interpreter.exception {
+      interpreter.clearException()
+      ErrorOccurred("CallMethod", "\(method): \(error.reason ?? error.name.rawValue)")
+      return "" as NSString
+    }
+    return _callResult
+  }
+
+  fileprivate var _callResult: AnyObject = "" as NSString
+
+  /// Receives the value of a CallMethod from the blocks runtime. It is not a block.
+  @objc open func DynamicCallResult(_ value: AnyObject?) {
+    _callResult = value ?? ("" as NSString)
   }
 
   @objc open func GetComponent(_ id: String) -> AnyObject {
@@ -183,8 +215,21 @@ import UIKit
       ErrorOccurred("Move", "Move needs a visible component and an arrangement")
       return
     }
-    // iOS arrangements cannot give a child back, so the old one is hidden and the
-    // component is created again in the new place with the same properties.
+    if let parent = made._container, (parent as AnyObject) === (container as AnyObject) {
+      return
+    }
+    // Containers that can give a child back move the same component.
+    if let parent = made._container, parent.removeChild != nil {
+      parent.removeChild?(made)
+      made._container = container
+      container.add(made)
+      if !made.Visible {
+        container.setVisible(component: made, to: false)
+      }
+      made.onAttach()
+      return
+    }
+    // Otherwise the old one is hidden and the component is made again with the same properties.
     let id = GetId(made)
     let typeName = TypeOf(made)
     guard let copy = DynamicComponents.make(typeName, in: container) else {
@@ -202,12 +247,20 @@ import UIKit
     }
   }
 
+  /// Takes the component out of its arrangement, or hides it where the arrangement can't.
+  private func release(_ made: ViewComponent) {
+    if let parent = made._container, parent.removeChild != nil {
+      parent.removeChild?(made)
+    } else {
+      made.Visible = false
+    }
+  }
+
   @objc open func Remove(_ id: String) {
     guard let made = _byId[id] else {
       return
     }
-    // The arrangement keeps its child list, so the component is hidden and released here.
-    made.Visible = false
+    release(made)
     _byId.removeValue(forKey: id)
     _order.removeAll { $0 == id }
     Removed(id)
@@ -218,7 +271,7 @@ import UIKit
     if !id.isEmpty {
       Remove(id)
     } else if let made = component as? ViewComponent {
-      made.Visible = false
+      release(made)
     }
   }
 

@@ -294,7 +294,12 @@ public final class ProjectBuilder {
         String scmContent = new String(Files.toByteArray(scmFile),
             PathUtil.DEFAULT_CHARSET);
         for (String compName : getTypesFromScm(scmContent)) {
-          componentTypes.add(nameTypeMap.get(compName));
+          String fullName = nameTypeMap.get(compName);
+          if (fullName != null) {
+            componentTypes.add(fullName);
+          } else {
+            System.err.println("Skipping unknown component type " + compName);
+          }
         }
       }
     }

@@ -102,6 +102,11 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
     updatePosition(component: component)
   }
   
+  open func removeChild(_ component: ViewComponent) {
+    _components.removeAll { $0 === component }
+    component.view.removeFromSuperview()
+  }
+
   open func isVisible(component: ViewComponent) -> Bool {
     return !component.view.isHidden && component.view.superview != nil
   }

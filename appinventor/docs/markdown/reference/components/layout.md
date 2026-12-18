@@ -194,6 +194,9 @@ Creates any visible component while the app runs: buttons, labels, text boxes,
 {:id="DynamicComponents.Ids" .list .ro .bo} *Ids*
 : The ids of all the components that exist, in the order they were made.
 
+{:id="DynamicComponents.IncludeComponents" .text .do} *IncludeComponents*
+: The component types added to the app for Create.
+
 ### Events  {#DynamicComponents-Events}
 
 {:.events}

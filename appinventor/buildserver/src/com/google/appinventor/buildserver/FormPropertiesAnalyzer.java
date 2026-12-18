@@ -85,6 +85,24 @@ public class FormPropertiesAnalyzer {
   }
 
   /**
+   * Returns the component types that a DynamicComponents lists in IncludeComponents, so that
+   * the app gets them even though none is in the Designer.
+   */
+  static Set<String> includedTypes(JSONObject componentProperties) {
+    Set<String> types = new HashSet<String>();
+    if (!"DynamicComponents".equals(componentProperties.optString("$Type"))) {
+      return types;
+    }
+    String list = componentProperties.optString("IncludeComponents", "");
+    for (String part : list.split("[,;\\s]+")) {
+      if (part.matches("[A-Za-z][A-Za-z0-9_]*")) {
+        types.add(part);
+      }
+    }
+    return types;
+  }
+
+  /**
    * Returns the Set of component types used in the given form file source.
    */
   public static Set<String> getComponentTypesFromFormFile(String source) {
@@ -102,6 +120,7 @@ public class FormPropertiesAnalyzer {
       Set<String> componentTypes) throws JSONException {
     String componentType = componentProperties.getString("$Type");
     componentTypes.add(componentType);
+    componentTypes.addAll(includedTypes(componentProperties));
 
     // Recursive call to collect nested components.
     if (componentProperties.has("$Components")) {
@@ -131,6 +150,11 @@ public class FormPropertiesAnalyzer {
         String type = propertiesObject.getString("$Type");
         if (!result.containsKey(type)) {
           result.put(type, new HashSet<String>());
+        }
+        for (String included : includedTypes(propertiesObject)) {
+          if (!result.containsKey(included)) {
+            result.put(included, new HashSet<String>());
+          }
         }
         Set<String> typeProps = result.get(type);
         Iterator<String> it = propertiesObject.keys();

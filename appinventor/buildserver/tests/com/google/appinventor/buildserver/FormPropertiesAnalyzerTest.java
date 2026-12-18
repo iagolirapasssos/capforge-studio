@@ -53,6 +53,18 @@ public class FormPropertiesAnalyzerTest {
     assertTrue(result.contains("Form"));
   }
 
+  @Test
+  public void testDynamicComponentsIncludeComponents() {
+    String scm = "#|\n$JSON\n{\"Properties\":{\"$Name\":\"Screen1\",\"$Type\":\"Form\","
+        + "\"$Components\":[{\"$Name\":\"D1\",\"$Type\":\"DynamicComponents\","
+        + "\"IncludeComponents\":\"Map, YouTubePlayer;bad-name\"}]}}\n|#\n";
+    Set<String> result = FormPropertiesAnalyzer.getComponentTypesFromFormFile(scm);
+    assertTrue(result.contains("Map"));
+    assertTrue(result.contains("YouTubePlayer"));
+    assertTrue(result.contains("DynamicComponents"));
+    assertEquals(4, result.size());
+  }
+
   @Test(expected = IllegalArgumentException.class)
   public void testGetComponentTypesFromFormFileThrows() {
     FormPropertiesAnalyzer.getComponentTypesFromFormFile("#|\n$JSON\n{}\n|$\n");

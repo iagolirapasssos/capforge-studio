@@ -81,4 +81,9 @@ import Foundation
    * - Parameter component:The component needs to update its layout
    */
   @objc optional func setChildNeedsLayout(component: ViewComponent)
+
+  /**
+   * Takes `component` out of the container, so it can be released or added to another one.
+   */
+  @objc optional func removeChild(_ component: ViewComponent)
 }
