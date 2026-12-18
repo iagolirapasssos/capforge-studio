@@ -377,6 +377,61 @@ public class Map extends MapFeatureContainerBase implements MapEventListener {
     mapController.setCustomUrl(url);
   }
 
+  private String tileStyle = "Default";
+
+  /**
+   * Returns the tile address of a modern map style, or null for Default or an unknown name.
+   */
+  public static String tileStyleUrl(String style) {
+    if (style == null) {
+      return null;
+    }
+    switch (style) {
+      case "Light":
+        return "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+      case "Dark":
+        return "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
+      case "Voyager":
+        return "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
+      case "Topographic":
+        return "https://a.tile.opentopomap.org/{z}/{x}/{y}.png";
+      case "Satellite":
+        return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+      case "Humanitarian":
+        return "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * A modern look for the map: Default, Light, Dark, Voyager, Topographic, Satellite or
+   * Humanitarian. Any style but Default sets MapType to Custom and CustomUrl to the style's tiles.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_CHOICES,
+      defaultValue = "Default",
+      editorArgs = {"Default", "Light", "Dark", "Voyager", "Topographic", "Satellite",
+          "Humanitarian"})
+  @SimpleProperty(description = "A modern look for the map: Default, Light, Dark, Voyager, "
+      + "Topographic, Satellite or Humanitarian. Any style but Default uses the style's tiles "
+      + "through CustomUrl. The tiles come from CARTO, OpenTopoMap, Esri and OpenStreetMap "
+      + "France, each under its own terms.")
+  public void TileStyle(String style) {
+    tileStyle = style == null || style.isEmpty() ? "Default" : style;
+    String url = tileStyleUrl(tileStyle);
+    if (url != null) {
+      CustomUrl(url);
+      MapTypeAbstract(MapType.Custom);
+    } else if (MapTypeAbstract() == MapType.Custom) {
+      MapTypeAbstract(MapType.Road);
+    }
+  }
+
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public String TileStyle() {
+    return tileStyle;
+  }
+
   /**
    * Show a compass on the map. If the device provides a digital compass, orientation changes will
    * be used to rotate the compass icon.

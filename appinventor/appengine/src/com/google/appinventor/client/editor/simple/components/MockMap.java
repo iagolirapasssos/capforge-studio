@@ -191,6 +191,12 @@ public final class MockMap extends MockContainer {
       setMapType(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_CUSTOM_URL)) {
       setCustomUrl(newValue);
+    } else if (propertyName.equals("TileStyle")) {
+      String url = tileStyleUrl(newValue);
+      if (url != null) {
+        changeProperty(PROPERTY_NAME_CUSTOM_URL, url);
+        changeProperty(PROPERTY_NAME_MAP_TYPE, "4");
+      }
     } else if (propertyName.equals(PROPERTY_NAME_CENTER_FROM_STRING)) {
       setCenter(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_ZOOM_LEVEL)) {
@@ -230,6 +236,23 @@ public final class MockMap extends MockContainer {
       ErrorReporter.reportError(MESSAGES.unknownMapTypeException(tileLayerId));
       changeProperty(PROPERTY_NAME_MAP_TYPE, Integer.toString(selectedTileLayer));
     }
+  }
+
+  private static String tileStyleUrl(String style) {
+    if ("Light".equals(style)) {
+      return "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+    } else if ("Dark".equals(style)) {
+      return "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
+    } else if ("Voyager".equals(style)) {
+      return "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
+    } else if ("Topographic".equals(style)) {
+      return "https://a.tile.opentopomap.org/{z}/{x}/{y}.png";
+    } else if ("Satellite".equals(style)) {
+      return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+    } else if ("Humanitarian".equals(style)) {
+      return "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
+    }
+    return null;
   }
 
   private void setCustomUrl(String newCustomUrl) {

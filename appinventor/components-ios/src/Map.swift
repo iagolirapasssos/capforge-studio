@@ -392,6 +392,37 @@ open class Map: ViewComponent, MKMapViewDelegate, UIGestureRecognizerDelegate, M
       }
   }
 
+  fileprivate var _tileStyle = "Default"
+
+  static func tileStyleUrl(_ style: String) -> String? {
+    switch style {
+    case "Light": return "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+    case "Dark": return "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png"
+    case "Voyager": return "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+    case "Topographic": return "https://a.tile.opentopomap.org/{z}/{x}/{y}.png"
+    case "Satellite":
+      return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+    case "Humanitarian": return "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+    default: return nil
+    }
+  }
+
+  /// A modern look for the map. Any style but Default uses the style's tiles through CustomUrl.
+  @objc open var TileStyle: String {
+    get {
+      return _tileStyle
+    }
+    set(style) {
+      _tileStyle = style.isEmpty ? "Default" : style
+      if let url = Map.tileStyleUrl(_tileStyle) {
+        CustomUrl = url
+        MapType = 4
+      } else if MapType == 4 {
+        MapType = 1
+      }
+    }
+  }
+
   @objc open var ScaleUnits: Int32 {
     get {
       return _scaleUnits

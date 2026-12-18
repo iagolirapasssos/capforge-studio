@@ -505,6 +505,10 @@ A two-dimensional container that renders map tiles in the background and allows 
 {:id="Map.ShowZoom" .boolean} *ShowZoom*
 : Specifies whether to show zoom controls or not.
 
+{:id="Map.TileStyle" .text} *TileStyle*
+: A modern look for the map: Default, Light, Dark, Voyager, Topographic, Satellite or
+ Humanitarian. Any style but Default sets MapType to Custom and CustomUrl to the style's tiles.
+
 {:id="Map.Top" .number} *Top*
 : Specifies the position of the Top edge of the component relative to an
  AbsoluteArrangement.
