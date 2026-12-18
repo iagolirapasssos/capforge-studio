@@ -11,6 +11,7 @@ Table of Contents:
 * [ActivityStarter](#ActivityStarter)
 * [BluetoothClient](#BluetoothClient)
 * [BluetoothServer](#BluetoothServer)
+* [Internet](#Internet)
 * [Serial](#Serial)
 * [Web](#Web)
 
@@ -400,6 +401,78 @@ Use the `BluetoothServer` component to turn your device into a server that recei
 
 {:id="BluetoothServer.StopAccepting" class="method"} <i/> StopAccepting()
 : Stop accepting an incoming connection.
+
+## Internet  {#Internet}
+
+Tells whether the phone is online and how: Wi-Fi, mobile data or cable, whether the
+ connection costs data, how fast it is, and how long a site takes to answer.
+
+
+
+### Properties  {#Internet-Properties}
+
+{:.properties}
+
+{:id="Internet.ConnectionType" .text .ro .bo} *ConnectionType*
+: wifi, mobile, ethernet, vpn, bluetooth or none.
+
+{:id="Internet.DownloadSpeedKbps" .number .ro .bo} *DownloadSpeedKbps*
+: The estimated download speed in kilobits per second, or 0 when unknown.
+
+{:id="Internet.IsConnected" .boolean .ro .bo} *IsConnected*
+: True when the phone has a network that reaches the internet.
+
+{:id="Internet.IsMetered" .boolean .ro .bo} *IsMetered*
+: True when the connection may cost money, such as mobile data or a hotspot.
+
+{:id="Internet.IsMobile" .boolean .ro .bo} *IsMobile*
+: True when connected by mobile data (3G, 4G, 5G).
+
+{:id="Internet.IsRoaming" .boolean .ro .bo} *IsRoaming*
+: True when the phone is roaming on mobile data.
+
+{:id="Internet.IsValidated" .boolean .ro .bo} *IsValidated*
+: True when Android checked that the network really reaches the internet, for example
+ that a Wi-Fi is not waiting for a sign-in page.
+
+{:id="Internet.IsWifi" .boolean .ro .bo} *IsWifi*
+: True when connected by Wi-Fi.
+
+{:id="Internet.MonitorChanges" .boolean} *MonitorChanges*
+: When true, ConnectionChanged runs when the connection changes.
+
+{:id="Internet.OperatorName" .text .ro .bo} *OperatorName*
+: The name of the mobile operator, such as Vivo or Claro.
+
+{:id="Internet.UploadSpeedKbps" .number .ro .bo} *UploadSpeedKbps*
+: The estimated upload speed in kilobits per second, or 0 when unknown.
+
+{:id="Internet.WifiSignalLevel" .number .ro .bo} *WifiSignalLevel*
+: Wi-Fi signal from 0 (none) to 4 (excellent), or 0 when not on Wi-Fi.
+
+{:id="Internet.WifiSignalStrength" .number .ro .bo} *WifiSignalStrength*
+: The Wi-Fi signal strength in dBm (closer to 0 is stronger), or 0 when not on Wi-Fi.
+
+### Events  {#Internet-Events}
+
+{:.events}
+
+{:id="Internet.ConnectionChanged"} ConnectionChanged(*isConnected*{:.boolean},*connectionType*{:.text})
+: Runs when the phone goes online or offline, or changes network. connectionType is wifi, mobile, ethernet, vpn, bluetooth or none.
+
+{:id="Internet.PingResult"} PingResult(*url*{:.text},*reachable*{:.boolean},*milliseconds*{:.number})
+: Runs after Ping. milliseconds is -1 when the address did not answer.
+
+### Methods  {#Internet-Methods}
+
+{:.methods}
+
+{:id="Internet.CheckNow" class="method"} <i/> CheckNow()
+: Reads the connection again and runs ConnectionChanged with what it found.
+
+{:id="Internet.Ping" class="method"} <i/> Ping(*url*{:.text})
+: Measures how long the address takes to answer. PingResult gives the time in
+ milliseconds, or -1 when it did not answer.
 
 ## Serial  {#Serial}
 

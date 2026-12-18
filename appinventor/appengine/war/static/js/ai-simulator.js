@@ -265,7 +265,50 @@
     st.comps && Object.keys(st.comps).forEach(function(k) {
       var c = st.comps[k];
       if (c.type === 'Clock') c.syncTimer();
+      if (c.type === 'Internet') watchInternet(c);
+      if (c.type === 'DeviceInfo') watchDevice(st, c);
     });
+  }
+
+  function watchInternet(c) {
+    var last = internetGet('IsConnected') + '|' + internetGet('ConnectionType');
+    var check = function() {
+      var now = internetGet('IsConnected') + '|' + internetGet('ConnectionType');
+      if (now === last || c.props.MonitorChanges === false || c.props.MonitorChanges === 'False') return;
+      last = now;
+      fire(c, 'ConnectionChanged', [internetGet('IsConnected'), internetGet('ConnectionType')]);
+    };
+    window.addEventListener('online', check);
+    window.addEventListener('offline', check);
+    var prev = c.stop;
+    c.stop = function() {
+      window.removeEventListener('online', check);
+      window.removeEventListener('offline', check);
+      if (prev) prev();
+    };
+  }
+  function watchDevice(st, c) {
+    if (c.props.ScreenBrightness !== undefined) applyBrightness(st, c.props.ScreenBrightness);
+    if (!navigator.getBattery) return;
+    navigator.getBattery().then(function(b) {
+      c.battery = b;
+      var send = function() {
+        if (c.props.MonitorBattery === false || c.props.MonitorBattery === 'False') return;
+        fire(c, 'BatteryChanged', [Math.round(b.level * 100), !!b.charging]);
+      };
+      b.addEventListener('levelchange', send);
+      b.addEventListener('chargingchange', send);
+      var prev = c.stop;
+      c.stop = function() {
+        b.removeEventListener('levelchange', send);
+        b.removeEventListener('chargingchange', send);
+        if (prev) prev();
+      };
+    }, function() {});
+  }
+  function applyBrightness(st, v) {
+    var n = num(v);
+    if (st.root) st.root.style.filter = n < 0 ? '' : 'brightness(' + Math.max(0.05, Math.min(1, n / 100)) + ')';
   }
 
   function stopScreen(st) {
@@ -1429,7 +1472,10 @@
     'ChatBot.MessageSent': ['text'], 'ChatBot.GotModels': ['models'], 'ChatBot.GotProviders': ['providers'],
     'ChatBot.ErrorOccurred': ['responseCode', 'responseText'],
     'ImageBot.ImageCreated': ['fileName'], 'ImageBot.ImageEdited': ['fileName'],
-    'ImageBot.ErrorOccurred': ['responseCode', 'responseText']
+    'ImageBot.ErrorOccurred': ['responseCode', 'responseText'],
+    'Internet.ConnectionChanged': ['isConnected', 'connectionType'],
+    'Internet.PingResult': ['url', 'reachable', 'milliseconds'],
+    'DeviceInfo.BatteryChanged': ['level', 'isCharging']
   };
 
   function fire(c, event, args) {
@@ -1974,6 +2020,11 @@
       refreshForm(st.form);
       return;
     }
+    if (c.type === 'DeviceInfo' && prop === 'ScreenBrightness') {
+      p[prop] = value;
+      applyBrightness(st, value);
+      return;
+    }
     if (MENUS[c.type] && (prop === 'Items' || prop === 'ItemsFromString')) {
       if (prop === 'Items') c.menuItems = isList(value) ? value.slice() : [];
       else { c.menuItems = null; p.ItemsFromString = str(value); }
@@ -2009,6 +2060,105 @@
     if (c.el) refresh(c);
   }
 
+  // Internet and DeviceInfo read what the browser knows.
+  function internetGet(prop) {
+    var on = navigator.onLine !== false;
+    var cn = navigator.connection || {};
+    var type = !on ? 'none' : cn.type === 'wifi' ? 'wifi' : cn.type === 'cellular' ? 'mobile'
+        : cn.type === 'ethernet' ? 'ethernet' : 'wifi';
+    switch (prop) {
+      case 'IsConnected': case 'IsValidated': return on;
+      case 'ConnectionType': return type;
+      case 'IsWifi': return type === 'wifi';
+      case 'IsMobile': return type === 'mobile';
+      case 'IsMetered': return !!cn.saveData || type === 'mobile';
+      case 'IsRoaming': return false;
+      case 'DownloadSpeedKbps': return cn.downlink ? Math.round(cn.downlink * 1000) : 0;
+      case 'UploadSpeedKbps': return 0;
+      case 'WifiSignalLevel': return type === 'wifi' ? 4 : 0;
+      case 'WifiSignalStrength': return type === 'wifi' ? -50 : 0;
+      case 'OperatorName': return '';
+      case 'MonitorChanges': return true;
+    }
+    return '';
+  }
+  var DEVICE_PROPS = ['Manufacturer', 'Brand', 'Model', 'DeviceCode', 'Platform', 'SystemVersion', 'ApiLevel',
+    'SecurityPatch', 'IsEmulator', 'ProcessorCores', 'ProcessorArchitecture', 'UptimeSeconds', 'Language',
+    'TimeZone', 'BatteryLevel', 'IsCharging', 'ChargingSource', 'BatteryTemperature', 'BatteryVoltage',
+    'BatteryHealth', 'BatteryTechnology', 'BatteryCycleCount', 'TotalMemoryMB', 'AvailableMemoryMB',
+    'IsLowMemory', 'TotalStorageMB', 'FreeStorageMB', 'ScreenWidthPixels', 'ScreenHeightPixels', 'ScreenDpi',
+    'ScreenInches', 'RefreshRate', 'ScreenBrightness'];
+  var simStart = Date.now();
+  function deviceGet(c, prop) {
+    var w = Math.round(screen.width * (window.devicePixelRatio || 1));
+    var h = Math.round(screen.height * (window.devicePixelRatio || 1));
+    var dpi = Math.round(160 * (window.devicePixelRatio || 1));
+    switch (prop) {
+      case 'Manufacturer': case 'Brand': return 'CapForge';
+      case 'Model': return 'Simulator';
+      case 'DeviceCode': return 'web';
+      case 'Platform': return 'android';
+      case 'SystemVersion': return '16';
+      case 'ApiLevel': return 36;
+      case 'SecurityPatch': return '';
+      case 'IsEmulator': return true;
+      case 'ProcessorCores': return navigator.hardwareConcurrency || 4;
+      case 'ProcessorArchitecture': return 'web';
+      case 'UptimeSeconds': return Math.round((Date.now() - simStart) / 1000);
+      case 'Language': return navigator.language || 'pt-BR';
+      case 'TimeZone': try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; }
+      case 'BatteryLevel': return c.battery ? Math.round(c.battery.level * 100) : 100;
+      case 'IsCharging': return c.battery ? !!c.battery.charging : true;
+      case 'ChargingSource': return c.battery && !c.battery.charging ? 'none' : 'ac';
+      case 'BatteryTemperature': return 30;
+      case 'BatteryVoltage': return 4.2;
+      case 'BatteryHealth': return 'good';
+      case 'BatteryTechnology': return 'Li-ion';
+      case 'BatteryCycleCount': return -1;
+      case 'TotalMemoryMB': return (navigator.deviceMemory || 4) * 1024;
+      case 'AvailableMemoryMB': return Math.round((navigator.deviceMemory || 4) * 512);
+      case 'IsLowMemory': return false;
+      case 'TotalStorageMB': return 128 * 1024;
+      case 'FreeStorageMB': return 64 * 1024;
+      case 'ScreenWidthPixels': return w;
+      case 'ScreenHeightPixels': return h;
+      case 'ScreenDpi': return dpi;
+      case 'ScreenInches': return Math.round(Math.sqrt(w * w + h * h) / dpi * 10) / 10;
+      case 'RefreshRate': return 60;
+      case 'ScreenBrightness': return c.props.ScreenBrightness === undefined ? -1 : num(c.props.ScreenBrightness);
+    }
+    return '';
+  }
+  function deviceMethod(c, method, a) {
+    switch (method) {
+      case 'Sensors': return ['Accelerometer', 'Gyroscope', 'Magnetometer', 'Light', 'Proximity'];
+      case 'HasSensor': return ['accelerometer', 'gyroscope', 'magnetometer', 'compass', 'light', 'proximity'].indexOf(String(a[0] || '').toLowerCase()) >= 0;
+      case 'Report':
+        return ['Manufacturer', 'Model', 'SystemVersion', 'ProcessorCores', 'TotalMemoryMB', 'BatteryLevel',
+          'ScreenWidthPixels', 'ScreenHeightPixels', 'ScreenDpi', 'Language'].map(function(k) {
+          return k + ': ' + deviceGet(c, k);
+        }).join('\n');
+    }
+    return null;
+  }
+  function internetMethod(c, method, a) {
+    switch (method) {
+      case 'CheckNow':
+        fire(c, 'ConnectionChanged', [internetGet('IsConnected'), internetGet('ConnectionType')]);
+        return undefined;
+      case 'Ping': {
+        var url = String(a[0] || '').trim() || 'https://www.google.com';
+        var t0 = performance.now();
+        fetch(url, {method: 'HEAD', mode: 'no-cors', cache: 'no-store'}).then(function() {
+          fire(c, 'PingResult', [url, true, Math.round(performance.now() - t0)]);
+        }, function() {
+          fire(c, 'PingResult', [url, false, -1]);
+        });
+        return undefined;
+      }
+    }
+    return null;
+  }
   function getProperty(st, c, prop) {
     if (c && c.type === 'DynamicComponents') {
       var ids = Object.keys(c.dyn || {});
@@ -2016,6 +2166,8 @@
     }
     if (!c) return undefined;
     var p = c.props;
+    if (c.type === 'Internet') return internetGet(prop);
+    if (c.type === 'DeviceInfo' && DEVICE_PROPS.indexOf(prop) >= 0) return deviceGet(c, prop);
     if (c.sprite) return spriteGet(c, prop);
     if (c.type === 'Canvas') {
       if (prop === 'PaintColor') { var pc = parseColor(p.PaintColor); return pc === null ? 0xFF000000 | 0 : pc; }
@@ -2076,6 +2228,8 @@
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
+    else if (c.type === 'Internet') special = internetMethod(c, method, a);
+    else if (c.type === 'DeviceInfo') special = deviceMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
       toast(T.vision);

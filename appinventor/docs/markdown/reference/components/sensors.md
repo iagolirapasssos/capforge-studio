@@ -12,6 +12,7 @@ Table of Contents:
 * [BarcodeScanner](#BarcodeScanner)
 * [Barometer](#Barometer)
 * [Clock](#Clock)
+* [DeviceInfo](#DeviceInfo)
 * [GyroscopeSensor](#GyroscopeSensor)
 * [Hygrometer](#Hygrometer)
 * [LightSensor](#LightSensor)
@@ -337,6 +338,146 @@ Valid values for the month field are 1-12 and 1-31 for the day field.
 
 {:id="Clock.Year" class="method returns number"} <i/> Year(*instant*{:.InstantInTime})
 : Returns the year of the given instant.
+
+## DeviceInfo  {#DeviceInfo}
+
+Reads the phone's details for maintenance apps: model, system, battery, memory, storage,
+ screen and sensors. It can also keep the screen on, set its brightness and hide the
+ system bars, which helps tests such as finding dead pixels.
+
+
+
+### Properties  {#DeviceInfo-Properties}
+
+{:.properties}
+
+{:id="DeviceInfo.ApiLevel" .number .ro .bo} *ApiLevel*
+: The Android API level, such as 35.
+
+{:id="DeviceInfo.AvailableMemoryMB" .number .ro .bo} *AvailableMemoryMB*
+: Free memory (RAM) in megabytes.
+
+{:id="DeviceInfo.BatteryCycleCount" .number .ro .bo} *BatteryCycleCount*
+: How many full charge cycles the battery has done, or -1 when the phone does not say (Android 14 and later).
+
+{:id="DeviceInfo.BatteryHealth" .text .ro .bo} *BatteryHealth*
+: Battery health: good, overheat, dead, overvoltage, cold, failure or unknown.
+
+{:id="DeviceInfo.BatteryLevel" .number .ro .bo} *BatteryLevel*
+: Battery level from 0 to 100.
+
+{:id="DeviceInfo.BatteryTechnology" .text .ro .bo} *BatteryTechnology*
+: The battery's chemistry, such as Li-ion.
+
+{:id="DeviceInfo.BatteryTemperature" .number .ro .bo} *BatteryTemperature*
+: Battery temperature in degrees Celsius.
+
+{:id="DeviceInfo.BatteryVoltage" .number .ro .bo} *BatteryVoltage*
+: Battery voltage in volts.
+
+{:id="DeviceInfo.Brand" .text .ro .bo} *Brand*
+: The brand, such as samsung or motorola.
+
+{:id="DeviceInfo.ChargingSource" .text .ro .bo} *ChargingSource*
+: Where the power comes from: usb, ac, wireless or none.
+
+{:id="DeviceInfo.DeviceCode" .text .ro .bo} *DeviceCode*
+: The hardware name the maker gave the board, such as the device code name.
+
+{:id="DeviceInfo.FreeStorageMB" .number .ro .bo} *FreeStorageMB*
+: Free internal storage in megabytes.
+
+{:id="DeviceInfo.HideSystemBars" .boolean} *HideSystemBars*
+: Hides the status bar and the navigation bar.
+
+{:id="DeviceInfo.IsCharging" .boolean .ro .bo} *IsCharging*
+: True while the phone is charging.
+
+{:id="DeviceInfo.IsEmulator" .boolean .ro .bo} *IsEmulator*
+: True when the app runs in an emulator rather than a real phone.
+
+{:id="DeviceInfo.IsLowMemory" .boolean .ro .bo} *IsLowMemory*
+: True when the phone is low on memory.
+
+{:id="DeviceInfo.KeepScreenOn" .boolean} *KeepScreenOn*
+: Keeps the screen from turning off while the app is open.
+
+{:id="DeviceInfo.Language" .text .ro .bo} *Language*
+: The phone's language, such as pt-BR.
+
+{:id="DeviceInfo.Manufacturer" .text .ro .bo} *Manufacturer*
+: The maker, such as Samsung.
+
+{:id="DeviceInfo.Model" .text .ro .bo} *Model*
+: The model, such as SM-A546E.
+
+{:id="DeviceInfo.MonitorBattery" .boolean} *MonitorBattery*
+: When true, BatteryChanged runs when the level or charging changes.
+
+{:id="DeviceInfo.Platform" .text .ro .bo} *Platform*
+: android or ios.
+
+{:id="DeviceInfo.ProcessorArchitecture" .text .ro .bo} *ProcessorArchitecture*
+: The processor families the phone runs, such as arm64-v8a.
+
+{:id="DeviceInfo.ProcessorCores" .number .ro .bo} *ProcessorCores*
+: The number of processor cores.
+
+{:id="DeviceInfo.RefreshRate" .number .ro .bo} *RefreshRate*
+: How many times a second the screen redraws, such as 60 or 120.
+
+{:id="DeviceInfo.ScreenBrightness" .number .bo} *ScreenBrightness*
+: The app's screen brightness from 0 to 100, or -1 when it follows the phone's setting.
+
+{:id="DeviceInfo.ScreenDpi" .number .ro .bo} *ScreenDpi*
+: Screen density in dots per inch.
+
+{:id="DeviceInfo.ScreenHeightPixels" .number .ro .bo} *ScreenHeightPixels*
+: Screen height in real pixels.
+
+{:id="DeviceInfo.ScreenInches" .number .ro .bo} *ScreenInches*
+: Screen diagonal in inches, worked out from its pixels and density.
+
+{:id="DeviceInfo.ScreenWidthPixels" .number .ro .bo} *ScreenWidthPixels*
+: Screen width in real pixels.
+
+{:id="DeviceInfo.SecurityPatch" .text .ro .bo} *SecurityPatch*
+: The date of the last Android security update, such as 2026-11-01.
+
+{:id="DeviceInfo.SystemVersion" .text .ro .bo} *SystemVersion*
+: The system version, such as 15.
+
+{:id="DeviceInfo.TimeZone" .text .ro .bo} *TimeZone*
+: The time zone, such as America/Fortaleza.
+
+{:id="DeviceInfo.TotalMemoryMB" .number .ro .bo} *TotalMemoryMB*
+: Total memory (RAM) in megabytes.
+
+{:id="DeviceInfo.TotalStorageMB" .number .ro .bo} *TotalStorageMB*
+: Total internal storage in megabytes.
+
+{:id="DeviceInfo.UptimeSeconds" .number .ro .bo} *UptimeSeconds*
+: How long the phone has been on since it last started, in seconds.
+
+### Events  {#DeviceInfo-Events}
+
+{:.events}
+
+{:id="DeviceInfo.BatteryChanged"} BatteryChanged(*level*{:.number},*isCharging*{:.boolean})
+: Runs when the battery level or charging changes.
+
+### Methods  {#DeviceInfo-Methods}
+
+{:.methods}
+
+{:id="DeviceInfo.HasSensor" class="method returns boolean"} <i/> HasSensor(*kind*{:.text})
+: True when the phone has a sensor of this kind: accelerometer, gyroscope, magnetometer, light, proximity, pressure, humidity, temperature, stepcounter, heartrate or fingerprint.
+
+{:id="DeviceInfo.Report" class="method returns text"} <i/> Report()
+: A report with every reading, one per line, ready to show or share.
+
+{:id="DeviceInfo.Sensors" class="method returns list"} <i/> Sensors()
+: The names of the phone's sensors, such as accelerometer and gyroscope.
 
 ## GyroscopeSensor  {#GyroscopeSensor}
 

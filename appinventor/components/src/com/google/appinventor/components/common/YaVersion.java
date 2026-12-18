@@ -1531,6 +1531,16 @@ public class YaVersion {
   //   RemoveAll; Ids and Count; Created, Removed and ErrorOccurred events.
   public static final int DYNAMICCOMPONENTS_COMPONENT_VERSION = 1;
 
+  // For INTERNET_COMPONENT_VERSION:
+  // - Initial version (CapForge Studio): connection type, metered, speed, Wi-Fi signal,
+  //   ConnectionChanged and Ping, on Android and iOS.
+  public static final int INTERNET_COMPONENT_VERSION = 1;
+
+  // For DEVICEINFO_COMPONENT_VERSION:
+  // - Initial version (CapForge Studio): device, battery, memory, storage, screen and sensors,
+  //   KeepScreenOn, ScreenBrightness and HideSystemBars, on Android and iOS.
+  public static final int DEVICEINFO_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

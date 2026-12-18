@@ -35,7 +35,7 @@ public class YoungAndroidPalettePanel extends AbstractPalettePanel<SimpleCompone
   public YoungAndroidPalettePanel(YaFormEditor editor) {
     super(editor, new YoungAndroidComponentFactory(editor), ComponentCategory.USERINTERFACE, ComponentCategory.LAYOUT, ComponentCategory.MENUS, ComponentCategory.MEDIA, ComponentCategory.COMPUTERVISION, ComponentCategory.ARTIFICIALINTELLIGENCE,
         ComponentCategory.ANIMATION, ComponentCategory.MAPS, ComponentCategory.SENSORS, ComponentCategory.SOCIAL, ComponentCategory.STORAGE,
-        ComponentCategory.CONNECTIVITY, ComponentCategory.ADS, ComponentCategory.PAYMENTS, ComponentCategory.LEGOMINDSTORMS, ComponentCategory.EXPERIMENTAL, ComponentCategory.EXTENSION, ComponentCategory.INTERNAL);
+        ComponentCategory.CONNECTIVITY, ComponentCategory.ADS, ComponentCategory.PAYMENTS, ComponentCategory.LEGOMINDSTORMS, ComponentCategory.EXTENSION, ComponentCategory.INTERNAL);
 
     // If a category has a palette helper, add it to the paletteHelpers map here.
     paletteHelpers.put(ComponentCategory.LEGOMINDSTORMS, new LegoPaletteHelper());
