@@ -54,6 +54,35 @@ def white_label(name, text_, size='16', **kw):
     return C('Label', name, **p)
 
 
+def sfx(name):
+    return call('Sound', name, 'Play')
+
+
+def audio(music, effects):
+    """Looping game music and one Sound per effect: effects maps component name to wav file."""
+    out = [C('Player', 'Music', Source=music, Loop='True', PlayOnlyInForeground='True', Volume='55')]
+    for name, (src, gap) in effects.items():
+        out.append(C('Sound', name, Source=src, MinimumInterval=str(gap)))
+    return out
+
+
+def scenery(canvas, layers):
+    """ParallaxLayer components for a canvas: (name, picture, scroll factor, extra properties)."""
+    out = []
+    for name, pic, factor, extra in layers:
+        p = dict(Canvas=canvas, Picture=pic, ScrollFactor=str(factor))
+        p.update(extra)
+        out.append(C('ParallaxLayer', name, **p))
+    return out
+
+
+SIDE_SCENERY = [('FarClouds', 'para_clouds.png', 0.05, dict(DriftSpeed='-10')),
+                ('Mountains', 'para_mountains.png', 0.15, {}),
+                ('Hills', 'para_hills.png', 0.4, {})]
+BASE_SFX = {'SfxWin': ('sfx_win.wav', 300), 'SfxLose': ('sfx_lose.wav', 300)}
+AUDIO_FILES = ['music_menu.wav', 'music_game.wav', 'sfx_win.wav', 'sfx_lose.wav']
+
+
 def tdb_get(tag, default):
     return call(*TDB, 'GetValue', text(tag), default)
 
@@ -73,9 +102,12 @@ def menu_screen(gid, accent, accent2, orientation):
                C('Label', 'Gap4', Height='20', Text=''),
                white_label('BestLabel', '', '18', FontBold='True'),
                Width=FILL, Height=FILL, AlignHorizontal='3', AlignVertical='2'),
-             C('Notifier', 'Notifier1'), C('TinyDB', 'TinyDB1', Namespace=gid)]
-    blocks = [event('Form', 'Screen1', 'Initialize', best),
-              event('Form', 'Screen1', 'OtherScreenClosed', best),
+             C('Notifier', 'Notifier1'), C('TinyDB', 'TinyDB1', Namespace=gid),
+             C('Player', 'MenuMusic', Source='music_menu.wav', Loop='True', PlayOnlyInForeground='True',
+               Volume='45')]
+    music = call('Player', 'MenuMusic', 'Start')
+    blocks = [event('Form', 'Screen1', 'Initialize', best, music),
+              event('Form', 'Screen1', 'OtherScreenClosed', best, music),
               event('Button', 'PlayButton', 'Click', open_screen('Game', tdb_get('unlocked', num(1)))),
               event('Button', 'LevelsButton', 'Click', open_screen('Levels')),
               event('Button', 'HowButton', 'Click',
@@ -169,7 +201,7 @@ def game_common(physics=True, clock='Frame'):
     return [
         gdecl('level', num(1)), gdecl('score', num(0)), gdecl('lives', num(3)), gdecl('playing', false()),
         proc('showPanel', ['kind'],
-             gset('playing', false()), *run(False),
+             gset('playing', false()), *run(False), call('Player', 'Music', 'Pause'),
              set_(V, 'Panel', 'Visible', true()), set_(V, 'GameArea', 'Visible', false()),
              elif_((kind('pause'), [show('g.pause')]), (kind('win'), [show('g.win')]), (kind('lose'), [show('g.lose')]),
                    els=[show('g.alldone')]),
@@ -178,18 +210,18 @@ def game_common(physics=True, clock='Frame'):
              set_('Button', 'NextButton', 'Visible', kind('win'))),
         proc('hidePanel', [],
              set_(V, 'Panel', 'Visible', false()), set_(V, 'GameArea', 'Visible', true()),
-             gset('playing', true()), *run(True)),
+             gset('playing', true()), *run(True), call('Player', 'Music', 'Start')),
         proc('saveBest', [],
              if_(cmp('GT', gget('score'), tdb_get('best', num(0))),
                  call(*TDB, 'StoreValue', text('best'), gget('score')))),
         proc('winLevel', [],
-             pcall('saveBest'),
+             sfx('SfxWin'), pcall('saveBest'),
              if_(cmp('LT', gget('level'), num(LEVELS)),
                  [if_(cmp('GT', add(gget('level'), num(1)), tdb_get('unlocked', num(1))),
                       call(*TDB, 'StoreValue', text('unlocked'), add(gget('level'), num(1)))),
                   pcall('showPanel', text('win'), params=['kind'])],
                  pcall('showPanel', text('done'), params=['kind']))),
-        proc('loseGame', [], pcall('saveBest'), pcall('showPanel', text('lose'), params=['kind'])),
+        proc('loseGame', [], sfx('SfxLose'), pcall('saveBest'), pcall('showPanel', text('lose'), params=['kind'])),
         event('Form', 'Game', 'Initialize',
               if_(is_empty(start_value()), gset('level', num(1)), gset('level', start_value())),
               pcall('startLevel')),
@@ -250,7 +282,7 @@ def block_kingdom():
         C(V, 'GameArea',
           C('Canvas', 'GameCanvas',
             C('ImageSprite', 'Hero', Picture='hero_idle.png', Width='32', Height='32', Z='3'), *slimes,
-            Width=FILL, Height=FILL, BackgroundImage='bg_game.png', BackgroundColor='&HFF64B5F6'),
+            Width=FILL, Height=FILL, BackgroundImage='bg_sky.png', BackgroundColor='&HFF64B5F6'),
           C(H, 'Controls',
             icon_button('LeftButton', 'pad_left.png', '64'), C('Label', 'PadGap0', Width='12', Text=''),
             icon_button('RightButton', 'pad_right.png', '64'), C('Label', 'PadGap', Width=FILL, Text=''),
@@ -263,7 +295,9 @@ def block_kingdom():
                 'F=tile_flag.png; ^=tile_spike.png', SolidTiles='#dBS'),
         C('PhysicsWorld', 'Physics', GravityY='22', SolidEdges='False'),
         C('Clock', 'Frame', TimerInterval='30', TimerEnabled='False'),
-        C('TinyDB', 'TinyDB1', Namespace=gid)]
+        C('TinyDB', 'TinyDB1', Namespace=gid)] + scenery('GameCanvas', SIDE_SCENERY) + audio('music_game.wav', dict(
+            BASE_SFX, SfxJump=('sfx_jump.wav', 120), SfxCoin=('sfx_coin.wav', 60), SfxHit=('sfx_hit.wav', 300),
+            SfxStomp=('sfx_stomp.wav', 120)))
     enemy = lambda: list_select(gget('enemies'), lget('i'))
     edir = lambda: list_select(gget('edirs'), lget('i'))
     tile = lambda ch: eq(lget('tile'), text(ch))
@@ -303,7 +337,7 @@ def block_kingdom():
              pcall('updateHud'), pcall('hidePanel')),
         proc('hurt', [],
              if_(gget('playing'),
-                 [gset('lives', sub(gget('lives'), num(1))), pcall('updateHud'),
+                 [sfx('SfxHit'), gset('lives', sub(gget('lives'), num(1))), pcall('updateHud'),
                   if_(cmp('LTE', gget('lives'), num(0)), pcall('loseGame'),
                       [call('ImageSprite', 'Hero', 'MoveTo', gget('spawnX'), gget('spawnY')),
                        call(*PW, 'SetVelocity', HERO, num(0), num(0))])])),
@@ -346,11 +380,11 @@ def block_kingdom():
         event('Button', 'RightButton', 'TouchUp', if_(eq(gget('dir'), num(1)), gset('dir', num(0)))),
         event('Button', 'JumpButton', 'TouchDown',
               if_(and_(gget('playing'), call(*PW, 'IsOnGround', HERO)),
-                  call(*PW, 'SetVelocity', HERO, call(*PW, 'VelocityX', HERO), num(-560)))),
+                  [call(*PW, 'SetVelocity', HERO, call(*PW, 'VelocityX', HERO), num(-560)), sfx('SfxJump')])),
         event(*PW, 'TileTouched',
               if_(and_(gget('playing'), eq(lget('sprite'), HERO)),
                   elif_((tile('o'), [call('TileMap', 'Level', 'SetTile', lget('column'), lget('row'), text('')),
-                                     gset('score', add(gget('score'), num(10))), pcall('updateHud')]),
+                                     sfx('SfxCoin'), gset('score', add(gget('score'), num(10))), pcall('updateHud')]),
                         (tile('^'), [pcall('hurt')]),
                         (tile('F'), [gset('score', add(gget('score'), mul(gget('lives'), num(100)))),
                                      pcall('updateHud'), pcall('winLevel')])))),
@@ -362,7 +396,7 @@ def block_kingdom():
                                 get_any('ImageSprite', 'Y', lget('other'))),
                             [set_any('ImageSprite', 'Visible', lget('other'), false()),
                              call(*PW, 'RemoveBody', lget('other')),
-                             call(*PW, 'SetVelocity', HERO, call(*PW, 'VelocityX', HERO), num(-420)),
+                             call(*PW, 'SetVelocity', HERO, call(*PW, 'VelocityX', HERO), num(-420)), sfx('SfxStomp'),
                              gset('score', add(gget('score'), num(50))), pcall('updateHud')],
                             pcall('hurt'))))),
     ]
@@ -371,7 +405,9 @@ def block_kingdom():
         menu_screen(gid, '&HFFE53935', '&HFF00897B', 'landscape'),
         levels_screen(gid, '&HFF00897B', 'landscape'),
         ('Game', game_comps, game_blocks, form)],
-        UI_ICONS + ['pad_left.png', 'pad_right.png', 'pad_up.png', 'bg_menu.png', 'bg_game.png', 'hero_idle.png',
+        UI_ICONS + AUDIO_FILES + ['sfx_jump.wav', 'sfx_coin.wav', 'sfx_hit.wav', 'sfx_stomp.wav', 'bg_sky.png',
+                                  'para_clouds.png', 'para_mountains.png', 'para_hills.png'] +
+        ['pad_left.png', 'pad_right.png', 'pad_up.png', 'bg_menu.png', 'hero_idle.png',
                     'hero_walk1.png', 'hero_walk2.png', 'hero_jump.png', 'slime1.png', 'slime2.png', 'tile_grass.png',
                     'tile_dirt.png', 'tile_brick.png', 'tile_stone.png', 'tile_coin.png', 'tile_flag.png',
                     'tile_spike.png'])
@@ -447,7 +483,7 @@ def sky_tower():
         hud(),
         C(V, 'GameArea',
           C('Canvas', 'GameCanvas', C('ImageSprite', 'Hopper', Picture='hopper_idle.png', Width='30', Height='30', Z='3'),
-            Width=FILL, Height=FILL, BackgroundImage='bg_game.png', BackgroundColor='&HFF0D1B3E'),
+            Width=FILL, Height=FILL, BackgroundImage='bg_sky.png', BackgroundColor='&HFF0D1B3E'),
           pad_row(icon_button('LeftButton', 'pad_left.png', '72'), C('Label', 'PadGap', Width=FILL, Text=''),
                   icon_button('RightButton', 'pad_right.png', '72')),
           Width=FILL, Height=FILL),
@@ -456,7 +492,11 @@ def sky_tower():
           Tiles='W=tile_wall.png; c=tile_cloud.png; *=tile_star.png; ^=tile_spike.png; G=tile_goal.png', SolidTiles='Wc'),
         C('PhysicsWorld', 'Physics', GravityY='22', SolidEdges='True'),
         C('Clock', 'Frame', TimerInterval='30', TimerEnabled='False'),
-        C('TinyDB', 'TinyDB1', Namespace=gid)]
+        C('TinyDB', 'TinyDB1', Namespace=gid)] + scenery('GameCanvas', [
+            ('Stars', 'para_stars.png', 0, dict(ScrollFactorY='0.1', RepeatY='True')),
+            ('NightClouds', 'para_clouds.png', 0.2, dict(ScrollFactorY='0.4', RepeatY='True', DriftSpeed='8'))]) + \
+        audio('music_game.wav', dict(BASE_SFX, SfxJump=('sfx_jump.wav', 150), SfxCoin=('sfx_coin.wav', 60),
+                                     SfxHit=('sfx_hit.wav', 300)))
     game_blocks = game_common() + [
         gdecl('maps', make_list(*[text(m) for m in maps])),
         gdecl('dir', num(0)), gdecl('spawnX', num(0)), gdecl('spawnY', num(0)),
@@ -476,14 +516,14 @@ def sky_tower():
              pcall('updateHud'), pcall('hidePanel')),
         proc('hurt', [],
              if_(gget('playing'),
-                 [gset('lives', sub(gget('lives'), num(1))), pcall('updateHud'),
+                 [sfx('SfxHit'), gset('lives', sub(gget('lives'), num(1))), pcall('updateHud'),
                   if_(cmp('LTE', gget('lives'), num(0)), pcall('loseGame'),
                       [call('ImageSprite', 'Hopper', 'MoveTo', gget('spawnX'), gget('spawnY')),
                        call(*PW, 'SetVelocity', HOP, num(0), num(0))])])),
         event('Clock', 'Frame', 'Timer',
               if_(gget('playing'), [
                   if_(call(*PW, 'IsOnGround', HOP),
-                      [call(*PW, 'SetVelocity', HOP, mul(gget('dir'), num(150)), num(-640)),
+                      [call(*PW, 'SetVelocity', HOP, mul(gget('dir'), num(150)), num(-640)), sfx('SfxJump'),
                        set_('ImageSprite', 'Hopper', 'Picture', text('hopper_jump.png'))],
                       call(*PW, 'SetVelocity', HOP, mul(gget('dir'), num(150)), call(*PW, 'VelocityY', HOP))),
                   if_(cmp('GT', call(*PW, 'VelocityY', HOP), num(0)),
@@ -497,7 +537,7 @@ def sky_tower():
         event(*PW, 'TileTouched',
               if_(gget('playing'),
                   elif_((tile('*'), [call('TileMap', 'Level', 'SetTile', lget('column'), lget('row'), text('')),
-                                     gset('score', add(gget('score'), num(25))), pcall('updateHud')]),
+                                     sfx('SfxCoin'), gset('score', add(gget('score'), num(25))), pcall('updateHud')]),
                         (tile('^'), [pcall('hurt')]),
                         (tile('G'), [gset('score', add(gget('score'), mul(gget('lives'), num(100)))),
                                      pcall('updateHud'), pcall('winLevel')])))),
@@ -507,7 +547,9 @@ def sky_tower():
         menu_screen(gid, '&HFF7E57C2', '&HFF26A69A', 'portrait'),
         levels_screen(gid, '&HFF7E57C2', 'portrait'),
         ('Game', game_comps, game_blocks, form)],
-        UI_ICONS + ['pad_left.png', 'pad_right.png', 'bg_menu.png', 'bg_game.png', 'hopper_idle.png', 'hopper_jump.png',
+        UI_ICONS + AUDIO_FILES + ['sfx_jump.wav', 'sfx_coin.wav', 'sfx_hit.wav', 'bg_sky.png', 'para_stars.png',
+                                  'para_clouds.png'] +
+        ['pad_left.png', 'pad_right.png', 'bg_menu.png', 'hopper_idle.png', 'hopper_jump.png',
                     'tile_cloud.png', 'tile_wall.png', 'tile_star.png', 'tile_spike.png', 'tile_goal.png'])
 
 
@@ -541,7 +583,8 @@ def turbo_lanes():
           Tiles='g=tile_grass.png; L=tile_edge_l.png; R=tile_edge_r.png; r=tile_road.png; l=tile_line.png; '
                 'F=tile_finish.png; o=tile_oil.png; b=tile_boost.png'),
         C('Clock', 'Frame', TimerInterval='30', TimerEnabled='False'),
-        C('TinyDB', 'TinyDB1', Namespace=gid)]
+        C('TinyDB', 'TinyDB1', Namespace=gid)] + audio('music_game.wav', dict(
+            BASE_SFX, SfxSlip=('sfx_slip.wav', 500), SfxBoost=('sfx_boost.wav', 1500), SfxCrash=('sfx_crash.wav', 300)))
     car = lambda: list_select(gget('cars'), lget('i'))
     PX = lambda: get('ImageSprite', 'Player', 'X')
     PY = lambda: get('ImageSprite', 'Player', 'Y')
@@ -581,8 +624,10 @@ def turbo_lanes():
                   gset('score', round_(div(sub(gget('startY'), PY()), num(10)))),
                   set_('Label', 'ScoreLabel', 'Text', join(T('g.score'), text(' '), gget('score'))),
                   local([('t', call('TileMap', 'Level', 'TileAt', add(PX(), num(15)), add(PY(), num(18))))],
-                        elif_((eq(lget('t'), text('o')), [if_(eq(gget('slip'), num(0)), gset('slip', num(25)))]),
-                              (eq(lget('t'), text('b')), [gset('boost', num(40))]),
+                        elif_((eq(lget('t'), text('o')), [if_(eq(gget('slip'), num(0)),
+                                                              [gset('slip', num(25)), sfx('SfxSlip')])]),
+                              (eq(lget('t'), text('b')), [if_(eq(gget('boost'), num(0)), sfx('SfxBoost')),
+                                                          gset('boost', num(40))]),
                               (eq(lget('t'), text('F')), [gset('score', add(gget('score'), mul(gget('lives'), num(200)))),
                                                          pcall('updateHud'), pcall('winLevel')]))),
                   for_range('i', num(1), num(4),
@@ -591,7 +636,7 @@ def turbo_lanes():
                             if_(cmp('GT', get_any('ImageSprite', 'Y', car()), add(PY(), num(450))), recycle()))])),
         event('ImageSprite', 'Player', 'CollidedWith',
               if_(and_(gget('playing'), eq(gget('hit'), num(0))),
-                  [gset('hit', num(30)), gset('speed', num(1)), gset('lives', sub(gget('lives'), num(1))),
+                  [sfx('SfxCrash'), gset('hit', num(30)), gset('speed', num(1)), gset('lives', sub(gget('lives'), num(1))),
                    set_any('ImageSprite', 'Y', lget('other'), sub(get_any('ImageSprite', 'Y', lget('other')), num(140))),
                    pcall('updateHud'),
                    if_(cmp('LTE', gget('lives'), num(0)), pcall('loseGame'))])),
@@ -605,7 +650,8 @@ def turbo_lanes():
         menu_screen(gid, '&HFFF4511E', '&HFF3949AB', 'portrait'),
         levels_screen(gid, '&HFF3949AB', 'portrait'),
         ('Game', game_comps, game_blocks, form)],
-        UI_ICONS + ['pad_left.png', 'pad_right.png', 'bg_menu.png', 'car_player.png', 'car_1.png', 'car_2.png', 'car_3.png',
+        UI_ICONS + AUDIO_FILES + ['sfx_slip.wav', 'sfx_boost.wav', 'sfx_crash.wav'] +
+        ['pad_left.png', 'pad_right.png', 'bg_menu.png', 'car_player.png', 'car_1.png', 'car_2.png', 'car_3.png',
                     'car_4.png', 'tile_grass.png', 'tile_edge_l.png', 'tile_edge_r.png', 'tile_road.png', 'tile_line.png',
                     'tile_finish.png', 'tile_oil.png', 'tile_boost.png'])
 
@@ -633,13 +679,14 @@ def castle_catapult():
           C('Canvas', 'Field',
             C('ImageSprite', 'Sling', Picture='sling.png', Width='40', Height='52', Z='1'),
             C('ImageSprite', 'Stone', Picture='stone.png', Width='26', Height='26', Z='4'), *crates, *grumps, *planks,
-            Width=FILL, Height=FILL, BackgroundImage='bg_game.png', BackgroundColor='&HFF81D4FA'),
+            Width=FILL, Height=FILL, BackgroundImage='bg_sky.png', BackgroundColor='&HFF81D4FA'),
           Width=FILL, Height=FILL),
         panel(),
         C('TileMap', 'Level', Canvas='Field', TileSize='32', Tiles='g=ground.png', SolidTiles='g'),
         C('PhysicsWorld', 'Physics', GravityY='9.8', SolidEdges='True'),
         C('Clock', 'Frame', TimerInterval='30', TimerEnabled='False'),
-        C('TinyDB', 'TinyDB1', Namespace=gid)]
+        C('TinyDB', 'TinyDB1', Namespace=gid)] + scenery('Field', SIDE_SCENERY) + audio('music_game.wav', dict(
+            BASE_SFX, SfxShoot=('sfx_shoot.wav', 200), SfxPop=('sfx_pop.wav', 100)))
     lst = lambda names: make_list(*[comp('ImageSprite', n) for n in names])
     g_ = lambda: list_select(gget('grumps'), lget('i'))
     SX = lambda: get('ImageSprite', 'Stone', 'X')
@@ -676,7 +723,7 @@ def castle_catapult():
              pcall('readyStone'), pcall('updateHud'), pcall('hidePanel')),
         proc('pop', ['g'],
              if_(get_any('ImageSprite', 'Visible', lget('g')),
-                 [set_any('ImageSprite', 'Visible', lget('g'), false()), call(*PW, 'RemoveBody', lget('g')),
+                 [sfx('SfxPop'), set_any('ImageSprite', 'Visible', lget('g'), false()), call(*PW, 'RemoveBody', lget('g')),
                   gset('left', sub(gget('left'), num(1))), gset('score', add(gget('score'), num(500))), pcall('updateHud'),
                   if_(eq(gget('left'), num(0)),
                       [gset('score', add(gget('score'), mul(gget('lives'), num(200)))), pcall('updateHud'),
@@ -694,7 +741,7 @@ def castle_catapult():
         event('Canvas', 'Field', 'TouchUp',
               if_(and_(gget('aiming'), not_(gget('flying'))),
                   [gset('aiming', false()), gset('flying', true()), gset('ticks', num(0)),
-                   call(*PW, 'AddBody', STONE, text('dynamic')), call(*PW, 'SetMass', STONE, num(4)),
+                   sfx('SfxShoot'), call(*PW, 'AddBody', STONE, text('dynamic')), call(*PW, 'SetMass', STONE, num(4)),
                    call(*PW, 'SetVelocity', STONE, mul(sub(gget('ax'), add(SX(), num(13))), num(10)),
                         mul(sub(gget('ay'), add(SY(), num(13))), num(10))),
                    call('Canvas', 'Field', 'FollowSprite', STONE)])),
@@ -721,7 +768,9 @@ def castle_catapult():
         menu_screen(gid, '&HFF8D6E63', '&HFF5E35B1', 'landscape'),
         levels_screen(gid, '&HFF8D6E63', 'landscape'),
         ('Game', game_comps, game_blocks, form)],
-        UI_ICONS + ['bg_menu.png', 'bg_game.png', 'stone.png', 'crate.png', 'plank.png', 'grump.png', 'grump_hit.png',
+        UI_ICONS + AUDIO_FILES + ['sfx_shoot.wav', 'sfx_pop.wav', 'bg_sky.png', 'para_clouds.png',
+                                  'para_mountains.png', 'para_hills.png'] +
+        ['bg_menu.png', 'stone.png', 'crate.png', 'plank.png', 'grump.png', 'grump_hit.png',
                     'sling.png', 'ground.png'])
 
 
@@ -736,12 +785,16 @@ def buzzy_flight():
           C('Canvas', 'Sky',
             C('ImageSprite', 'Bee', Picture='bee1.png', Costumes='bee1.png,bee2.png', CostumesPlaying='True',
               CostumeInterval='120', Width='42', Height='42', Rotates='True', Z='3'), *tops, *bottoms,
-            Width=FILL, Height=FILL, BackgroundImage='bg_game.png', BackgroundColor='&HFF80DEEA'),
+            Width=FILL, Height=FILL, BackgroundImage='bg_sky.png', BackgroundColor='&HFF80DEEA'),
           white_label('TapLabel', '{{g.tap}}', '20', FontBold='True', Width=FILL, BackgroundColor='&H66000000'),
           Width=FILL, Height=FILL),
         panel(),
         C('Clock', 'Frame', TimerInterval='30', TimerEnabled='False'),
-        C('TinyDB', 'TinyDB1', Namespace=gid)]
+        C('TinyDB', 'TinyDB1', Namespace=gid)] + scenery('Sky', [
+            ('FarClouds', 'para_clouds.png', 0, dict(DriftSpeed='-12')),
+            ('Mountains', 'para_mountains.png', 0, dict(DriftSpeed='-20')),
+            ('Hills', 'para_hills.png', 0, dict(DriftSpeed='-55'))]) + audio('music_game.wav', dict(
+                BASE_SFX, SfxFlap=('sfx_flap.wav', 80), SfxCoin=('sfx_coin.wav', 60)))
     W = lambda: get('Canvas', 'Sky', 'WorldWidth')
     Hh = lambda: get('Canvas', 'Sky', 'WorldHeight')
     top = lambda: list_select(gget('tops'), lget('i'))
@@ -771,7 +824,8 @@ def buzzy_flight():
              pcall('updateHud'), pcall('hidePanel')),
         event('Canvas', 'Sky', 'TouchDown',
               if_(gget('playing'),
-                  [gset('started', true()), set_('Label', 'TapLabel', 'Visible', false()), gset('vy', num(-8.5))])),
+                  [gset('started', true()), set_('Label', 'TapLabel', 'Visible', false()), gset('vy', num(-8.5)),
+                   sfx('SfxFlap')])),
         event('Clock', 'Frame', 'Timer',
               if_(and_(gget('playing'), gget('started')), [
                   gset('vy', min_(num(12), add(gget('vy'), num(0.55)))),
@@ -782,7 +836,8 @@ def buzzy_flight():
                             set_any('ImageSprite', 'X', bot(), get_any('ImageSprite', 'X', top())),
                             if_(and_(not_(list_select(gget('passed'), lget('i'))),
                                      cmp('LT', add(get_any('ImageSprite', 'X', top()), num(56)), get('ImageSprite', 'Bee', 'X'))),
-                                [list_replace(gget('passed'), lget('i'), true()), gset('score', add(gget('score'), num(1))),
+                                [list_replace(gget('passed'), lget('i'), true()), sfx('SfxCoin'),
+                                 gset('score', add(gget('score'), num(1))),
                                  pcall('updateHud'), if_(cmp('GTE', gget('score'), gget('target')), pcall('winLevel'))]),
                             if_(cmp('LT', get_any('ImageSprite', 'X', top()), num(-60)),
                                 pcall('placePair', lget('i'), add(get_any('ImageSprite', 'X', top()), num(600)), params=['i', 'x']))),
@@ -794,7 +849,9 @@ def buzzy_flight():
         menu_screen(gid, '&HFFFFB300', '&HFF43A047', 'portrait'),
         levels_screen(gid, '&HFFFFB300', 'portrait'),
         ('Game', game_comps, game_blocks, form)],
-        UI_ICONS + ['bg_menu.png', 'bg_game.png', 'bee1.png', 'bee2.png', 'stem_top.png', 'stem_bottom.png'])
+        UI_ICONS + AUDIO_FILES + ['sfx_flap.wav', 'sfx_coin.wav', 'bg_sky.png', 'para_clouds.png',
+                                  'para_mountains.png', 'para_hills.png'] +
+        ['bg_menu.png', 'bee1.png', 'bee2.png', 'stem_top.png', 'stem_bottom.png'])
 
 
 block_kingdom()

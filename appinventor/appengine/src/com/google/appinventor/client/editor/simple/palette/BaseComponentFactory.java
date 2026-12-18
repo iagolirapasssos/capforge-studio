@@ -25,6 +25,7 @@ import com.google.appinventor.client.editor.simple.components.MockCloudDB;
 import com.google.appinventor.client.editor.simple.components.MockComponent;
 import com.google.appinventor.client.editor.simple.components.MockContactPicker;
 import com.google.appinventor.client.editor.simple.components.MockDataFile;
+import com.google.appinventor.client.editor.simple.components.MockParallaxLayer;
 import com.google.appinventor.client.editor.simple.components.MockTileMap;
 import com.google.appinventor.client.editor.simple.components.MockDatePicker;
 import com.google.appinventor.client.editor.simple.components.MockEmailPicker;
@@ -125,6 +126,9 @@ public class BaseComponentFactory implements ComponentFactory {
           getImageFromPath(componentDatabase.getIconName(name), null));
       } else if (name.equals(MockSpreadsheet.TYPE)) {
         return new MockSpreadsheet(editor, name,
+          getImageFromPath(componentDatabase.getIconName(name), null));
+      } else if (name.equals(MockParallaxLayer.TYPE)) {
+        return new MockParallaxLayer(editor, name,
           getImageFromPath(componentDatabase.getIconName(name), null));
       } else if (name.equals(MockTileMap.TYPE)) {
         return new MockTileMap(editor, name,

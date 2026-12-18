@@ -163,6 +163,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   private float cameraY = 0;
   private Sprite followedSprite = null;
   private final List<TileMap> tileMaps = new ArrayList<TileMap>();
+  private final List<ParallaxLayer> parallaxLayers = new ArrayList<ParallaxLayer>();
   
   /**
    * The number of pixels right, left, up, or down, a sequence of drags must
@@ -513,12 +514,20 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       // This will draw the background image and color, if present.
       super.onDraw(canvas0);
 
+      updateCameraFollow();
+      float density = $form().deviceDensity();
+
+      // Parallax backgrounds, far layers (small ScrollFactor) first.
+      boolean animating = false;
+      for (ParallaxLayer layer : parallaxLayers) {
+        layer.drawOn(canvas0, density, cameraX, cameraY, Width(), Height());
+        animating |= layer.isAnimating();
+      }
+
       // Redraw anything that had been directly drawn on the old Canvas,
       // such as lines and circles but not Sprites.
       drawLayers(canvas0);
 
-      updateCameraFollow();
-      float density = $form().deviceDensity();
       boolean moved = cameraX != 0 || cameraY != 0;
       if (moved) {
         canvas0.save();
@@ -536,6 +545,9 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
         canvas0.restore();
       }
       drawn = true;
+      if (animating) {
+        postInvalidateOnAnimation();
+      }
     }
 
     @Override
@@ -1987,6 +1999,28 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
 
   void removeTileMap(TileMap map) {
     tileMaps.remove(map);
+    view.invalidate();
+  }
+
+  void addParallaxLayer(ParallaxLayer layer) {
+    if (!parallaxLayers.contains(layer)) {
+      parallaxLayers.add(layer);
+      sortParallaxLayers();
+    }
+  }
+
+  void removeParallaxLayer(ParallaxLayer layer) {
+    parallaxLayers.remove(layer);
+    view.invalidate();
+  }
+
+  void sortParallaxLayers() {
+    java.util.Collections.sort(parallaxLayers, new java.util.Comparator<ParallaxLayer>() {
+      @Override
+      public int compare(ParallaxLayer a, ParallaxLayer b) {
+        return Double.compare(a.ScrollFactor(), b.ScrollFactor());
+      }
+    });
     view.invalidate();
   }
 

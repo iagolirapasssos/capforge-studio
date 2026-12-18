@@ -252,6 +252,7 @@
 		FDCB8746BBC23C13E2B76B1C /* AppTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E6C2551DA6ADD1A55458A2 /* AppTranslator.swift */; };
 		161074D3EE909E413FFE4DAE /* PhysicsWorld.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C569EF008EB82DDDA7FCF0B /* PhysicsWorld.swift */; };
 		DCA5BC6B566B2D6EE8F770D6 /* TileMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B5AEF9C731D1451AACFB33 /* TileMap.swift */; };
+		073F39A8FC50B9E150123C2D /* ParallaxLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B87724067B101596ED7843A /* ParallaxLayer.swift */; };
 		539D4CD2CB466C900B3ED0A2 /* YouTubePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */; };
 		16892567400E8C385A093277 /* PdfViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B1B3882E173E86E1596557 /* PdfViewer.swift */; };
 		33E947868A01B36295164068 /* CardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A18F05A115EB4FA85C36B83 /* CardView.swift */; };
@@ -701,6 +702,7 @@
 		C0E6C2551DA6ADD1A55458A2 /* AppTranslator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppTranslator.swift; sourceTree = "<group>"; };
 		8C569EF008EB82DDDA7FCF0B /* PhysicsWorld.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhysicsWorld.swift; sourceTree = "<group>"; };
 		A0B5AEF9C731D1451AACFB33 /* TileMap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TileMap.swift; sourceTree = "<group>"; };
+		8B87724067B101596ED7843A /* ParallaxLayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParallaxLayer.swift; sourceTree = "<group>"; };
 		78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = YouTubePlayer.swift; sourceTree = "<group>"; };
 		A4B1B3882E173E86E1596557 /* PdfViewer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PdfViewer.swift; sourceTree = "<group>"; };
 		6A18F05A115EB4FA85C36B83 /* CardView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CardView.swift; sourceTree = "<group>"; };
@@ -1419,6 +1421,7 @@
 				C0E6C2551DA6ADD1A55458A2 /* AppTranslator.swift */,
 				8C569EF008EB82DDDA7FCF0B /* PhysicsWorld.swift */,
 				A0B5AEF9C731D1451AACFB33 /* TileMap.swift */,
+				8B87724067B101596ED7843A /* ParallaxLayer.swift */,
 				78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */,
 				A4B1B3882E173E86E1596557 /* PdfViewer.swift */,
 				6A18F05A115EB4FA85C36B83 /* CardView.swift */,
@@ -2165,6 +2168,7 @@
 				FDCB8746BBC23C13E2B76B1C /* AppTranslator.swift in Sources */,
 				161074D3EE909E413FFE4DAE /* PhysicsWorld.swift in Sources */,
 				DCA5BC6B566B2D6EE8F770D6 /* TileMap.swift in Sources */,
+				073F39A8FC50B9E150123C2D /* ParallaxLayer.swift in Sources */,
 				539D4CD2CB466C900B3ED0A2 /* YouTubePlayer.swift in Sources */,
 				16892567400E8C385A093277 /* PdfViewer.swift in Sources */,
 				33E947868A01B36295164068 /* CardView.swift in Sources */,

@@ -843,4 +843,88 @@ ex('DeadPixelFixer', 'sensors', 'screenshot_monitor',
           set_('Canvas', 'FlashCanvas', 'Visible', false()), set_(V, 'Controls', 'Visible', true()),
           set_('DeviceInfo', 'DeviceInfo1', 'KeepScreenOn', false()),
           set_('DeviceInfo', 'DeviceInfo1', 'HideSystemBars', false()))])
+# 45-47. FirebaseDB: data shared live between every phone that runs the app.
+# Each one needs the user's own Realtime Database: FirebaseURL and ApiKey in FirebaseDB1.
+FB_URL = 'https://your-project-default-rtdb.firebaseio.com/'
+
+
+def firebase(bucket):
+    return C('FirebaseDB', 'FirebaseDB1', FirebaseURL=FB_URL, ProjectBucket=bucket)
+
+
+def fb_setup_help():
+    return [label('SetupLabel', '{{fbSetup}}', Width=FILL, FontSize='12', HasMargins='True'),
+            C('Notifier', 'Notifier1')]
+
+
+def fb_error():
+    return event('FirebaseDB', 'FirebaseDB1', 'FirebaseError',
+                 call('Notifier', 'Notifier1', 'ShowAlert', join(T('fbSetup'), text(' '), lget('message'))))
+
+
+def fb_value(tag, *then):
+    """Runs then for GotValue and DataChanged when the tag matches."""
+    return [event('FirebaseDB', 'FirebaseDB1', ev, if_(eq(lget('tag'), text(tag)), list(then)))
+            for ev in ('GotValue', 'DataChanged')]
+
+
+# 45. Chat room
+ex('FirebaseChat', 'cloud', 'forum',
+   fb_setup_help() + [
+    C('TextBox', 'NameBox', Hint='{{yourName}}', Width=FILL, FontSize='16'),
+    C('ListView', 'Messages', Width=FILL, Height=FILL),
+    C(H, 'SendRow', C('TextBox', 'MessageBox', Hint='{{typeMessage}}', Width=FILL, FontSize='16'),
+      btn('SendButton', 'send'), Width=FILL, AlignVertical='2'),
+    firebase('FirebaseChat')],
+   [event('Form', 'Screen1', 'Initialize',
+          call('FirebaseDB', 'FirebaseDB1', 'GetValue', text('messages'), empty_list())),
+    *fb_value('messages', set_('ListView', 'Messages', 'Elements', lget('value'))),
+    event('Button', 'SendButton', 'Click',
+          if_(not_(is_empty(get('TextBox', 'MessageBox', 'Text'))),
+              [call('FirebaseDB', 'FirebaseDB1', 'AppendValue', text('messages'),
+                    join(get('TextBox', 'NameBox', 'Text'), text(': '), get('TextBox', 'MessageBox', 'Text'))),
+               set_('TextBox', 'MessageBox', 'Text', text(''))])),
+    fb_error()])
+
+# 46. Live poll: every vote shows on every phone at once
+def poll_option(key, tag):
+    return C(H, 'Row' + tag, btn('Vote' + tag, key, Width=FILL),
+             label('Count' + tag, '0', FontSize='22', FontBold='True', Width='60', TextAlignment='1'),
+             Width=FILL, AlignVertical='2')
+
+
+ex('FirebasePoll', 'cloud', 'how_to_vote',
+   fb_setup_help() + [
+    label('QuestionLabel', '{{pollQuestion}}', FontSize='22', FontBold='True', Width=FILL, TextAlignment='1',
+          HasMargins='True'),
+    poll_option('petCat', 'A'), poll_option('petDog', 'B'), poll_option('petBird', 'C'),
+    firebase('FirebasePoll')],
+   [event('Form', 'Screen1', 'Initialize',
+          *[call('FirebaseDB', 'FirebaseDB1', 'GetValue', text(t), num(0)) for t in 'ABC'])] +
+   [b for t in 'ABC' for b in fb_value(t, set_('Label', 'Count' + t, 'Text', lget('value')))] +
+   [event('Button', 'Vote' + t, 'Click',
+          call('FirebaseDB', 'FirebaseDB1', 'StoreValue', text(t),
+               add(get('Label', 'Count' + t, 'Text'), num(1)))) for t in 'ABC'] +
+   [fb_error()])
+
+# 47. Shared shopping list: add on one phone, see it on all of them
+ex('SharedList', 'cloud', 'shopping_cart',
+   fb_setup_help() + [
+    C(H, 'AddRow', C('TextBox', 'ItemBox', Hint='{{newItem}}', Width=FILL, FontSize='16'),
+      btn('AddButton', 'add'), Width=FILL, AlignVertical='2'),
+    label('HintLabel', '{{tapToRemoveShared}}', FontSize='12'),
+    C('ListView', 'ItemList', Width=FILL, Height=FILL),
+    firebase('SharedList')],
+   [gdecl('items', empty_list()),
+    event('Form', 'Screen1', 'Initialize',
+          call('FirebaseDB', 'FirebaseDB1', 'GetValue', text('items'), empty_list())),
+    *fb_value('items', gset('items', lget('value')), set_('ListView', 'ItemList', 'Elements', gget('items'))),
+    event('Button', 'AddButton', 'Click',
+          if_(not_(is_empty(get('TextBox', 'ItemBox', 'Text'))),
+              [call('FirebaseDB', 'FirebaseDB1', 'AppendValue', text('items'), get('TextBox', 'ItemBox', 'Text')),
+               set_('TextBox', 'ItemBox', 'Text', text(''))])),
+    event('ListView', 'ItemList', 'AfterPicking',
+          list_remove(gget('items'), get('ListView', 'ItemList', 'SelectionIndex')),
+          call('FirebaseDB', 'FirebaseDB1', 'StoreValue', text('items'), gget('items'))),
+    fb_error()])
 import games  # noqa: E402,F401  complete multi-screen games

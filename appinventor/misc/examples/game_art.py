@@ -84,6 +84,106 @@ def hills(w, h, sky_top, sky_bottom, far, near, clouds=True):
     return im
 
 
+# ------------------------------------------------------------------ parallax scenery (tiles sideways)
+def cloud_puffs(d, cx, cy, r, alpha=235):
+    for dx, dy, k in ((-1.1, .25, .75), (0, 0, 1), (1.1, .3, .7), (.5, -.35, .7)):
+        rr = r * k
+        d.ellipse((cx + dx * r - rr, cy + dy * r - rr, cx + dx * r + rr, cy + dy * r + rr), fill=(255, 255, 255, alpha))
+
+
+def para_clouds(w, h, seed, rows=(.08, .3), n=5, size=(18, 32), alpha=235, wrap_y=False):
+    """Clouds on a transparent picture whose left and right edges meet (and top and bottom with wrap_y)."""
+    import random
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(seed)
+    for i in range(n):
+        cx = (i + rnd.random() * .6) * w / n
+        cy = h * (rows[0] + rnd.random() * (rows[1] - rows[0]))
+        r = rnd.randint(*size)
+        for ox in (-w, 0, w):
+            for oy in ((-h, 0, h) if wrap_y else (0,)):
+                cloud_puffs(d, cx + ox, cy + oy, r, alpha)
+    return im
+
+
+def para_mountains(w, h, seed, color, dark, snow='#ffffff', base=.72, top=.22):
+    """Jagged peaks with snow caps; the first and last points match so the picture tiles."""
+    import random
+    rnd = random.Random(seed)
+    xs, ys = [0], [h * base * .8]
+    x = 0
+    while x < w - 60:
+        x += rnd.randint(40, 90)
+        ys.append(h * (top + rnd.random() * (base - top)) if len(ys) % 2 else h * (base - rnd.random() * .12))
+        xs.append(x)
+    xs.append(w)
+    ys.append(ys[0])
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = [(0, h)] + list(zip(xs, ys)) + [(w, h)]
+    d.polygon(pts, fill=hexc(color))
+    for i in range(1, len(xs) - 1):
+        if ys[i] < ys[i - 1] and ys[i] < ys[i + 1]:
+            px, py = xs[i], ys[i]
+            # shaded right side of each peak
+            d.polygon([(px, py), (xs[i + 1], ys[i + 1]), (xs[i + 1], h), (px + (xs[i + 1] - px) * .3, h)],
+                      fill=hexc(dark))
+            if snow and py < h * (top + .25):
+                k = .22
+                lx, ly = px + (xs[i - 1] - px) * k, py + (ys[i - 1] - py) * k
+                rx, ry = px + (xs[i + 1] - px) * k, py + (ys[i + 1] - py) * k
+                d.polygon([(px, py), (rx, ry), ((px + rx) / 2, ry - 3), (px, ly + 4), ((px + lx) / 2, ly - 2),
+                           (lx, ly)], fill=hexc(snow))
+    return im
+
+
+def para_hills(w, h, color, dark, base=.8, amp=.1, cycles=(2, 5), trees=None, seed=3):
+    """Rolling hills from sines with whole cycles across the width, so the picture tiles."""
+    import math
+    import random
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    def y_at(x, shift=0):
+        return h * base - h * amp * (.6 * math.sin(2 * math.pi * cycles[0] * x / w + shift)
+                                     + .4 * math.sin(2 * math.pi * cycles[1] * x / w + 1.3 + shift))
+    d.polygon([(0, h)] + [(x, y_at(x)) for x in range(0, w + 1, 4)] + [(w, h)], fill=hexc(color))
+    d.polygon([(0, h)] + [(x, y_at(x, 2.1) + h * .1) for x in range(0, w + 1, 4)] + [(w, h)], fill=hexc(dark))
+    if trees:
+        rnd = random.Random(seed)
+        for _ in range(w // 40):
+            tx = rnd.randrange(8, w - 8)
+            ty = y_at(tx) + 2
+            th = rnd.randint(14, 24)
+            d.rectangle((tx - 1, ty - th * .3, tx + 1, ty + 2), fill=hexc('#5d4037'))
+            d.polygon([(tx, ty - th), (tx - th * .35, ty - th * .3), (tx + th * .35, ty - th * .3)], fill=hexc(trees))
+    return im
+
+
+def para_stars(w, h, seed, n=90):
+    import random
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x, y = rnd.randrange(w), rnd.randrange(h)
+        r = rnd.choice((0, 1, 1, 2))
+        a = rnd.randrange(120, 255)
+        if r == 0:
+            d.point((x, y), fill=(255, 255, 255, a))
+        else:
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, a))
+    return im
+
+
+def scenery(out, g, sky_top, sky_bottom, mount, mount_dark, hill, hill_dark, trees='#2e7d32', w=960, h=270,
+            seed=5):
+    save(gradient(32, h, sky_top, sky_bottom), out, g, 'bg_sky')
+    save(para_clouds(w, h, seed), out, g, 'para_clouds')
+    save(para_mountains(w, h, seed, mount, mount_dark), out, g, 'para_mountains')
+    save(para_hills(w, h, hill, hill_dark, trees=trees, seed=seed), out, g, 'para_hills')
+
+
 # ------------------------------------------------------------------ Block Kingdom (side-scrolling platformer)
 def block_kingdom(out):
     g = 'BlockKingdom'
@@ -156,7 +256,7 @@ def block_kingdom(out):
     }
     for n, rows in tiles.items():
         save(pix(rows, T, 4), out, g, n)
-    save(hills(480, 270, '#64b5f6', '#e3f2fd', '#a5d6a7', '#66bb6a'), out, g, 'bg_game')
+    scenery(out, g, '#42a5f5', '#e3f2fd', '#90a4ae', '#607d8b', '#81c784', '#43a047', seed=5)
     menu = hills(540, 960, '#1e88e5', '#bbdefb', '#81c784', '#43a047')
     menu.alpha_composite(pix(hero['hero_jump'], P, 12), (170, 520))
     save(menu, out, g, 'bg_menu')
@@ -205,14 +305,11 @@ def sky_tower(out):
     }
     for n, rows in tiles.items():
         save(pix(rows, T, 4), out, g, n)
-    bg = gradient(270, 480, '#1a237e', '#7e57c2')
-    d = ImageDraw.Draw(bg)
     import random
     rnd = random.Random(7)
-    for _ in range(70):
-        x, y = rnd.randrange(270), rnd.randrange(480)
-        d.point((x, y), fill=(255, 255, 255, rnd.randrange(120, 255)))
-    save(bg, out, g, 'bg_game')
+    save(gradient(32, 480, '#1a237e', '#7e57c2'), out, g, 'bg_sky')
+    save(para_stars(270, 480, 7), out, g, 'para_stars')
+    save(para_clouds(270, 480, 9, rows=(0, 1), n=4, size=(14, 24), alpha=110, wrap_y=True), out, g, 'para_clouds')
     menu = gradient(540, 960, '#1a237e', '#ba68c8')
     d = ImageDraw.Draw(menu)
     for _ in range(140):
@@ -300,7 +397,7 @@ def castle_catapult(out):
     Gd = {'g': hexc('#7cb342'), 'G': hexc('#558b2f'), 'd': hexc('#8d6e63'), 'D': hexc('#6d4c41')}
     save(pix(['gggggggggggggggg', 'gGgggGgggGgggGgg', 'GdGGdGGGdGGGdGGd', 'dddddddddddddddd', 'ddDdddddDddddddd',
               'dddddddddddddDdd', 'dDddddDddddddddd', 'dddddddddddddddd'], Gd, 4), out, g, 'ground')
-    save(hills(480, 270, '#ffb74d', '#fff3e0', '#bcaaa4', '#8d6e63', clouds=True), out, g, 'bg_game')
+    scenery(out, g, '#ffb74d', '#fff3e0', '#a1887f', '#795548', '#c5e1a5', '#9ccc65', trees='#558b2f', seed=11)
     menu = hills(540, 960, '#ff7043', '#ffe0b2', '#a1887f', '#6d4c41')
     save(menu, out, g, 'bg_menu')
 
@@ -347,7 +444,7 @@ def buzzy_flight(out):
         db.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=hexc('#ab47bc'))
     db.ellipse((18, 10, 46, 38), fill=hexc('#ffee58'))
     save(bot, out, g, 'stem_bottom')
-    save(hills(270, 480, '#4fc3f7', '#e1f5fe', '#aed581', '#7cb342'), out, g, 'bg_game')
+    scenery(out, g, '#4fc3f7', '#e1f5fe', '#b0bec5', '#78909c', '#aed581', '#7cb342', w=540, h=480, seed=21)
     menu = hills(540, 960, '#29b6f6', '#fff9c4', '#c5e1a5', '#8bc34a')
     menu.alpha_composite(pix(bee['bee1'], B, 14), (158, 330))
     save(menu, out, g, 'bg_menu')

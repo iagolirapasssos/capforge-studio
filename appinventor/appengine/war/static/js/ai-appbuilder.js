@@ -19,6 +19,9 @@
   var catalog = null;
   var loading = null;
   var forced = '';
+  // Extensions (.aix) the user added in the dialog. Each one is
+  // {file, files: {path in the .aix: Uint8Array}, comps: {name: catalog entry}}.
+  var exts = [];
 
   // ---------------------------------------------------------------- i18n
   var S = {
@@ -36,7 +39,8 @@
       build: 'Create app', building: 'Creating the app...',
       empty: 'Describe the app first.', noJson: 'Paste the JSON first.',
       badJson: 'This is not valid JSON:', done: 'App created.', warnings: 'Notes:',
-      error: 'Could not create the app:', close: 'Close', loadFail: 'Could not load the component list:'
+      error: 'Could not create the app:', close: 'Close', loadFail: 'Could not load the component list:',
+      extTitle: 'Extensions (optional)', extHint: 'Add .aix files so the AI can use them. They are put in the new project.', extAdd: 'Add .aix', extRemove: 'Remove', extBad: 'Not a valid extension:', extMissing: 'not a built-in component. Add its .aix file under Extensions and create the app again.'
     },
     pt_BR: {
       title: 'Criar app com IA', menu: 'Criar app com IA',
@@ -52,7 +56,8 @@
       build: 'Criar app', building: 'Criando o app...',
       empty: 'Descreva o app primeiro.', noJson: 'Cole o JSON primeiro.',
       badJson: 'Este JSON não é válido:', done: 'App criado.', warnings: 'Observações:',
-      error: 'Não foi possível criar o app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:'
+      error: 'Não foi possível criar o app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:',
+      extTitle: 'Extensões (opcional)', extHint: 'Adicione arquivos .aix para a IA poder usá-los. Eles vão junto no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o arquivo .aix dele em Extensões e crie o app de novo.'
     },
     pt: {
       title: 'Criar app com IA', menu: 'Criar app com IA',
@@ -68,7 +73,8 @@
       build: 'Criar app', building: 'A criar a app...',
       empty: 'Descreva a app primeiro.', noJson: 'Cole o JSON primeiro.',
       badJson: 'Este JSON não é válido:', done: 'App criada.', warnings: 'Observações:',
-      error: 'Não foi possível criar a app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:'
+      error: 'Não foi possível criar a app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:',
+      extTitle: 'Extensões (opcional)', extHint: 'Adicione ficheiros .aix para a IA os poder usar. Vão no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o ficheiro .aix em Extensões e crie a app de novo.'
     },
     es: {
       title: 'Crear app con IA', menu: 'Crear app con IA',
@@ -84,7 +90,8 @@
       build: 'Crear app', building: 'Creando la app...',
       empty: 'Primero describe la app.', noJson: 'Primero pega el JSON.',
       badJson: 'Este JSON no es válido:', done: 'App creada.', warnings: 'Notas:',
-      error: 'No se pudo crear la app:', close: 'Cerrar', loadFail: 'No se pudo cargar la lista de componentes:'
+      error: 'No se pudo crear la app:', close: 'Cerrar', loadFail: 'No se pudo cargar la lista de componentes:',
+      extTitle: 'Extensiones (opcional)', extHint: 'Añade archivos .aix para que la IA pueda usarlos. Se incluyen en el nuevo proyecto.', extAdd: 'Añadir .aix', extRemove: 'Quitar', extBad: 'Extensión no válida:', extMissing: 'no es un componente integrado. Añade su archivo .aix en Extensiones y vuelve a crear la app.'
     },
     ca: {
       title: 'Crea una app amb IA', menu: 'Crea una app amb IA',
@@ -100,7 +107,8 @@
       build: 'Crea l\'app', building: 'S\'està creant l\'app...',
       empty: 'Primer descriu l\'app.', noJson: 'Primer enganxa el JSON.',
       badJson: 'Aquest JSON no és vàlid:', done: 'App creada.', warnings: 'Notes:',
-      error: 'No s\'ha pogut crear l\'app:', close: 'Tanca', loadFail: 'No s\'ha pogut carregar la llista de components:'
+      error: 'No s\'ha pogut crear l\'app:', close: 'Tanca', loadFail: 'No s\'ha pogut carregar la llista de components:',
+      extTitle: 'Extensions (opcional)', extHint: 'Afegeix fitxers .aix perquè la IA els pugui fer servir. S\'inclouen al projecte nou.', extAdd: 'Afegeix .aix', extRemove: 'Treu', extBad: 'Extensió no vàlida:', extMissing: 'no és un component integrat. Afegeix el seu fitxer .aix a Extensions i torna a crear l\'app.'
     },
     de: {
       title: 'App mit KI erstellen', menu: 'App mit KI erstellen',
@@ -116,7 +124,8 @@
       build: 'App erstellen', building: 'App wird erstellt...',
       empty: 'Beschreibe zuerst die App.', noJson: 'Füge zuerst das JSON ein.',
       badJson: 'Dieses JSON ist ungültig:', done: 'App erstellt.', warnings: 'Hinweise:',
-      error: 'Die App konnte nicht erstellt werden:', close: 'Schließen', loadFail: 'Die Komponentenliste konnte nicht geladen werden:'
+      error: 'Die App konnte nicht erstellt werden:', close: 'Schließen', loadFail: 'Die Komponentenliste konnte nicht geladen werden:',
+      extTitle: 'Erweiterungen (optional)', extHint: 'Füge .aix-Dateien hinzu, damit die KI sie nutzen kann. Sie kommen ins neue Projekt.', extAdd: '.aix hinzufügen', extRemove: 'Entfernen', extBad: 'Keine gültige Erweiterung:', extMissing: 'ist keine eingebaute Komponente. Füge ihre .aix-Datei unter Erweiterungen hinzu und erstelle die App erneut.'
     },
     fr: {
       title: 'Créer une app avec l\'IA', menu: 'Créer une app avec l\'IA',
@@ -132,7 +141,8 @@
       build: 'Créer l\'app', building: 'Création de l\'app...',
       empty: 'Décrivez d\'abord l\'app.', noJson: 'Collez d\'abord le JSON.',
       badJson: 'Ce JSON n\'est pas valide :', done: 'App créée.', warnings: 'Remarques :',
-      error: 'Impossible de créer l\'app :', close: 'Fermer', loadFail: 'Impossible de charger la liste des composants :'
+      error: 'Impossible de créer l\'app :', close: 'Fermer', loadFail: 'Impossible de charger la liste des composants :',
+      extTitle: 'Extensions (facultatif)', extHint: 'Ajoutez des fichiers .aix pour que l\'IA puisse les utiliser. Ils sont ajoutés au nouveau projet.', extAdd: 'Ajouter un .aix', extRemove: 'Retirer', extBad: 'Extension non valide :', extMissing: 'n\'est pas un composant intégré. Ajoutez son fichier .aix dans Extensions et recréez l\'app.'
     },
     hu: {
       title: 'Alkalmazás készítése MI-vel', menu: 'Alkalmazás készítése MI-vel',
@@ -148,7 +158,8 @@
       build: 'Alkalmazás létrehozása', building: 'Az alkalmazás készül...',
       empty: 'Előbb írd le az alkalmazást.', noJson: 'Előbb illeszd be a JSON-t.',
       badJson: 'Ez a JSON nem érvényes:', done: 'Az alkalmazás elkészült.', warnings: 'Megjegyzések:',
-      error: 'Nem sikerült létrehozni az alkalmazást:', close: 'Bezárás', loadFail: 'Nem sikerült betölteni a komponenslistát:'
+      error: 'Nem sikerült létrehozni az alkalmazást:', close: 'Bezárás', loadFail: 'Nem sikerült betölteni a komponenslistát:',
+      extTitle: 'Bővítmények (nem kötelező)', extHint: 'Adj hozzá .aix fájlokat, hogy az MI használhassa őket. Az új projektbe kerülnek.', extAdd: '.aix hozzáadása', extRemove: 'Eltávolítás', extBad: 'Érvénytelen bővítmény:', extMissing: 'nem beépített komponens. Add hozzá a .aix fájlját a Bővítményeknél, és hozd létre újra az alkalmazást.'
     },
     hy: {
       title: 'Ստեղծել հավելված ԱԲ-ով', menu: 'Ստեղծել հավելված ԱԲ-ով',
@@ -164,7 +175,8 @@
       build: 'Ստեղծել հավելվածը', building: 'Հավելվածը ստեղծվում է...',
       empty: 'Նախ նկարագրեք հավելվածը։', noJson: 'Նախ տեղադրեք JSON-ը։',
       badJson: 'Այս JSON-ը վավեր չէ՝', done: 'Հավելվածը ստեղծված է։', warnings: 'Նշումներ՝',
-      error: 'Չհաջողվեց ստեղծել հավելվածը՝', close: 'Փակել', loadFail: 'Չհաջողվեց բեռնել բաղադրիչների ցուցակը՝'
+      error: 'Չհաջողվեց ստեղծել հավելվածը՝', close: 'Փակել', loadFail: 'Չհաջողվեց բեռնել բաղադրիչների ցուցակը՝',
+      extTitle: 'Ընդլայնումներ (ըստ ցանկության)', extHint: 'Ավելացրեք .aix ֆայլեր, որպեսզի ԱԲ-ն կարողանա օգտագործել դրանք։ Դրանք կավելացվեն նոր նախագծին։', extAdd: 'Ավելացնել .aix', extRemove: 'Հեռացնել', extBad: 'Անվավեր ընդլայնում՝', extMissing: 'ներկառուցված բաղադրիչ չէ։ Ավելացրեք դրա .aix ֆայլը Ընդլայնումներում և նորից ստեղծեք հավելվածը։'
     },
     it: {
       title: 'Crea un\'app con l\'IA', menu: 'Crea un\'app con l\'IA',
@@ -180,7 +192,8 @@
       build: 'Crea l\'app', building: 'Creazione dell\'app...',
       empty: 'Prima descrivi l\'app.', noJson: 'Prima incolla il JSON.',
       badJson: 'Questo JSON non è valido:', done: 'App creata.', warnings: 'Note:',
-      error: 'Impossibile creare l\'app:', close: 'Chiudi', loadFail: 'Impossibile caricare l\'elenco dei componenti:'
+      error: 'Impossibile creare l\'app:', close: 'Chiudi', loadFail: 'Impossibile caricare l\'elenco dei componenti:',
+      extTitle: 'Estensioni (facoltative)', extHint: 'Aggiungi file .aix perché l\'IA possa usarli. Vengono inclusi nel nuovo progetto.', extAdd: 'Aggiungi .aix', extRemove: 'Rimuovi', extBad: 'Estensione non valida:', extMissing: 'non è un componente integrato. Aggiungi il suo file .aix in Estensioni e crea di nuovo l\'app.'
     },
     ja: {
       title: 'AIでアプリを作成', menu: 'AIでアプリを作成',
@@ -196,7 +209,8 @@
       build: 'アプリを作成', building: 'アプリを作成中...',
       empty: '先にアプリを説明してください。', noJson: '先にJSONを貼り付けてください。',
       badJson: 'このJSONは正しくありません:', done: 'アプリを作成しました。', warnings: '注意:',
-      error: 'アプリを作成できませんでした:', close: '閉じる', loadFail: 'コンポーネント一覧を読み込めませんでした:'
+      error: 'アプリを作成できませんでした:', close: '閉じる', loadFail: 'コンポーネント一覧を読み込めませんでした:',
+      extTitle: '拡張機能 (任意)', extHint: 'AI が使えるように .aix ファイルを追加します。新しいプロジェクトに含まれます。', extAdd: '.aix を追加', extRemove: '削除', extBad: '無効な拡張機能です:', extMissing: 'は組み込みコンポーネントではありません。拡張機能に .aix ファイルを追加して、もう一度アプリを作成してください。'
     },
     ko: {
       title: 'AI로 앱 만들기', menu: 'AI로 앱 만들기',
@@ -212,7 +226,8 @@
       build: '앱 만들기', building: '앱을 만드는 중...',
       empty: '먼저 앱을 설명하세요.', noJson: '먼저 JSON을 붙여 넣으세요.',
       badJson: '올바른 JSON이 아닙니다:', done: '앱을 만들었습니다.', warnings: '참고:',
-      error: '앱을 만들지 못했습니다:', close: '닫기', loadFail: '구성 요소 목록을 불러오지 못했습니다:'
+      error: '앱을 만들지 못했습니다:', close: '닫기', loadFail: '구성 요소 목록을 불러오지 못했습니다:',
+      extTitle: '확장 기능 (선택)', extHint: 'AI가 사용할 수 있도록 .aix 파일을 추가하세요. 새 프로젝트에 포함됩니다.', extAdd: '.aix 추가', extRemove: '제거', extBad: '올바른 확장 기능이 아닙니다:', extMissing: '은(는) 기본 구성 요소가 아닙니다. 확장 기능에 .aix 파일을 추가하고 앱을 다시 만드세요.'
     },
     lt: {
       title: 'Kurti programėlę su DI', menu: 'Kurti programėlę su DI',
@@ -228,7 +243,8 @@
       build: 'Kurti programėlę', building: 'Kuriama programėlė...',
       empty: 'Pirmiausia aprašykite programėlę.', noJson: 'Pirmiausia įklijuokite JSON.',
       badJson: 'Šis JSON netinkamas:', done: 'Programėlė sukurta.', warnings: 'Pastabos:',
-      error: 'Nepavyko sukurti programėlės:', close: 'Uždaryti', loadFail: 'Nepavyko įkelti komponentų sąrašo:'
+      error: 'Nepavyko sukurti programėlės:', close: 'Uždaryti', loadFail: 'Nepavyko įkelti komponentų sąrašo:',
+      extTitle: 'Plėtiniai (nebūtina)', extHint: 'Pridėkite .aix failus, kad DI galėtų juos naudoti. Jie įtraukiami į naują projektą.', extAdd: 'Pridėti .aix', extRemove: 'Pašalinti', extBad: 'Netinkamas plėtinys:', extMissing: 'nėra integruotas komponentas. Pridėkite jo .aix failą skiltyje Plėtiniai ir sukurkite programėlę iš naujo.'
     },
     nl: {
       title: 'App maken met AI', menu: 'App maken met AI',
@@ -244,7 +260,8 @@
       build: 'App maken', building: 'App wordt gemaakt...',
       empty: 'Beschrijf eerst de app.', noJson: 'Plak eerst de JSON.',
       badJson: 'Deze JSON is ongeldig:', done: 'App gemaakt.', warnings: 'Opmerkingen:',
-      error: 'De app kon niet worden gemaakt:', close: 'Sluiten', loadFail: 'De componentenlijst kon niet worden geladen:'
+      error: 'De app kon niet worden gemaakt:', close: 'Sluiten', loadFail: 'De componentenlijst kon niet worden geladen:',
+      extTitle: 'Extensies (optioneel)', extHint: 'Voeg .aix-bestanden toe zodat de AI ze kan gebruiken. Ze gaan mee in het nieuwe project.', extAdd: '.aix toevoegen', extRemove: 'Verwijderen', extBad: 'Geen geldige extensie:', extMissing: 'is geen ingebouwde component. Voeg het .aix-bestand toe bij Extensies en maak de app opnieuw.'
     },
     pl: {
       title: 'Utwórz aplikację z AI', menu: 'Utwórz aplikację z AI',
@@ -260,7 +277,8 @@
       build: 'Utwórz aplikację', building: 'Tworzenie aplikacji...',
       empty: 'Najpierw opisz aplikację.', noJson: 'Najpierw wklej JSON.',
       badJson: 'Ten JSON jest nieprawidłowy:', done: 'Aplikacja utworzona.', warnings: 'Uwagi:',
-      error: 'Nie udało się utworzyć aplikacji:', close: 'Zamknij', loadFail: 'Nie udało się wczytać listy komponentów:'
+      error: 'Nie udało się utworzyć aplikacji:', close: 'Zamknij', loadFail: 'Nie udało się wczytać listy komponentów:',
+      extTitle: 'Rozszerzenia (opcjonalnie)', extHint: 'Dodaj pliki .aix, aby AI mogła ich używać. Trafią do nowego projektu.', extAdd: 'Dodaj .aix', extRemove: 'Usuń', extBad: 'Nieprawidłowe rozszerzenie:', extMissing: 'nie jest wbudowanym komponentem. Dodaj jego plik .aix w sekcji Rozszerzenia i utwórz aplikację ponownie.'
     },
     ru: {
       title: 'Создать приложение с ИИ', menu: 'Создать приложение с ИИ',
@@ -276,7 +294,8 @@
       build: 'Создать приложение', building: 'Создание приложения...',
       empty: 'Сначала опишите приложение.', noJson: 'Сначала вставьте JSON.',
       badJson: 'Этот JSON неверный:', done: 'Приложение создано.', warnings: 'Замечания:',
-      error: 'Не удалось создать приложение:', close: 'Закрыть', loadFail: 'Не удалось загрузить список компонентов:'
+      error: 'Не удалось создать приложение:', close: 'Закрыть', loadFail: 'Не удалось загрузить список компонентов:',
+      extTitle: 'Расширения (необязательно)', extHint: 'Добавьте файлы .aix, чтобы ИИ мог их использовать. Они попадут в новый проект.', extAdd: 'Добавить .aix', extRemove: 'Убрать', extBad: 'Недопустимое расширение:', extMissing: 'не встроенный компонент. Добавьте его файл .aix в разделе «Расширения» и создайте приложение снова.'
     },
     sv: {
       title: 'Skapa app med AI', menu: 'Skapa app med AI',
@@ -292,7 +311,8 @@
       build: 'Skapa appen', building: 'Skapar appen...',
       empty: 'Beskriv appen först.', noJson: 'Klistra in JSON först.',
       badJson: 'Denna JSON är ogiltig:', done: 'Appen är skapad.', warnings: 'Anmärkningar:',
-      error: 'Det gick inte att skapa appen:', close: 'Stäng', loadFail: 'Det gick inte att läsa in komponentlistan:'
+      error: 'Det gick inte att skapa appen:', close: 'Stäng', loadFail: 'Det gick inte att läsa in komponentlistan:',
+      extTitle: 'Tillägg (valfritt)', extHint: 'Lägg till .aix-filer så att AI:n kan använda dem. De följer med i det nya projektet.', extAdd: 'Lägg till .aix', extRemove: 'Ta bort', extBad: 'Inte ett giltigt tillägg:', extMissing: 'är ingen inbyggd komponent. Lägg till dess .aix-fil under Tillägg och skapa appen igen.'
     },
     tr: {
       title: 'Yapay zekâ ile uygulama oluştur', menu: 'Yapay zekâ ile uygulama oluştur',
@@ -308,7 +328,8 @@
       build: 'Uygulamayı oluştur', building: 'Uygulama oluşturuluyor...',
       empty: 'Önce uygulamayı anlatın.', noJson: 'Önce JSON\'u yapıştırın.',
       badJson: 'Bu JSON geçerli değil:', done: 'Uygulama oluşturuldu.', warnings: 'Notlar:',
-      error: 'Uygulama oluşturulamadı:', close: 'Kapat', loadFail: 'Bileşen listesi yüklenemedi:'
+      error: 'Uygulama oluşturulamadı:', close: 'Kapat', loadFail: 'Bileşen listesi yüklenemedi:',
+      extTitle: 'Uzantılar (isteğe bağlı)', extHint: 'Yapay zekânın kullanabilmesi için .aix dosyaları ekleyin. Yeni projeye eklenirler.', extAdd: '.aix ekle', extRemove: 'Kaldır', extBad: 'Geçerli bir uzantı değil:', extMissing: 'yerleşik bir bileşen değil. .aix dosyasını Uzantılar bölümüne ekleyip uygulamayı yeniden oluşturun.'
     },
     uk: {
       title: 'Створити застосунок з ШІ', menu: 'Створити застосунок з ШІ',
@@ -324,7 +345,8 @@
       build: 'Створити застосунок', building: 'Створення застосунку...',
       empty: 'Спершу опишіть застосунок.', noJson: 'Спершу вставте JSON.',
       badJson: 'Цей JSON недійсний:', done: 'Застосунок створено.', warnings: 'Зауваги:',
-      error: 'Не вдалося створити застосунок:', close: 'Закрити', loadFail: 'Не вдалося завантажити список компонентів:'
+      error: 'Не вдалося створити застосунок:', close: 'Закрити', loadFail: 'Не вдалося завантажити список компонентів:',
+      extTitle: 'Розширення (необов\'язково)', extHint: 'Додайте файли .aix, щоб ШІ міг їх використовувати. Вони потраплять у новий проєкт.', extAdd: 'Додати .aix', extRemove: 'Прибрати', extBad: 'Недійсне розширення:', extMissing: 'не вбудований компонент. Додайте його файл .aix у розділі «Розширення» і створіть застосунок знову.'
     },
     zh_CN: {
       title: '用 AI 创建应用', menu: '用 AI 创建应用',
@@ -340,7 +362,8 @@
       build: '创建应用', building: '正在创建应用...',
       empty: '请先描述应用。', noJson: '请先粘贴 JSON。',
       badJson: '这个 JSON 无效：', done: '应用已创建。', warnings: '说明：',
-      error: '无法创建应用：', close: '关闭', loadFail: '无法加载组件列表：'
+      error: '无法创建应用：', close: '关闭', loadFail: '无法加载组件列表：',
+      extTitle: '扩展（可选）', extHint: '添加 .aix 文件，让 AI 可以使用它们。它们会放入新项目。', extAdd: '添加 .aix', extRemove: '移除', extBad: '不是有效的扩展：', extMissing: '不是内置组件。请在“扩展”中添加它的 .aix 文件，然后重新创建应用。'
     },
     zh_TW: {
       title: '用 AI 建立應用程式', menu: '用 AI 建立應用程式',
@@ -356,7 +379,8 @@
       build: '建立應用程式', building: '正在建立應用程式...',
       empty: '請先描述應用程式。', noJson: '請先貼上 JSON。',
       badJson: '這個 JSON 無效：', done: '應用程式已建立。', warnings: '說明：',
-      error: '無法建立應用程式：', close: '關閉', loadFail: '無法載入元件清單：'
+      error: '無法建立應用程式：', close: '關閉', loadFail: '無法載入元件清單：',
+      extTitle: '擴充功能（選用）', extHint: '新增 .aix 檔案，讓 AI 可以使用。它們會放入新專案。', extAdd: '新增 .aix', extRemove: '移除', extBad: '不是有效的擴充功能：', extMissing: '不是內建元件。請在「擴充功能」中新增它的 .aix 檔案，然後重新建立應用程式。'
     }
   };
 
@@ -383,6 +407,75 @@
         .then(function(d) { catalog = d; return d; }, function(e) { loading = null; throw e; });
     }
     return loading;
+  }
+
+  // ---------------------------------------------------------------- extensions
+  // Same shape as misc/appbuilder/catalog.py makes for the built-in components.
+  function entryFromDescriptor(c) {
+    var rw = {'read-write': 'rw', 'read-only': 'r', 'write-only': 'w', 'invisible': 'i'};
+    var e = {v: parseInt(c.version, 10) || 1, nv: String(c.nonVisible) === 'true', cat: 'EXTENSION', ext: true,
+      p: {}, b: {}, e: {}, m: {}, fq: c.type};
+    (c.properties || []).forEach(function(p) {
+      e.p[p.name] = [p.editorType || 'string', p.defaultValue || ''].concat(p.editorArgs && p.editorArgs.length ? [p.editorArgs] : []);
+    });
+    (c.blockProperties || []).forEach(function(p) {
+      if (String(p.deprecated) === 'true') return;
+      e.b[p.name] = [p.type || 'any', rw[p.rw] || p.rw || 'rw'];
+    });
+    (c.events || []).forEach(function(v) {
+      if (String(v.deprecated) === 'true') return;
+      e.e[v.name] = (v.params || []).map(function(q) { return q.name; });
+    });
+    (c.methods || []).forEach(function(m) {
+      if (String(m.deprecated) === 'true') return;
+      e.m[m.name] = [(m.params || []).map(function(q) { return q.name; }), m.returnType || ''];
+    });
+    return e;
+  }
+
+  // Reads an .aix (a zip) the way the editor imports one: the files go under
+  // assets/external_comps/, with the old component.json names upgraded.
+  function readAix(file) {
+    return file.arrayBuffer().then(function(buf) {
+      return global.JSZip.loadAsync(buf);
+    }).then(function(zip) {
+      var names = [];
+      zip.forEach(function(n, entry) { if (!entry.dir) names.push(n); });
+      return Promise.all(names.map(function(n) { return zip.file(n).async('uint8array'); })).then(function(datas) {
+        var files = {}, comps = {}, found = false;
+        names.forEach(function(n, i) {
+          var base = n.substring(n.lastIndexOf('/') + 1);
+          var path = n;
+          if (base === 'component.json') path = n.slice(0, -base.length) + 'components.json';
+          if (base === 'component_build_info.json') path = n.slice(0, -base.length) + 'component_build_infos.json';
+          if (files[path] && path !== n) return;   // the new name wins over the old one
+          files[path] = datas[i];
+          if (base === 'components.json' || base === 'component.json') {
+            var text = new TextDecoder().decode(datas[i]).trim();
+            var list = JSON.parse(text);
+            if (!Array.isArray(list)) list = [list];
+            if (base === 'component.json') files[path] = new TextEncoder().encode(JSON.stringify(list));
+            list.forEach(function(c) {
+              if (!c || !c.name || !c.type) return;
+              comps[c.name] = entryFromDescriptor(c);
+              found = true;
+            });
+          }
+        });
+        if (!found) throw new Error(file.name);
+        return {file: file.name, files: files, comps: comps};
+      });
+    });
+  }
+
+  function activeCatalog() {
+    if (!exts.length) return catalog;
+    var all = {};
+    Object.keys(catalog).forEach(function(k) { all[k] = catalog[k]; });
+    exts.forEach(function(x) {
+      Object.keys(x.comps).forEach(function(k) { if (!catalog[k]) all[k] = x.comps[k]; });
+    });
+    return all;
   }
 
   // ---------------------------------------------------------------- prompt
@@ -417,7 +510,7 @@
         var r = c.m[m][1];
         return m + '(' + c.m[m][0].join(', ') + ')' + (r ? ' -> ' + r : '');
       });
-      var parts = [name + (name === 'Form' ? ' (the screen itself)' : c.nv ? ' [non-visible]' : '')];
+      var parts = [name + (name === 'Form' ? ' (the screen itself)' : '') + (c.ext ? ' [extension]' : '') + (c.nv ? ' [non-visible]' : '')];
       if (props.length) parts.push('  designer: ' + props.join(', '));
       if (blockOnly.length) parts.push('  block-only properties: ' + blockOnly.join(', '));
       if (ev.length) parts.push('  events: ' + ev.join('; '));
@@ -434,6 +527,8 @@
     '- Write every text the user sees (titles, labels, buttons, messages) in the same language as the description.',
     '- Never use emojis anywhere. Use clear words instead.',
     '- Use only components, properties, events and methods from the CATALOG below, with their exact names.',
+    '- Components marked [extension] come from extensions the user added; use them like any other component when they help.',
+    '- For games use a Canvas (camera: WorldWidth, WorldHeight, FollowSprite, CenterCameraOn), ImageSprite (Costumes, CostumeInterval, FlipHorizontal), TileMap (tile levels drawn on the Canvas), and a Clock for the game loop.',
     '- Component names must be unique in each screen and start with a letter (letters, digits and _ only).',
     '- Make it look modern: arrangements with padding-like spacing (use empty Labels or arrangement sizes), consistent colors from the theme, rounded buttons, readable font sizes (14 to 22).',
     '- No image files or sounds can be added; build the look with colors, arrangements and text.',
@@ -516,7 +611,7 @@
   ].join('\n');
 
   function buildPrompt(desc, cat) {
-    return 'APP DESCRIPTION\n' + desc.trim() + '\n\n' + SPEC + '\n' + catalogText(cat) +
+    return 'APP DESCRIPTION\n' + desc.trim() + '\n\n' + SPEC + '\n' + catalogText(cat || activeCatalog()) +
       '\n\nAnswer only with the JSON for the app in the APP DESCRIPTION.';
   }
 
@@ -640,7 +735,7 @@
 
   // Convert one screen. Returns {scm, bky}.
   function convertScreen(app, scr, idx, warn, screenNames) {
-    var cat = catalog;
+    var cat = activeCatalog();
     var sname = idx === 0 ? 'Screen1' : safeName(scr.name, 'Screen' + (idx + 1));
     var types = {};   // component name -> type
     types[sname] = 'Form';
@@ -652,7 +747,12 @@
       if (!c || typeof c !== 'object') return null;
       var type = c.type || c.$Type;
       if (type === 'Screen' || type === 'Form') return null;
-      if (!cat[type]) { warn(sname + ': ' + type + ' ?'); return null; }
+      if (!cat[type]) {
+        // Maybe the AI used an extension's full class name.
+        var short = String(type || '').split('.').pop();
+        if (cat[short]) type = short;
+        else { warn(sname + ': ' + type + ' ' + t('extMissing')); return null; }
+      }
       var base = safeName(c.name, type);
       var name = base, n = 1;
       while (used[name]) name = base + (++n);
@@ -716,7 +816,7 @@
 
   // ---------------------------------------------------------------- blocks
   function blocksXml(items, sname, types, warn, screenNames) {
-    var cat = catalog;
+    var cat = activeCatalog();
     var seq = 0;
     var globals = {};
     var procs = {};
@@ -1061,6 +1161,9 @@
       zip.file(dir + s.name + '.bky', s.bky);
     });
     zip.folder('assets');
+    exts.forEach(function(x) {
+      Object.keys(x.files).forEach(function(n) { zip.file('assets/external_comps/' + n, x.files[n]); });
+    });
     return zip.generateAsync({type: 'blob'}).then(function(blob) {
       return new File([blob], p.name + '.aia', {type: 'application/zip'});
     });
@@ -1104,7 +1207,15 @@
       '.cf-ab-st.err{color:#dc2626}',
       '.cf-ab-st.ok{color:#15803d}',
       '.cf-ab.dark .cf-ab-st.ok{color:#4ade80}',
-      '.cf-ab.dark .cf-ab-st.err{color:#f87171}'
+      '.cf-ab.dark .cf-ab-st.err{color:#f87171}',
+      '.cf-ab-btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--bd)}',
+      '.cf-ab-btn.sec:hover{background:var(--bd)}',
+      '.cf-ab-chips{display:flex;flex-wrap:wrap;gap:8px}',
+      '.cf-ab-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 10px;font-size:13px}',
+      '.cf-ab-chip .cf-ab-ms{font-size:18px;color:#4f46e5}',
+      '.cf-ab-chip-x{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:2px;border-radius:50%;display:inline-flex}',
+      '.cf-ab-chip-x:hover{background:var(--bd)}',
+      '.cf-ab-chip-x .cf-ab-ms{font-size:16px;color:inherit}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -1166,6 +1277,47 @@
     try { desc.value = localStorage.getItem('capforge.appbuilder.desc') || ''; } catch (e) {}
     desc.oninput = function() { try { localStorage.setItem('capforge.appbuilder.desc', desc.value); } catch (e) {} };
     body.appendChild(desc);
+    body.appendChild(el('h3', null, t('extTitle')));
+    body.appendChild(el('p', 'h', t('extHint')));
+    var extRow = el('div', 'cf-ab-row cf-ab-exts');
+    var extInput = el('input'); extInput.type = 'file'; extInput.accept = '.aix'; extInput.multiple = true; extInput.hidden = true;
+    var extBtn = el('button', 'cf-ab-btn sec'); extBtn.type = 'button';
+    extBtn.appendChild(icon('extension')); extBtn.appendChild(document.createTextNode(t('extAdd')));
+    extBtn.onclick = function() { extInput.click(); };
+    var extList = el('div', 'cf-ab-chips');
+    var extSt = el('div', 'cf-ab-st'); extSt.setAttribute('role', 'status');
+    function drawExts() {
+      extList.textContent = '';
+      exts.forEach(function(x, i) {
+        var chip = el('span', 'cf-ab-chip');
+        chip.appendChild(icon('extension'));
+        chip.appendChild(document.createTextNode(x.file + ' (' + Object.keys(x.comps).join(', ') + ')'));
+        var rm = el('button', 'cf-ab-chip-x'); rm.type = 'button'; rm.setAttribute('aria-label', t('extRemove') + ' ' + x.file);
+        rm.appendChild(icon('close'));
+        rm.onclick = function() { exts.splice(i, 1); drawExts(); };
+        chip.appendChild(rm);
+        extList.appendChild(chip);
+      });
+    }
+    extInput.onchange = function() {
+      var list = Array.prototype.slice.call(extInput.files || []);
+      extInput.value = '';
+      extSt.className = 'cf-ab-st'; extSt.textContent = '';
+      Promise.all(list.map(function(f) {
+        return readAix(f).then(function(x) {
+          exts = exts.filter(function(o) { return o.file !== x.file; });
+          exts.push(x);
+        }, function() {
+          extSt.textContent = t('extBad') + ' ' + f.name; extSt.className = 'cf-ab-st err';
+        });
+      })).then(drawExts);
+    };
+    drawExts();
+    extRow.appendChild(extBtn); extRow.appendChild(extInput);
+    body.appendChild(extRow);
+    body.appendChild(extList);
+    body.appendChild(extSt);
+
     var row1 = el('div', 'cf-ab-row');
     var copyBtn = el('button', 'cf-ab-btn'); copyBtn.type = 'button';
     copyBtn.appendChild(icon('content_copy')); copyBtn.appendChild(document.createTextNode(t('copy')));
@@ -1193,7 +1345,7 @@
 
     function prompt() {
       if (!desc.value.trim()) return null;
-      return buildPrompt(desc.value, catalog);
+      return buildPrompt(desc.value, activeCatalog());
     }
     copyBtn.onclick = function() {
       var p = prompt();
@@ -1257,11 +1409,20 @@
       load().then(render, function(e) { alert(t('loadFail') + ' ' + (e && e.message || e)); });
     },
     // For tests and tools.
-    prompt: function(desc) { return load().then(function(c) { return buildPrompt(desc, c); }); },
+    prompt: function(desc) { return load().then(function() { return buildPrompt(desc, activeCatalog()); }); },
     convert: function(app) { return load().then(function() { return convert(typeof app === 'string' ? extractJson(app) : app); }); },
     build: function(app) {
       return load().then(function() { return buildAia(convert(typeof app === 'string' ? extractJson(app) : app)); });
     },
-    _setCatalog: function(c) { catalog = c; }
+    _setCatalog: function(c) { catalog = c; },
+    // Adds an extension from an .aix File or Blob (for tests and tools).
+    addExtension: function(file) {
+      return load().then(function() { return readAix(file); }).then(function(x) {
+        exts = exts.filter(function(o) { return o.file !== x.file; });
+        exts.push(x);
+        return Object.keys(x.comps);
+      });
+    },
+    clearExtensions: function() { exts = []; }
   };
 })(window);

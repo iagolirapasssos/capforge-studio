@@ -119,5 +119,29 @@
     if (e.key === 'Escape' && box && box.style.display !== 'none' && document.activeElement === document.body) close();
   });
 
+  // The simulator tells us when its screen turns sideways, so the window widens to fit it.
+  var portraitSize = null;
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!box || !frame || e.source !== frame.contentWindow || !d || d.cfSim !== 'orientation') return;
+    var r = box.getBoundingClientRect();
+    if (d.landscape) {
+      if (!portraitSize) portraitSize = { w: box.style.width, h: box.style.height };
+      var w = Math.max(420, Math.min(940, window.innerWidth - 48));
+      var h = Math.min(Math.round(w / 2.05) + 110, window.innerHeight - 40);
+      box.style.width = w + 'px';
+      box.style.height = h + 'px';
+      var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+      var top = Math.max(8, Math.min(r.top, window.innerHeight - h - 8));
+      box.style.left = left + 'px'; box.style.top = top + 'px'; box.style.right = 'auto';
+    } else if (portraitSize) {
+      box.style.width = portraitSize.w;
+      box.style.height = portraitSize.h;
+      portraitSize = null;
+      var r2 = box.getBoundingClientRect();
+      if (r2.right > window.innerWidth) { box.style.left = Math.max(8, window.innerWidth - r2.width - 8) + 'px'; box.style.right = 'auto'; }
+    }
+  });
+
   window.CapForgeSimFloat = { open: open, close: close };
 })();

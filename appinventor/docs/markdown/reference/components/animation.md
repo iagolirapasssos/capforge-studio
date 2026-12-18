@@ -11,6 +11,7 @@ Table of Contents:
 * [Ball](#Ball)
 * [Canvas](#Canvas)
 * [ImageSprite](#ImageSprite)
+* [ParallaxLayer](#ParallaxLayer)
 * [PhysicsWorld](#PhysicsWorld)
 * [TileMap](#TileMap)
 
@@ -628,6 +629,63 @@ A 'sprite' that can be placed on a [`Canvas`](#Canvas), where it can react to to
 
 {:id="ImageSprite.StopCostumes" class="method"} <i/> StopCostumes()
 : Stops the costumes on the one shown now.
+
+## ParallaxLayer  {#ParallaxLayer}
+
+A background picture of a Canvas that moves slower than the game world, for a parallax effect:
+ far mountains move little, near hills move more, and clouds can drift by themselves.
+
+
+
+### Properties  {#ParallaxLayer-Properties}
+
+{:.properties}
+
+{:id="ParallaxLayer.Canvas" .component} *Canvas*
+: The Canvas that shows this layer.
+
+{:id="ParallaxLayer.DriftSpeed" .number} *DriftSpeed*
+: Pixels per second that the layer moves by itself, like clouds. Negative values move it to the left.
+
+{:id="ParallaxLayer.Height" .number} *Height*
+: The height of the layer in pixels; the width follows the picture. 0 makes the layer as tall as the Canvas.
+
+{:id="ParallaxLayer.Opacity" .number} *Opacity*
+: From 0 (invisible) to 1 (solid).
+
+{:id="ParallaxLayer.Picture" .text} *Picture*
+: The picture of the layer. Pictures with transparent parts, such as mountains on a transparent sky, let the layers behind show through.
+
+{:id="ParallaxLayer.RepeatX" .boolean} *RepeatX*
+: Whether the picture repeats sideways to fill the whole Canvas.
+
+{:id="ParallaxLayer.RepeatY" .boolean} *RepeatY*
+: Whether the picture repeats up and down, for tall worlds such as a tower.
+
+{:id="ParallaxLayer.ScrollFactor" .number} *ScrollFactor*
+: How much the layer moves when the camera moves sideways: 0 stays still, 0.2 looks far away, 0.6 looks near and 1 moves with the world.
+
+{:id="ParallaxLayer.ScrollFactorY" .number} *ScrollFactorY*
+: How much the layer moves when the camera moves up or down.
+
+{:id="ParallaxLayer.Top" .number} *Top*
+: The distance in pixels from the top of the Canvas to the top of the layer.
+
+{:id="ParallaxLayer.Visible" .boolean} *Visible*
+: Whether the layer is drawn.
+
+### Events  {#ParallaxLayer-Events}
+
+{:.events}
+None
+
+
+### Methods  {#ParallaxLayer-Methods}
+
+{:.methods}
+
+{:id="ParallaxLayer.ResetDrift" class="method"} <i/> ResetDrift()
+: Puts a layer that drifts back where it started.
 
 ## PhysicsWorld  {#PhysicsWorld}
 

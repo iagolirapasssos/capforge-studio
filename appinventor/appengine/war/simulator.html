@@ -92,6 +92,10 @@ body.embed header.bar { padding: 6px 10px; gap: 8px; }
 body.embed main { padding: 10px; gap: 10px; }
 body.embed .phone { width: 100%; max-width: 380px; height: calc(100vh - 70px); max-height: none; min-height: 0; border-radius: 30px; padding: 10px; box-shadow: none; }
 body.embed .screen { border-radius: 22px; }
+.phone.landscape { width: min(780px, calc(100vw - 48px), calc((100vh - 120px) * 2.05)); height: auto; aspect-ratio: 2.05 / 1; min-height: 0; max-height: none; }
+body.embed .phone.landscape { width: min(100%, calc((100vh - 70px) * 2.05)); max-width: none; height: auto; aspect-ratio: 2.05 / 1; }
+.phone.landscape { display: flex; }
+.phone.landscape .screen { height: auto; flex: 1; min-width: 0; }
 body.embed .side { display: none; }
 body.embed.showlog .side { display: block; width: 100%; }
 </style>
@@ -106,6 +110,7 @@ body.embed.showlog .side { display: block; width: 100%; }
   <span class="grow"></span>
   <label for="screenSel" id="screenLbl">Tela</label>
   <select id="screenSel"></select>
+  <button class="tool" id="rotate">Girar</button>
   <button class="tool primary" id="restart">Reiniciar</button>
 </header>
 <main>

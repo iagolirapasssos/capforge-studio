@@ -84,6 +84,8 @@ public final class MockCanvas extends MockContainer {
       "Costumes", "CostumeInterval", "CostumesPlaying", "FlipHorizontal", "Z", "Visible"};
   private static final String[] TILEMAP_PROPS = {"TileSize", "Tiles", "SolidTiles", "Map",
       "Visible"};
+  private static final String[] PARALLAX_PROPS = {"Picture", "ScrollFactor", "ScrollFactorY",
+      "Top", "Height", "RepeatX", "RepeatY", "DriftSpeed", "Opacity", "Visible"};
   private static final String[] CANVAS_PROPS = {"BackgroundColor", "BackgroundImage",
       "WorldWidth", "WorldHeight"};
 
@@ -166,9 +168,26 @@ public final class MockCanvas extends MockContainer {
     return maps;
   }
 
+  private List<MockComponent> myParallaxLayers() {
+    List<MockComponent> layers = new ArrayList<MockComponent>();
+    for (MockComponent c : editor.getComponents().values()) {
+      if (c instanceof MockParallaxLayer && c.hasProperty("Canvas")
+          && getName().equals(c.getPropertyValue("Canvas"))) {
+        layers.add(c);
+      }
+    }
+    return layers;
+  }
+
   /** Builds the tile data (with image urls resolved) for the drawing code. */
   private JSONArray tileData() {
     JSONArray arr = new JSONArray();
+    for (MockComponent layer : myParallaxLayers()) {
+      JSONObject o = propsOf(layer, PARALLAX_PROPS);
+      o.put("kind", new JSONString("parallax"));
+      o.put("url", new JSONString(assetUrl(layer.getPropertyValue("Picture"))));
+      arr.set(arr.size(), o);
+    }
     for (MockComponent map : myTileMaps()) {
       JSONObject o = new JSONObject();
       for (String p : TILEMAP_PROPS) {
@@ -244,6 +263,14 @@ public final class MockCanvas extends MockContainer {
       maps.set(maps.size(), o);
     }
     state.put("tilemaps", maps);
+    JSONArray layers = new JSONArray();
+    for (MockComponent c : myParallaxLayers()) {
+      JSONObject o = new JSONObject();
+      o.put("name", new JSONString(c.getName()));
+      o.put("props", propsOf(c, PARALLAX_PROPS));
+      layers.set(layers.size(), o);
+    }
+    state.put("parallax", layers);
     JSONArray assets = new JSONArray();
     Project project = Ode.getInstance().getProjectManager().getProject(editor.getProjectId());
     if (project != null) {
@@ -361,14 +388,16 @@ public final class MockCanvas extends MockContainer {
     }
     DesignerEditor<?, ?, ?, ?, ?> designer = editor instanceof DesignerEditor
         ? (DesignerEditor<?, ?, ?, ?, ?>) editor : null;
-    applyList(result.get("sprites"), designer, this, null);
-    applyList(result.get("tilemaps"), designer, getForm(), getName());
+    applyList(result.get("sprites"), designer, this, null, null);
+    applyList(result.get("tilemaps"), designer, getForm(), getName(), MockTileMap.TYPE);
+    applyList(result.get("parallax"), designer, getForm(), getName(), MockParallaxLayer.TYPE);
+    applyList(result.get("sounds"), designer, getForm(), null, null);
     refreshTiles();
     refreshForm();
   }
 
   private void applyList(JSONValue list, DesignerEditor<?, ?, ?, ?, ?> designer,
-      MockContainer target, String canvasName) {
+      MockContainer target, String canvasName, String canvasType) {
     if (list == null || list.isArray() == null) {
       return;
     }
@@ -385,7 +414,7 @@ public final class MockCanvas extends MockContainer {
       if (existing != null) {
         applyProps(existing, props);
       } else if (name != null && designer != null) {
-        String type = canvasName != null ? MockTileMap.TYPE
+        String type = canvasType != null ? canvasType
             : (item.get("type") == null ? MockImageSprite.TYPE : str(item.get("type")));
         JSONObject p = pasteJson(type, name, props);
         if (canvasName != null) {

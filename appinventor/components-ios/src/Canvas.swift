@@ -186,6 +186,7 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
   fileprivate var _cameraY = CGFloat(0)
   fileprivate weak var _followedSprite: Sprite? = nil
   fileprivate var _tileMaps = [TileMap]()
+  fileprivate var _parallaxLayers = [ParallaxLayer]()
 
   public override init(_ parent: ComponentContainer) {
     _view = CanvasView()
@@ -620,6 +621,9 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     for map in _tileMaps {
       map.refreshTiles()
     }
+    for layer in _parallaxLayers {
+      layer.refresh()
+    }
   }
 
   fileprivate func updateCameraFollow() {
@@ -699,6 +703,33 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
       _tileMaps.append(map)
       _worldLayer.insertSublayer(map.tileLayer, at: 0)
       map.refreshTiles()
+    }
+  }
+
+  /// Parallax layers sit above the background picture and below the drawing and the world,
+  /// farthest (smallest ScrollFactor) first.
+  @objc func addParallaxLayer(_ layer: ParallaxLayer) {
+    if !_parallaxLayers.contains(where: { $0 === layer }) {
+      _parallaxLayers.append(layer)
+      sortParallaxLayers()
+      layer.attached()
+    }
+  }
+
+  @objc func removeParallaxLayer(_ layer: ParallaxLayer) {
+    _parallaxLayers.removeAll(where: { $0 === layer })
+    layer.layer.removeFromSuperlayer()
+    layer.detached()
+  }
+
+  @objc func sortParallaxLayers() {
+    _parallaxLayers.sort { $0.ScrollFactor < $1.ScrollFactor }
+    var below: CALayer = _backgroundImageView.layer
+    for p in _parallaxLayers {
+      p.layer.removeFromSuperlayer()
+      _view.layer.insertSublayer(p.layer, above: below)
+      below = p.layer
+      p.refresh()
     }
   }
 

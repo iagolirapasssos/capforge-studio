@@ -24,7 +24,7 @@
   })();
   var T = {
     pt: {
-      title: 'Simulador web', screen: 'Tela', restart: 'Reiniciar', warnings: 'Avisos',
+      title: 'Simulador web', screen: 'Tela', restart: 'Reiniciar', rotate: 'Girar', warnings: 'Avisos',
       help: 'O simulador mostra as telas e roda os blocos mais comuns. Sensores, Bluetooth, câmera e extensões só funcionam no CapForge Companion.',
       noProject: 'Abra o simulador pelo menu Conectar do CapForge Studio, com um projeto aberto.',
       notFound: 'Projeto não encontrado neste navegador.',
@@ -40,7 +40,7 @@
       imageEdit: 'Editar imagens com o ImageBot funciona no app compilado (APK, AAB ou IPA). No simulador, só CreateImage.'
     },
     es: {
-      title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', warnings: 'Avisos',
+      title: 'Simulador web', screen: 'Pantalla', restart: 'Reiniciar', rotate: 'Girar', warnings: 'Avisos',
       help: 'El simulador muestra las pantallas y ejecuta los bloques más comunes. Sensores, Bluetooth, cámara y extensiones solo funcionan en CapForge Companion.',
       noProject: 'Abre el simulador desde el menú Conectar de CapForge Studio, con un proyecto abierto.',
       notFound: 'Proyecto no encontrado en este navegador.',
@@ -56,7 +56,7 @@
       imageEdit: 'Editar imágenes con ImageBot funciona en la app compilada (APK, AAB o IPA). En el simulador, solo CreateImage.'
     },
     en: {
-      title: 'Web simulator', screen: 'Screen', restart: 'Restart', warnings: 'Notes',
+      title: 'Web simulator', screen: 'Screen', restart: 'Restart', rotate: 'Rotate', warnings: 'Notes',
       help: 'The simulator shows your screens and runs the common blocks. Sensors, Bluetooth, the camera and extensions only work in the CapForge Companion.',
       noProject: 'Open the simulator from the Connect menu of CapForge Studio, with a project open.',
       notFound: 'Project not found in this browser.',
@@ -82,6 +82,7 @@
   $('title').textContent = T.title;
   $('screenLbl').textContent = T.screen;
   $('restart').textContent = T.restart;
+  $('rotate').textContent = T.rotate;
   $('logTitle').textContent = T.warnings;
   $('logHelp').textContent = T.help;
   document.title = T.title + ' · CapForge Studio';
@@ -414,7 +415,8 @@
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
-    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1, TileMap: 1};
+    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1, TileMap: 1,
+    ParallaxLayer: 1, FirebaseDB: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -462,7 +464,33 @@
     applyArrangementAlign(f);
     if (p.Scrollable === 'True' || p.Scrollable === true) f.el.style.overflowY = 'auto';
     renderTitleMenus(f);
+    applyOrientation(p.ScreenOrientation);
   }
+
+  // Landscape screens turn the phone sideways. Screens that follow the sensor can be turned
+  // with the Rotate button.
+  var rotated = false;
+  function applyOrientation(v) {
+    var s = String(v === undefined || v === null ? '' : v).toLowerCase();
+    var fixedLand = s.indexOf('landscape') >= 0;
+    var fixedPort = s.indexOf('portrait') >= 0;
+    var land = fixedLand || (!fixedPort && rotated);
+    var phone = document.querySelector('.phone');
+    if (!phone) return;
+    var was = phone.classList.contains('landscape');
+    phone.classList.toggle('landscape', land);
+    $('rotate').style.display = fixedLand || fixedPort ? 'none' : '';
+    if (was !== land && window.parent && window.parent !== window) {
+      try { window.parent.postMessage({cfSim: 'orientation', landscape: land}, '*'); } catch (e) {}
+    }
+    if (was !== land && current && current.form) {
+      setTimeout(function() { if (current && current.form) fire(current.form, 'ScreenOrientationChanged', []); }, 0);
+    }
+  }
+  $('rotate').onclick = function() {
+    rotated = !rotated;
+    if (current && current.form) applyOrientation(current.form.props.ScreenOrientation);
+  };
 
   // ---------------------------------------------------------------- menus
   function menuItems(c) {
@@ -1844,10 +1872,98 @@
       setupPhysics(st, c);
     } else if (c.type === 'TileMap') {
       setupTileMap(st, c);
+    } else if (c.type === 'FirebaseDB') {
+      setupFirebase(st, c);
     } else if (c.type === 'Sound' || c.type === 'Player') {
       c.audio = new Audio();
+      c.audio.loop = String(c.props.Loop) === 'True';
+      if (c.props.Volume !== undefined) c.audio.volume = Math.max(0, Math.min(1, num(c.props.Volume) / 100));
       c.stop = function() { c.audio.pause(); };
     }
+  }
+
+  // FirebaseDB talks to the Realtime Database REST API, like the component on the phone:
+  // each tag holds its value as JSON text, and a stream sends DataChanged.
+  function fbBase(c) {
+    var url = String(c.props.FirebaseURL || '').trim();
+    if (!url || url === 'DEFAULT') { fire(c, 'FirebaseError', ['FirebaseURL is empty. Set FirebaseURL to your own Firebase Realtime Database in the Designer.']); return null; }
+    if (url.indexOf('https://') !== 0) { fire(c, 'FirebaseError', ['FirebaseURL must start with https://']); return null; }
+    url = url.replace(/\/+$/, '');
+    String(c.props.ProjectBucket || '').split('/').forEach(function(part) {
+      if (part) url += '/' + encodeURIComponent(part);
+    });
+    return url;
+  }
+  function fbAuth(c) {
+    var key = String(c.props.ApiKey || '').trim();
+    if (!key) return Promise.resolve('');
+    if (c.fbToken) return Promise.resolve(c.fbToken);
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnSecureToken: true})
+    }).then(function(r) { return r.json(); }).then(function(j) {
+      if (!j.idToken) throw new Error(j.error && j.error.message || 'sign-in failed');
+      c.fbToken = j.idToken;
+      c.props.UserId = j.localId || '';
+      return c.fbToken;
+    });
+  }
+  function fbUrl(c, tag, query) {
+    var base = fbBase(c);
+    if (base === null) return Promise.reject(null);
+    return fbAuth(c).then(function(tok) {
+      var q = [];
+      if (tok) q.push('auth=' + encodeURIComponent(tok));
+      if (query) q.push(query);
+      return base + (tag === null ? '' : '/' + encodeURIComponent(tag)) + '.json' + (q.length ? '?' + q.join('&') : '');
+    });
+  }
+  function fbDecode(v) {
+    if (typeof v !== 'string') return v === null || v === undefined ? v : JSON.parse(JSON.stringify(v));
+    try { return JSON.parse(v); } catch (e) { return v; }
+  }
+  function fbRequest(c, method, tag, body, query) {
+    return fbUrl(c, tag, query).then(function(url) {
+      var o = {method: method};
+      if (body !== undefined) { o.body = JSON.stringify(body); o.headers = {'Content-Type': 'application/json'}; }
+      return fetch(url, o);
+    }).then(function(r) {
+      return r.json().catch(function() { return null; }).then(function(j) {
+        if (!r.ok) throw new Error(j && j.error || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+  function fbFail(c, e) {
+    if (e === null) return;          // fbBase already reported it
+    fire(c, 'FirebaseError', [String(e && e.message || e)]);
+  }
+  function setupFirebase(st, c) {
+    c.stop = function() { if (c.stream) c.stream.close(); c.stream = null; };
+    if (typeof EventSource === 'undefined') return;
+    setTimeout(function() {
+      if (current !== st) return;
+      fbUrl(c, null).then(function(url) {
+        if (current !== st) return;
+        var es = c.stream = new EventSource(url);
+        var send = function(tag, v) {
+          if (v === null || v === undefined) return;
+          fire(c, 'DataChanged', [tag, fbDecode(v)]);
+        };
+        var onPut = function(ev) {
+          var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+          if (!m) return;
+          var parts = String(m.path || '/').split('/').filter(Boolean);
+          if (!parts.length) {
+            if (m.data && typeof m.data === 'object') Object.keys(m.data).forEach(function(t) { send(t, m.data[t]); });
+          } else if (parts.length === 1) send(parts[0], m.data);
+          else fbRequest(c, 'GET', parts[0]).then(function(v) { send(parts[0], v); }, function() {});
+        };
+        es.addEventListener('put', onPut);
+        es.addEventListener('patch', onPut);
+        es.addEventListener('cancel', function() { fire(c, 'FirebaseError', ['Permission denied. Check the rules of your Realtime Database.']); });
+        es.onerror = function() { if (es.readyState === 2) fire(c, 'FirebaseError', ['Could not reach ' + fbBase(c)]); };
+      }, function(e) { fbFail(c, e); });
+    }, 0);
   }
 
   function tinyKey(c, tag) {
@@ -1942,6 +2058,9 @@
     'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
     'Imgur.ErrorOccurred': ['method', 'message'],
     'AppTranslator.LanguageChanged': ['language'],
+    'FirebaseDB.GotValue': ['tag', 'value'], 'FirebaseDB.DataChanged': ['tag', 'value'],
+    'FirebaseDB.FirebaseError': ['message'], 'FirebaseDB.TagList': ['value'],
+    'FirebaseDB.FirstRemoved': ['value'],
     'AppTranslator.ErrorOccurred': ['message'],
     'FloatingWindow.BubbleMoved': ['x', 'y'],
     'FloatingWindow.FloatingMoved': ['component', 'x', 'y'],
@@ -2532,6 +2651,7 @@
     if (c.type === 'OptionsMenu') { if (st.form) renderTitleMenus(st.form, st); return; }
     if (c.type === 'Sound' || c.type === 'Player') {
       if (prop === 'Source') c.audio.src = assetUrl(value);
+      if (prop === 'Loop') c.audio.loop = !!value && String(value) !== 'False';
       if (prop === 'Volume') c.audio.volume = Math.max(0, Math.min(1, num(value) / 100));
       return;
     }
@@ -2714,6 +2834,7 @@
     else if (c.type === 'Canvas') special = canvasMethod(c, method, a);
     else if (c.type === 'PhysicsWorld') special = physicsMethod(c, method, a);
     else if (c.type === 'TileMap') special = tileMethod(c, method, a);
+    else if (c.type === 'ParallaxLayer' && method === 'ResetDrift') { c.drift = 0; c.lastDrift = 0; return undefined; }
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
@@ -2803,7 +2924,8 @@
         return undefined;
       case 'Sound.Play': case 'Player.Start':
         if (!c.audio.src && c.props.Source) c.audio.src = assetUrl(c.props.Source);
-        c.audio.currentTime = 0;
+        // A Player that was paused carries on where it stopped, like on the phone.
+        if (c.type === 'Sound' || c.audio.ended || !c.audio.currentTime) c.audio.currentTime = 0;
         c.audio.play().catch(function() {});
         return undefined;
       case 'Sound.Stop': case 'Player.Stop': c.audio.pause(); c.audio.currentTime = 0; return undefined;
@@ -2828,6 +2950,39 @@
         // The page runs in a sandboxed frame, so its result can't be read here.
         fire(c, 'JavaScriptResult', ['']);
         return undefined;
+      case 'FirebaseDB.StoreValue':
+        fbRequest(c, 'PUT', str(a[0]), JSON.stringify(a[1] === undefined ? '' : a[1]))
+            .catch(function(e) { fbFail(c, e); });
+        return undefined;
+      case 'FirebaseDB.GetValue': {
+        var tagG = str(a[0]), dflt = a[1];
+        fbRequest(c, 'GET', tagG).then(function(v) {
+          fire(c, 'GotValue', [tagG, v === null ? dflt : fbDecode(v)]);
+        }, function(e) { fbFail(c, e); });
+        return undefined;
+      }
+      case 'FirebaseDB.ClearTag':
+        fbRequest(c, 'DELETE', str(a[0])).catch(function(e) { fbFail(c, e); });
+        return undefined;
+      case 'FirebaseDB.GetTagList':
+        fbRequest(c, 'GET', null, undefined, 'shallow=true').then(function(v) {
+          fire(c, 'TagList', [v && typeof v === 'object' ? Object.keys(v) : []]);
+        }, function(e) { fbFail(c, e); });
+        return undefined;
+      case 'FirebaseDB.AppendValue': case 'FirebaseDB.RemoveFirst': {
+        var tagA = str(a[0]), item = a[1];
+        fbRequest(c, 'GET', tagA).then(function(v) {
+          var list = v === null ? [] : fbDecode(v);
+          if (!Array.isArray(list)) throw new Error('The value of ' + tagA + ' is not a list.');
+          var first;
+          if (method === 'AppendValue') list.push(item); else first = list.shift();
+          return fbRequest(c, 'PUT', tagA, JSON.stringify(list)).then(function() {
+            if (method === 'RemoveFirst') fire(c, 'FirstRemoved', [first === undefined ? '' : first]);
+          });
+        }).catch(function(e) { fbFail(c, e); });
+        return undefined;
+      }
+      case 'FirebaseDB.Unauthenticate': c.fbToken = null; c.props.UserId = ''; return undefined;
       case 'Form.HideKeyboard': if (document.activeElement) document.activeElement.blur(); return undefined;
     }
     log(fmt(T.unsupportedMethod, type, method), true);
@@ -2940,8 +3095,9 @@
       }
       if (c.bgImg.complete && c.bgImg.naturalWidth) ctx.drawImage(c.bgImg, 0, 0, c.w, c.h);
     }
-    drawLayers(c, ctx);
     updateFollow(c);
+    parallaxOf(c).forEach(function(l) { drawParallax(l, c, ctx); });
+    drawLayers(c, ctx);
     ctx.save();
     ctx.translate(-Math.round(c.camX), -Math.round(c.camY));
     mapsOf(c).forEach(function(m) { drawTileMap(m, c, ctx); });
@@ -3045,6 +3201,52 @@
     });
     c.version++;
   }
+  // ---------------------------------------------------------------- ParallaxLayer
+  function parallaxOf(canvas) {
+    var st = current, out = [];
+    if (!st) return out;
+    for (var k in st.comps) {
+      var l = st.comps[k];
+      if (l.type === 'ParallaxLayer' && mapCanvas(l) === canvas) out.push(l);
+    }
+    return out.sort(function(a, b) {
+      return num(a.props.ScrollFactor === undefined ? 0.5 : a.props.ScrollFactor) -
+        num(b.props.ScrollFactor === undefined ? 0.5 : b.props.ScrollFactor);
+    });
+  }
+  function drawParallax(l, c, ctx) {
+    var p = l.props;
+    if (!(p.Visible === undefined || bool(p.Visible)) || !p.Picture) return;
+    if (!l.img || l.imgSrc !== p.Picture) {
+      l.img = new Image(); l.imgSrc = p.Picture; l.img.src = assetUrl(p.Picture);
+    }
+    var im = l.img;
+    if (!im.complete || !im.naturalWidth) return;
+    var now = Date.now(), speed = num(p.DriftSpeed || 0);
+    if (speed) { if (l.lastDrift) l.drift = (l.drift || 0) + speed * (now - l.lastDrift) / 1000; l.lastDrift = now; }
+    else l.lastDrift = 0;
+    var opacity = p.Opacity === undefined ? 1 : Math.max(0, Math.min(1, num(p.Opacity)));
+    if (opacity <= 0) return;
+    var h = num(p.Height || 0) > 0 ? num(p.Height) : c.h;
+    var w = im.naturalWidth * h / im.naturalHeight;
+    var sf = p.ScrollFactor === undefined ? 0.5 : num(p.ScrollFactor);
+    var x = -c.camX * sf + (l.drift || 0);
+    var y = num(p.Top || 0) - c.camY * num(p.ScrollFactorY || 0);
+    var repX = p.RepeatX === undefined || bool(p.RepeatX), repY = p.RepeatY !== undefined && bool(p.RepeatY);
+    var x0 = repX ? (x % w > 0 ? x % w - w : x % w) : x;
+    var y0 = repY ? (y % h > 0 ? y % h - h : y % h) : y;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    for (var yy = y0; yy < c.h; yy += h) {
+      for (var xx = x0; xx < c.w; xx += w) {
+        ctx.drawImage(im, xx, yy, Math.ceil(w) + 1, Math.ceil(h));
+        if (!repX) break;
+      }
+      if (!repY) break;
+    }
+    ctx.restore();
+  }
+
   function mapCanvas(m) {
     var st = current, n = m.props.Canvas;
     if (!st || !n) return null;

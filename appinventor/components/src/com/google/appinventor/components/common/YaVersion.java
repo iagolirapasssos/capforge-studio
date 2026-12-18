@@ -661,7 +661,9 @@ public class YaVersion {
   // - IMAGESPRITE_COMPONENT_VERSION was incremented to 12.
   // - PHYSICSWORLD_COMPONENT_VERSION was incremented to 2.
   // - The TileMap component was added.
-  public static final int YOUNG_ANDROID_VERSION = 245;
+  // For YOUNG_ANDROID_VERSION 246:
+  // - The ParallaxLayer component was added.
+  public static final int YOUNG_ANDROID_VERSION = 246;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1516,6 +1518,10 @@ public class YaVersion {
   // For TILEMAP_COMPONENT_VERSION:
   // Initial version (CapForge Studio).
   public static final int TILEMAP_COMPONENT_VERSION = 1;
+
+  // For PARALLAXLAYER_COMPONENT_VERSION:
+  // Initial version (CapForge Studio).
+  public static final int PARALLAXLAYER_COMPONENT_VERSION = 1;
 
   // For ADMOBBANNER_COMPONENT_VERSION, ADMOBINTERSTITIAL_COMPONENT_VERSION and
   // ADMOBREWARDED_COMPONENT_VERSION:
