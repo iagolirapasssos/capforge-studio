@@ -222,6 +222,11 @@ public class RunD8 extends DexTask implements AndroidTask {
       }
     }
     if (intermediateFileName != null) {
+      // A library with no classes (some Google SDK jars hold only resources or
+      // metadata) gives no classes.dex. The final d8 run takes it as it is.
+      if (!new File(outputDir, "classes.dex").isFile()) {
+        return false;
+      }
       Files.move(FileSystems.getDefault().getPath(outputDir, "classes.dex"),
           FileSystems.getDefault().getPath(outputDir, intermediateFileName));
     }
