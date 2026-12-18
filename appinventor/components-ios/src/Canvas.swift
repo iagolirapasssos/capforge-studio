@@ -38,6 +38,8 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
 
   override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
     draggedSprites.removeAll()
+    canvas?._inStroke = true
+    canvas?._strokeRecorded = false
     if let loc = touches.first?.location(in: self.canvas?._view) {
       let x = max(CGFloat(0), loc.x)
       let y = max(CGFloat(0), loc.y)
@@ -121,6 +123,7 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
       canvas?.TouchUp(x, y)
     }
     drag = false
+    canvas?._inStroke = false
     startX = CanvasGestureRecognizer.UNSET
     startY = CanvasGestureRecognizer.UNSET
     lastX = CanvasGestureRecognizer.UNSET
@@ -128,6 +131,7 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
   }
 
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+    canvas?._inStroke = false
 
   }
 }
@@ -165,6 +169,15 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
 
   fileprivate var _imageSize: CGSize? = nil
 
+  /// Drawing layers hold the shapes, texts and fills. The first one is the bottom layer.
+  fileprivate var _drawLayers = [(name: String, layer: CALayer)]()
+  fileprivate var _activeLayerIndex = 0
+  fileprivate var _undo = [[(CALayer, CALayer)]]()
+  fileprivate var _redo = [[(CALayer, CALayer)]]()
+  fileprivate var _inStroke = false
+  fileprivate var _strokeRecorded = false
+  fileprivate var _fillGap: Int32 = 1
+
   public override init(_ parent: ComponentContainer) {
     _view = CanvasView()
     super.init(parent)
@@ -182,6 +195,9 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
 
     _view.addSubview(_backgroundImageView)
     _backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
+    let baseLayer = CALayer()
+    _view.layer.addSublayer(baseLayer)
+    _drawLayers.append((name: "base", layer: baseLayer))
 
     _backgroundImageView.topAnchor.constraint(equalTo: _view.topAnchor).isActive = true
     _backgroundImageView.bottomAnchor.constraint(equalTo: _view.bottomAnchor).isActive = true
@@ -592,6 +608,277 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     _shapeLayers.removeAll()
     _textLayers.forEach{ $0.removeFromSuperlayer() }
     _textLayers.removeAll()
+    _undo.removeAll()
+    _redo.removeAll()
+  }
+
+  // MARK: Layers, undo and flood fill
+
+  fileprivate var activeContainer: CALayer {
+    return _drawLayers[_activeLayerIndex].layer
+  }
+
+  /// Puts a drawn shape, text or fill on the active layer and records it for Undo.
+  /// A whole finger stroke counts as one step.
+  fileprivate func addDrawn(_ drawn: CALayer) {
+    let parent = activeContainer
+    parent.addSublayer(drawn)
+    if _inStroke && _strokeRecorded && !_undo.isEmpty {
+      _undo[_undo.count - 1].append((drawn, parent))
+    } else {
+      _undo.append([(drawn, parent)])
+      if _inStroke {
+        _strokeRecorded = true
+      }
+      if _undo.count > 50 {
+        _undo.removeFirst()
+      }
+    }
+    _redo.removeAll()
+  }
+
+  fileprivate func layerIndex(_ name: String) -> Int? {
+    return _drawLayers.firstIndex { $0.name == name }
+  }
+
+  @objc open func Undo() {
+    guard let step = _undo.popLast() else { return }
+    step.forEach { $0.0.removeFromSuperlayer() }
+    _redo.append(step)
+  }
+
+  @objc open func Redo() {
+    guard let step = _redo.popLast() else { return }
+    var kept = [(CALayer, CALayer)]()
+    for (drawn, parent) in step where _drawLayers.contains(where: { $0.layer === parent }) {
+      parent.addSublayer(drawn)
+      kept.append((drawn, parent))
+    }
+    if !kept.isEmpty {
+      _undo.append(kept)
+    }
+  }
+
+  @objc open var CanUndo: Bool {
+    return !_undo.isEmpty
+  }
+
+  @objc open var CanRedo: Bool {
+    return !_redo.isEmpty
+  }
+
+  @objc open var ActiveLayer: String {
+    get {
+      return _drawLayers[_activeLayerIndex].name
+    }
+    set {
+      if let i = layerIndex(newValue) {
+        _activeLayerIndex = i
+      } else {
+        AddLayer(newValue)
+      }
+    }
+  }
+
+  @objc open var Layers: YailList<AnyObject> {
+    return YailList<AnyObject>(array: _drawLayers.map { $0.name as AnyObject })
+  }
+
+  @objc open func AddLayer(_ name: String) {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+    if let i = layerIndex(name) {
+      _activeLayerIndex = i
+      return
+    }
+    let container = CALayer()
+    _view.layer.insertSublayer(container, above: _drawLayers.last!.layer)
+    _drawLayers.append((name, container))
+    _activeLayerIndex = _drawLayers.count - 1
+  }
+
+  @objc open func RemoveLayer(_ name: String) {
+    guard _drawLayers.count > 1, let i = layerIndex(name) else { return }
+    let container = _drawLayers[i].layer
+    container.removeFromSuperlayer()
+    _drawLayers.remove(at: i)
+    _undo = _undo.map { $0.filter { $0.1 !== container } }.filter { !$0.isEmpty }
+    _redo = _redo.map { $0.filter { $0.1 !== container } }.filter { !$0.isEmpty }
+    if _activeLayerIndex >= i {
+      _activeLayerIndex = max(0, _activeLayerIndex - 1)
+    }
+  }
+
+  @objc open func RenameLayer(_ name: String, _ newName: String) {
+    guard let i = layerIndex(name), !newName.isEmpty, layerIndex(newName) == nil else { return }
+    _drawLayers[i].name = newName
+  }
+
+  @objc open func ClearLayer(_ name: String) {
+    guard let i = layerIndex(name) else { return }
+    let container = _drawLayers[i].layer
+    container.sublayers?.forEach { $0.removeFromSuperlayer() }
+    _undo = _undo.map { $0.filter { $0.1 !== container } }.filter { !$0.isEmpty }
+  }
+
+  @objc open func SetLayerVisible(_ name: String, _ visible: Bool) {
+    guard let i = layerIndex(name) else { return }
+    _drawLayers[i].layer.isHidden = !visible
+  }
+
+  @objc open func SetLayerOpacity(_ name: String, _ opacity: Int32) {
+    guard let i = layerIndex(name) else { return }
+    _drawLayers[i].layer.opacity = Float(max(0, min(100, opacity))) / 100
+  }
+
+  @objc open func MoveLayer(_ name: String, _ position: Int32) {
+    guard let i = layerIndex(name) else { return }
+    let active = _drawLayers[_activeLayerIndex].layer
+    let item = _drawLayers.remove(at: i)
+    let index = max(0, min(_drawLayers.count, Int(position) - 1))
+    _drawLayers.insert(item, at: index)
+    item.layer.removeFromSuperlayer()
+    if index == 0 {
+      if _drawLayers.count > 1 {
+        _view.layer.insertSublayer(item.layer, below: _drawLayers[1].layer)
+      } else {
+        _view.layer.insertSublayer(item.layer, above: _backgroundImageView.layer)
+      }
+    } else {
+      _view.layer.insertSublayer(item.layer, above: _drawLayers[index - 1].layer)
+    }
+    _activeLayerIndex = _drawLayers.firstIndex { $0.layer === active } ?? 0
+  }
+
+  @objc open func MergeLayerDown(_ name: String) {
+    guard let i = layerIndex(name), i > 0 else { return }
+    let top = _drawLayers[i].layer
+    let below = _drawLayers[i - 1].layer
+    if !top.isHidden {
+      for sub in top.sublayers ?? [] {
+        sub.removeFromSuperlayer()
+        sub.opacity *= top.opacity
+        below.addSublayer(sub)
+      }
+    }
+    _undo = _undo.map { step in step.map { ($0.0, $0.1 === top ? below : $0.1) } }
+    _redo = _redo.map { step in step.map { ($0.0, $0.1 === top ? below : $0.1) } }
+    RemoveLayer(name)
+  }
+
+  @objc open var FillGap: Int32 {
+    get { return _fillGap }
+    set { _fillGap = max(0, min(8, newValue)) }
+  }
+
+  /// Paints the closed area around (x, y) like a paint bucket, right up to the lines.
+  @objc open func FloodFill(_ x: Int32, _ y: Int32, _ color: Int32, _ tolerance: Int32) {
+    let bounds = _view.bounds
+    guard bounds.width >= 1, bounds.height >= 1,
+          isInCanvasBoundaries(CGFloat(x), CGFloat(y)) else { return }
+    let scale = UIScreen.main.scale
+    let hidden = _sprites.map { $0.DisplayLayer.isHidden }
+    _sprites.forEach { $0.DisplayLayer.isHidden = true }
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = scale
+    format.opaque = false
+    let snapshot = UIGraphicsImageRenderer(bounds: bounds, format: format).image { ctx in
+      _view.layer.render(in: ctx.cgContext)
+    }
+    for (sprite, wasHidden) in zip(_sprites, hidden) {
+      sprite.DisplayLayer.isHidden = wasHidden
+    }
+    guard let cg = snapshot.cgImage else { return }
+    let w = cg.width, h = cg.height
+    let colorSpace = CGColorSpaceCreateDeviceRGB()
+    let info = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
+    var src = [UInt8](repeating: 0, count: w * h * 4)
+    let drawn: Bool = src.withUnsafeMutableBytes { buf in
+      guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                bytesPerRow: w * 4, space: colorSpace, bitmapInfo: info) else { return false }
+      ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+      return true
+    }
+    guard drawn else { return }
+    let sx = min(w - 1, Int(CGFloat(x) * scale)), sy = min(h - 1, Int(CGFloat(y) * scale))
+    let tol = Int(max(0, min(100, tolerance))) * 255 / 100
+    let t = sy * w + sx
+    let tr = Int(src[t * 4]), tg = Int(src[t * 4 + 1]), tb = Int(src[t * 4 + 2]), ta = Int(src[t * 4 + 3])
+    func dist(_ i: Int) -> Int {
+      let o = i * 4
+      return max(abs(Int(src[o]) - tr), abs(Int(src[o + 1]) - tg), abs(Int(src[o + 2]) - tb),
+                 abs(Int(src[o + 3]) - ta))
+    }
+    var mask = [UInt8](repeating: 0, count: w * h)
+    var stack = [t]
+    while let p = stack.popLast() {
+      if mask[p] != 0 || dist(p) > tol { continue }
+      let row = (p / w) * w
+      let py = p / w
+      var lx = p % w, rx = p % w
+      while lx > 0 && mask[row + lx - 1] == 0 && dist(row + lx - 1) <= tol { lx -= 1 }
+      while rx < w - 1 && mask[row + rx + 1] == 0 && dist(row + rx + 1) <= tol { rx += 1 }
+      for i in lx...rx { mask[row + i] = 1 }
+      for ny in [py - 1, py + 1] where ny >= 0 && ny < h {
+        var inRun = false
+        for i in lx...rx {
+          let q = ny * w + i
+          let inside = mask[q] == 0 && dist(q) <= tol
+          if inside && !inRun { stack.append(q) }
+          inRun = inside
+        }
+      }
+    }
+    if _fillGap > 0 {
+      for pass in 0..<Int(_fillGap) {
+        let mark = UInt8(pass + 2)
+        for yy in 0..<h {
+          for xx in 0..<w where mask[yy * w + xx] == 0 {
+            var touches = false
+            outer: for dy in -1...1 {
+              let ny = yy + dy
+              if ny < 0 || ny >= h { continue }
+              for dx in -1...1 {
+                let nx = xx + dx
+                if nx < 0 || nx >= w || (dx == 0 && dy == 0) { continue }
+                let m = mask[ny * w + nx]
+                if m != 0 && m != mark {
+                  touches = true
+                  break outer
+                }
+              }
+            }
+            if touches { mask[yy * w + xx] = mark }
+          }
+        }
+      }
+    }
+    let fill = argbToColor(color)
+    var fr: CGFloat = 0, fg: CGFloat = 0, fb: CGFloat = 0, fa: CGFloat = 0
+    fill.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
+    var out = [UInt8](repeating: 0, count: w * h * 4)
+    for i in 0..<(w * h) where mask[i] != 0 {
+      var a = fa
+      if mask[i] > 1 {
+        a *= max(0, 1 - CGFloat(dist(i)) / 255)
+        if a < 0.02 { continue }
+      }
+      out[i * 4] = UInt8(fr * a * 255)
+      out[i * 4 + 1] = UInt8(fg * a * 255)
+      out[i * 4 + 2] = UInt8(fb * a * 255)
+      out[i * 4 + 3] = UInt8(a * 255)
+    }
+    let image: CGImage? = out.withUnsafeMutableBytes { buf in
+      CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                space: colorSpace, bitmapInfo: info)?.makeImage()
+    }
+    guard let fillImage = image else { return }
+    let fillLayer = CALayer()
+    fillLayer.frame = bounds
+    fillLayer.contents = fillImage
+    fillLayer.contentsScale = scale
+    addDrawn(fillLayer)
+    _shapeLayers.append(fillLayer)
   }
 
   @objc open func DrawArc(_ left: Int, _ top: Int, _ right: Int, _ bottom: Int, _ startAngle: Float,
@@ -705,14 +992,14 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     shapeLayer.lineWidth = _lineWidth
     shapeLayer.strokeColor = argbToColor(_paintColor).cgColor
     shapeLayer.path = path
-    _view.layer.addSublayer(shapeLayer)
+    addDrawn(shapeLayer)
     _shapeLayers.append(shapeLayer)
   }
 
   @objc open func DrawText(_ text: String, _ x: Float, _ y: Float) {
     if isInCanvasBoundaries(CGFloat(x), CGFloat(y)) {
       let textLayer = makeTextLayer(text: text, x: x, y: y)
-      _view.layer.addSublayer(textLayer)
+      addDrawn(textLayer)
       _textLayers.append(textLayer)
     }
   }
@@ -724,7 +1011,7 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
       // this is counterclockwise, same as Android.
       let radians = CGFloat(angle * Float.pi / 180)
       textLayer.transform = CATransform3DMakeRotation(-radians, 0, 0, 1.0)
-      _view.layer.addSublayer(textLayer)
+      addDrawn(textLayer)
       _textLayers.append(textLayer)
     }
   }
@@ -826,7 +1113,7 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     shapeLayer.fillColor = argbToColor(color).cgColor
     shapeLayer.lineWidth = _lineWidth
     shapeLayer.path = point.cgPath
-    _view.layer.addSublayer(shapeLayer)
+    addDrawn(shapeLayer)
     _shapeLayers.append(shapeLayer)
   }
 

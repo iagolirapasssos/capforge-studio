@@ -904,6 +904,10 @@ public final class YoungAndroidFormUpgrader {
       // Assets helper block was added.
       srcCompVersion = 15;
     }
+    if (srcCompVersion < 16) {
+      // Layers, Undo/Redo and FloodFill were added. No properties need to be modified.
+      srcCompVersion = 16;
+    }
     return srcCompVersion;
   }
 

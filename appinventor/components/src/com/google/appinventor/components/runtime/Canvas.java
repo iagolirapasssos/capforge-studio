@@ -424,12 +424,59 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     // when the Canvas is saved to a file.
     private Bitmap completeBitmap;
 
+    // Drawing layers. layers.get(0) is the bottom layer. The fields bitmap and canvas
+    // always point at the active layer, so every drawing method draws there.
+    private final List<DrawLayer> layers = new ArrayList<DrawLayer>();
+    private DrawLayer activeLayer;
+
     public CanvasView(Context context) {
       super(context);
       bitmap = Bitmap.createBitmap(ComponentConstants.CANVAS_PREFERRED_WIDTH,
                                    ComponentConstants.CANVAS_PREFERRED_HEIGHT,
                                    Bitmap.Config.ARGB_8888);
       canvas = new android.graphics.Canvas(bitmap);
+      activeLayer = new DrawLayer(BASE_LAYER, bitmap, canvas);
+      layers.add(activeLayer);
+    }
+
+    private void activate(DrawLayer layer) {
+      activeLayer = layer;
+      bitmap = layer.bitmap;
+      canvas = layer.canvas;
+    }
+
+    private void drawLayers(android.graphics.Canvas target) {
+      Paint layerPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+      for (DrawLayer layer : layers) {
+        if (!layer.visible || layer.alpha == 0) {
+          continue;
+        }
+        layerPaint.setAlpha(layer.alpha);
+        target.drawBitmap(layer.bitmap, 0, 0, layer.alpha == 255 ? null : layerPaint);
+      }
+    }
+
+    // The background and every visible layer, without sprites.
+    private Bitmap compositeWithoutSprites() {
+      int w = bitmap.getWidth();
+      int h = bitmap.getHeight();
+      Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+      android.graphics.Canvas c = new android.graphics.Canvas(out);
+      Drawable bg = getBackground();
+      if (bg != null) {
+        Rect old = bg.copyBounds();
+        bg.setBounds(0, 0, w, h);
+        bg.draw(c);
+        bg.setBounds(old);
+      }
+      drawLayers(c);
+      return out;
+    }
+
+    private DrawLayer newLayer(String name) {
+      Bitmap b = Bitmap.createBitmap(Math.max(1, bitmap.getWidth()), Math.max(1, bitmap.getHeight()),
+          Bitmap.Config.ARGB_8888);
+      return new DrawLayer(name, b, new android.graphics.Canvas(b));
     }
 
     /*
@@ -455,7 +502,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
 
       // Redraw anything that had been directly drawn on the old Canvas,
       // such as lines and circles but not Sprites.
-      canvas0.drawBitmap(bitmap, 0, 0, null);
+      drawLayers(canvas0);
 
       // sprites is sorted by Z level, so sprites with low Z values will be
       // drawn first, potentially being hidden by Sprites with higher Z values.
@@ -467,6 +514,18 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
 
     @Override
     protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+      DrawLayer active = activeLayer;
+      for (DrawLayer layer : layers) {
+        bitmap = layer.bitmap;
+        canvas = layer.canvas;
+        scaleActiveBitmap(w, h);
+        layer.bitmap = bitmap;
+        layer.canvas = canvas;
+      }
+      activate(active);
+    }
+
+    private void scaleActiveBitmap(int w, int h) {
       int oldBitmapWidth = bitmap.getWidth();
       int oldBitmapHeight = bitmap.getHeight();
       if (w != oldBitmapWidth || h != oldBitmapHeight) {
@@ -574,6 +633,11 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       // generated during this touch and drag sequence.  Consequently, it needs
       // to be called here, so that it happens for each touch-drag sequence.
       container.$form().dontGrabTouchEventsForComponent();
+      int action = event.getActionMasked();
+      if (action == MotionEvent.ACTION_DOWN) {
+        inStroke = true;
+        strokeSnapshotTaken = false;
+      }
       motionEventParser.parse(event);
       mGestureDetector.onTouchEvent(event); // handle onFling here
       // let each detector in the custom list handle the event
@@ -581,6 +645,9 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
         //  Log.i("Canvas", "Calling detector: " + g.toString());
         //  Log.i("Canvas", "sending motion event " + event.toString());
         g.onTouchEvent(event);
+      }
+      if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+        inStroke = false;
       }
       return true;
     }
@@ -643,8 +710,25 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     }
 
     private void clearDrawingLayer() {
-      canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+      for (DrawLayer layer : layers) {
+        layer.canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+      }
       invalidate();
+    }
+
+    // The color drawn at (x, y) by the topmost visible layer, or transparent.
+    private int drawnPixel(int x, int y) {
+      for (int i = layers.size() - 1; i >= 0; i--) {
+        DrawLayer layer = layers.get(i);
+        if (!layer.visible || layer.alpha == 0) {
+          continue;
+        }
+        int c = layer.bitmap.getPixel(x, y);
+        if (c != Color.TRANSPARENT) {
+          return c;
+        }
+      }
+      return Color.TRANSPARENT;
     }
 
     // This mutates backgroundColor in the outer class.
@@ -679,7 +763,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       try {
         // First check if anything has been drawn on the bitmap
         // (such as by DrawPoint, DrawCircle, etc.).
-        int color = bitmap.getPixel(x, y);
+        int color = drawnPixel(x, y);
         if (color != Color.TRANSPARENT) {
           return color;
         }
@@ -751,6 +835,41 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     }
   }
 
+  // Drawing layers, undo and flood fill.
+  private static final String BASE_LAYER = "base";
+  private static final int UNDO_LIMIT = 10;
+
+  private static final class DrawLayer {
+    String name;
+    Bitmap bitmap;
+    android.graphics.Canvas canvas;
+    boolean visible = true;
+    int alpha = 255;
+
+    DrawLayer(String name, Bitmap bitmap, android.graphics.Canvas canvas) {
+      this.name = name;
+      this.bitmap = bitmap;
+      this.canvas = canvas;
+    }
+  }
+
+  private static final class Snapshot {
+    final DrawLayer layer;
+    final Bitmap pixels;
+
+    Snapshot(DrawLayer layer, Bitmap pixels) {
+      this.layer = layer;
+      this.pixels = pixels;
+    }
+  }
+
+  private final LinkedList<Snapshot> undoStack = new LinkedList<Snapshot>();
+  private final LinkedList<Snapshot> redoStack = new LinkedList<Snapshot>();
+  private boolean inStroke = false;
+  private boolean strokeSnapshotTaken = false;
+  private int fillGap = 1;
+
+
   public Canvas(ComponentContainer container) {
     super(container);
     context = container.$context();
@@ -785,6 +904,429 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     return view;
   }
 
+
+
+  // ---------------------------------------------------------------------------
+  // Layers, undo and flood fill
+
+  private DrawLayer findLayer(String name) {
+    for (DrawLayer layer : view.layers) {
+      if (layer.name.equals(name)) {
+        return layer;
+      }
+    }
+    return null;
+  }
+
+  private static Bitmap copyOf(Bitmap b) {
+    return b.copy(Bitmap.Config.ARGB_8888, true);
+  }
+
+  // Saves the active layer so that Undo can bring it back. A whole finger stroke
+  // (touch down to touch up) counts as one step.
+  private void beginEdit() {
+    if (inStroke && strokeSnapshotTaken) {
+      return;
+    }
+    if (inStroke) {
+      strokeSnapshotTaken = true;
+    }
+    try {
+      undoStack.addLast(new Snapshot(view.activeLayer, copyOf(view.bitmap)));
+    } catch (OutOfMemoryError e) {
+      undoStack.clear();
+      return;
+    }
+    while (undoStack.size() > UNDO_LIMIT) {
+      undoStack.removeFirst();
+    }
+    redoStack.clear();
+  }
+
+  private void restore(Snapshot snap) {
+    DrawLayer layer = snap.layer;
+    layer.canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+    layer.canvas.drawBitmap(snap.pixels, null,
+        new RectF(0, 0, layer.bitmap.getWidth(), layer.bitmap.getHeight()), null);
+    view.invalidate();
+  }
+
+  /**
+   * Undoes the last drawing step on the Canvas.
+   */
+  @SimpleFunction(description = "Undoes the last drawing step. A whole finger stroke counts "
+      + "as one step. Up to 10 steps are kept.")
+  public void Undo() {
+    if (undoStack.isEmpty()) {
+      return;
+    }
+    Snapshot snap = undoStack.removeLast();
+    if (view.layers.contains(snap.layer)) {
+      redoStack.addLast(new Snapshot(snap.layer, copyOf(snap.layer.bitmap)));
+      restore(snap);
+    }
+  }
+
+  /**
+   * Redoes the last step that Undo took back.
+   */
+  @SimpleFunction(description = "Redoes the last step that Undo took back.")
+  public void Redo() {
+    if (redoStack.isEmpty()) {
+      return;
+    }
+    Snapshot snap = redoStack.removeLast();
+    if (view.layers.contains(snap.layer)) {
+      undoStack.addLast(new Snapshot(snap.layer, copyOf(snap.layer.bitmap)));
+      restore(snap);
+    }
+  }
+
+  @SimpleProperty(description = "True when there is a drawing step that Undo can take back.",
+      category = PropertyCategory.BEHAVIOR)
+  public boolean CanUndo() {
+    return !undoStack.isEmpty();
+  }
+
+  @SimpleProperty(description = "True when there is a step that Redo can bring back.",
+      category = PropertyCategory.BEHAVIOR)
+  public boolean CanRedo() {
+    return !redoStack.isEmpty();
+  }
+
+  /**
+   * The layer that drawing methods draw on.
+   */
+  @SimpleProperty(description = "The name of the layer that the drawing methods draw on. "
+      + "Every Canvas starts with one layer called base.",
+      category = PropertyCategory.BEHAVIOR)
+  public String ActiveLayer() {
+    return view.activeLayer.name;
+  }
+
+  @SimpleProperty
+  public void ActiveLayer(String name) {
+    DrawLayer layer = findLayer(name);
+    if (layer == null) {
+      AddLayer(name);
+      layer = findLayer(name);
+    }
+    if (layer != null) {
+      view.activate(layer);
+    }
+  }
+
+  @SimpleProperty(description = "The names of the layers, from the bottom to the top.",
+      category = PropertyCategory.BEHAVIOR)
+  public YailList Layers() {
+    List<String> names = new ArrayList<String>();
+    for (DrawLayer layer : view.layers) {
+      names.add(layer.name);
+    }
+    return YailList.makeList(names);
+  }
+
+  /**
+   * Adds a transparent layer on top of the others and makes it the active layer.
+   */
+  @SimpleFunction(description = "Adds a transparent layer on top of the others and makes it the "
+      + "active layer, so that drawing goes there. If a layer with that name exists, it just "
+      + "becomes the active layer.")
+  public void AddLayer(String name) {
+    if (name == null || name.trim().isEmpty()) {
+      return;
+    }
+    DrawLayer layer = findLayer(name);
+    if (layer == null) {
+      layer = view.newLayer(name);
+      view.layers.add(layer);
+    }
+    view.activate(layer);
+    view.invalidate();
+  }
+
+  /**
+   * Removes a layer and what is drawn on it. The base layer cannot be removed.
+   */
+  @SimpleFunction(description = "Removes a layer and everything drawn on it. The last layer "
+      + "left cannot be removed.")
+  public void RemoveLayer(String name) {
+    DrawLayer layer = findLayer(name);
+    if (layer == null || view.layers.size() <= 1) {
+      return;
+    }
+    int index = view.layers.indexOf(layer);
+    view.layers.remove(layer);
+    dropHistory(layer);
+    if (view.activeLayer == layer) {
+      view.activate(view.layers.get(Math.max(0, index - 1)));
+    }
+    view.invalidate();
+  }
+
+  private void dropHistory(DrawLayer layer) {
+    for (java.util.Iterator<Snapshot> it = undoStack.iterator(); it.hasNext();) {
+      if (it.next().layer == layer) {
+        it.remove();
+      }
+    }
+    for (java.util.Iterator<Snapshot> it = redoStack.iterator(); it.hasNext();) {
+      if (it.next().layer == layer) {
+        it.remove();
+      }
+    }
+  }
+
+  @SimpleFunction(description = "Renames a layer.")
+  public void RenameLayer(String name, String newName) {
+    DrawLayer layer = findLayer(name);
+    if (layer != null && newName != null && !newName.trim().isEmpty() && findLayer(newName) == null) {
+      layer.name = newName;
+    }
+  }
+
+  @SimpleFunction(description = "Erases everything drawn on one layer.")
+  public void ClearLayer(String name) {
+    DrawLayer layer = findLayer(name);
+    if (layer == null) {
+      return;
+    }
+    DrawLayer active = view.activeLayer;
+    view.activate(layer);
+    beginEdit();
+    view.activate(active);
+    layer.canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+    view.invalidate();
+  }
+
+  @SimpleFunction(description = "Shows or hides a layer.")
+  public void SetLayerVisible(String name, boolean visible) {
+    DrawLayer layer = findLayer(name);
+    if (layer != null) {
+      layer.visible = visible;
+      view.invalidate();
+    }
+  }
+
+  @SimpleFunction(description = "Sets how opaque a layer is, from 0 (invisible) to 100 (solid).")
+  public void SetLayerOpacity(String name, int opacity) {
+    DrawLayer layer = findLayer(name);
+    if (layer != null) {
+      layer.alpha = Math.max(0, Math.min(100, opacity)) * 255 / 100;
+      view.invalidate();
+    }
+  }
+
+  @SimpleFunction(description = "Moves a layer to a position in the stack: 1 is the bottom.")
+  public void MoveLayer(String name, int position) {
+    DrawLayer layer = findLayer(name);
+    if (layer == null) {
+      return;
+    }
+    view.layers.remove(layer);
+    int index = Math.max(0, Math.min(view.layers.size(), position - 1));
+    view.layers.add(index, layer);
+    view.invalidate();
+  }
+
+  @SimpleFunction(description = "Draws a layer onto the layer below it and removes it.")
+  public void MergeLayerDown(String name) {
+    DrawLayer layer = findLayer(name);
+    if (layer == null) {
+      return;
+    }
+    int index = view.layers.indexOf(layer);
+    if (index <= 0) {
+      return;
+    }
+    DrawLayer below = view.layers.get(index - 1);
+    if (layer.visible && layer.alpha > 0) {
+      Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+      p.setAlpha(layer.alpha);
+      below.canvas.drawBitmap(layer.bitmap, 0, 0, p);
+    }
+    RemoveLayer(name);
+  }
+
+  /**
+   * Extra pixels the flood fill spreads past the edge of the area, so that it reaches
+   * under soft, anti-aliased edges and leaves no light rim.
+   */
+  @SimpleProperty(description = "How many pixels FloodFill spreads under the soft edges of "
+      + "lines, so that no light rim is left between the paint and the line. 0 turns it off.",
+      category = PropertyCategory.BEHAVIOR)
+  public int FillGap() {
+    return fillGap;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "1")
+  @SimpleProperty
+  public void FillGap(int pixels) {
+    fillGap = Math.max(0, Math.min(8, pixels));
+  }
+
+  private static int channelDistance(int a, int b) {
+    int d = Math.abs(Color.alpha(a) - Color.alpha(b));
+    d = Math.max(d, Math.abs(Color.red(a) - Color.red(b)));
+    d = Math.max(d, Math.abs(Color.green(a) - Color.green(b)));
+    return Math.max(d, Math.abs(Color.blue(a) - Color.blue(b)));
+  }
+
+  // Source-over compositing of top onto bottom, with an extra alpha factor for top.
+  private static int over(int top, float topAlpha, int bottom) {
+    float ta = Color.alpha(top) / 255f * topAlpha;
+    float ba = Color.alpha(bottom) / 255f;
+    float oa = ta + ba * (1 - ta);
+    if (oa <= 0f) {
+      return Color.TRANSPARENT;
+    }
+    int r = Math.round((Color.red(top) * ta + Color.red(bottom) * ba * (1 - ta)) / oa);
+    int g = Math.round((Color.green(top) * ta + Color.green(bottom) * ba * (1 - ta)) / oa);
+    int b = Math.round((Color.blue(top) * ta + Color.blue(bottom) * ba * (1 - ta)) / oa);
+    return Color.argb(Math.round(oa * 255), r, g, b);
+  }
+
+  /**
+   * Paints the area around (x, y) that has the same color, like a paint bucket.
+   */
+  @SimpleFunction(description = "Paints the closed area around the point (x, y) with a color, "
+      + "like a paint bucket. Tolerance, from 0 to 100, also paints colors close to the one "
+      + "touched. The paint goes on the active layer and fills right up to the lines, with no "
+      + "gaps along soft edges (see FillGap).")
+  public void FloodFill(int x, int y, @IsColor int color, int tolerance) {
+    float density = $form().deviceDensity();
+    int w = view.bitmap.getWidth();
+    int h = view.bitmap.getHeight();
+    int sx = (int) (x * density);
+    int sy = (int) (y * density);
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) {
+      return;
+    }
+    int[] src = new int[w * h];
+    try {
+      Bitmap comp = view.compositeWithoutSprites();
+      comp.getPixels(src, 0, w, 0, 0, w, h);
+      comp.recycle();
+    } catch (OutOfMemoryError e) {
+      return;
+    }
+    int target = src[sy * w + sx];
+    int tol = Math.max(0, Math.min(100, tolerance)) * 255 / 100;
+    if (target == color && fillGap == 0) {
+      return;
+    }
+    beginEdit();
+    byte[] mask = new byte[w * h];
+    int[] stack = new int[256];
+    int sp = 0;
+    stack[sp++] = sy * w + sx;
+    while (sp > 0) {
+      int p = stack[--sp];
+      int py = p / w;
+      int px = p % w;
+      int row = py * w;
+      if (mask[p] != 0 || channelDistance(src[p], target) > tol) {
+        continue;
+      }
+      int lx = px;
+      while (lx > 0 && mask[row + lx - 1] == 0 && channelDistance(src[row + lx - 1], target) <= tol) {
+        lx--;
+      }
+      int rx = px;
+      while (rx < w - 1 && mask[row + rx + 1] == 0
+          && channelDistance(src[row + rx + 1], target) <= tol) {
+        rx++;
+      }
+      for (int i = lx; i <= rx; i++) {
+        mask[row + i] = 1;
+      }
+      for (int dy = -1; dy <= 1; dy += 2) {
+        int ny = py + dy;
+        if (ny < 0 || ny >= h) {
+          continue;
+        }
+        int nrow = ny * w;
+        boolean inRun = false;
+        for (int i = lx; i <= rx; i++) {
+          int q = nrow + i;
+          boolean inside = mask[q] == 0 && channelDistance(src[q], target) <= tol;
+          if (inside && !inRun) {
+            if (sp == stack.length) {
+              int[] bigger = new int[stack.length * 2];
+              System.arraycopy(stack, 0, bigger, 0, sp);
+              stack = bigger;
+            }
+            stack[sp++] = q;
+          }
+          inRun = inside;
+        }
+      }
+    }
+    // Spread under the soft edges of lines.
+    for (int pass = 0; pass < fillGap; pass++) {
+      byte mark = (byte) (pass + 2);
+      for (int yy = 0; yy < h; yy++) {
+        for (int xx = 0; xx < w; xx++) {
+          int i = yy * w + xx;
+          if (mask[i] != 0) {
+            continue;
+          }
+          boolean touches = false;
+          for (int dy = -1; dy <= 1 && !touches; dy++) {
+            int ny = yy + dy;
+            if (ny < 0 || ny >= h) {
+              continue;
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+              int nx = xx + dx;
+              if (nx < 0 || nx >= w || (dx == 0 && dy == 0)) {
+                continue;
+              }
+              byte m = mask[ny * w + nx];
+              if (m != 0 && m != mark) {
+                touches = true;
+                break;
+              }
+            }
+          }
+          if (touches) {
+            mask[i] = mark;
+          }
+        }
+      }
+    }
+    int[] layer = new int[w * h];
+    view.bitmap.getPixels(layer, 0, w, 0, 0, w, h);
+    for (int i = 0; i < layer.length; i++) {
+      byte m = mask[i];
+      if (m == 0) {
+        continue;
+      }
+      if (m == 1) {
+        layer[i] = Color.alpha(color) == 255 ? color : over(color, 1f, layer[i]);
+        continue;
+      }
+      int l = layer[i];
+      int la = Color.alpha(l);
+      if (la == 255) {
+        continue;
+      }
+      if (la > 0) {
+        // A soft line edge on this layer: put the paint under it.
+        layer[i] = over(l, 1f, color);
+      } else {
+        // A soft edge drawn on another layer or the background: blend by how far
+        // the pixel is from the filled color.
+        float a = 1f - channelDistance(src[i], target) / 255f;
+        if (a > 0.02f) {
+          layer[i] = over(color, Math.min(1f, a), l);
+        }
+      }
+    }
+    view.bitmap.setPixels(layer, 0, w, 0, 0, w, h);
+    view.invalidate();
+  }
 
 
   // For extension components to
@@ -1380,6 +1922,8 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   @SimpleFunction(description = "Clears anything drawn on this Canvas but " +
       "not any background color or image.")
   public void Clear() {
+    undoStack.clear();
+    redoStack.clear();
     view.clearDrawingLayer();
   }
 
@@ -1391,6 +1935,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
    */
   @SimpleFunction
   public void DrawPoint(int x, int y) {
+    beginEdit();
     float correctedX = x * $form().deviceDensity();
     float correctedY = y * $form().deviceDensity();
     view.canvas.drawPoint(correctedX, correctedY, paint);
@@ -1408,6 +1953,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
    */
   @SimpleFunction
   public void DrawCircle(int centerX, int centerY, float radius, boolean fill) {
+    beginEdit();
     float correctedX = centerX * $form().deviceDensity();
     float correctedY = centerY * $form().deviceDensity();
     float correctedR = radius * $form().deviceDensity();
@@ -1427,6 +1973,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
    */
   @SimpleFunction
   public void DrawLine(int x1, int y1, int x2, int y2) {
+    beginEdit();
     float correctedX1 = x1 * $form().deviceDensity();
     float correctedY1 = y1 * $form().deviceDensity();
     float correctedX2 = x2 * $form().deviceDensity();
@@ -1451,6 +1998,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       "The first point and last point does not need to be the same. e.g. ((x1 y1) (x2 y2) (x3 y3)) " +
       "When fill is true, the shape will be filled.")
   public void DrawShape(YailList pointList, boolean fill) {
+    beginEdit();
     Path path;
     try {
       path = parsePath(parsePointList(pointList));
@@ -1532,6 +2080,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       "When fill is true, a filled arc (or sector) will be drawed instead of just an outline.")
   public void DrawArc(int left, int top, int right, int bottom, 
       float startAngle, float sweepAngle, boolean useCenter, boolean fill) {
+    beginEdit();
     float scalingFactor = $form().deviceDensity();
     Paint p = new Paint(paint);
     p.setStyle(fill ? Paint.Style.FILL : Paint.Style.STROKE);
@@ -1554,6 +2103,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   @SimpleFunction(description = "Draws the specified text relative to the specified coordinates "
       + "using the values of the FontSize and TextAlignment properties.")
   public void DrawText(String text, int x, int y) {
+    beginEdit();
     float fontScalingFactor = $form().deviceDensity();
     float correctedX = x * fontScalingFactor;
     float correctedY = y * fontScalingFactor;
@@ -1574,6 +2124,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   @SimpleFunction(description = "Draws the specified text starting at the specified coordinates "
       + "at the specified angle using the values of the FontSize and TextAlignment properties.")
   public void DrawTextAtAngle(String text, int x, int y, float angle) {
+    beginEdit();
     int correctedX = (int) (x * $form().deviceDensity());
     int correctedY = (int) (y * $form().deviceDensity());
     view.drawTextAtAngle(text, correctedX, correctedY, angle);
@@ -1608,6 +2159,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   @SimpleFunction(description = "Sets the color of the specified point. "
       + "This differs from DrawPoint by having an argument for color.")
   public void SetBackgroundPixelColor(int x, int y, @IsColor int color) {
+    beginEdit();
     Paint pixelPaint = new Paint();
     PaintUtil.changePaint(pixelPaint, color);
     int correctedX = (int) (x * $form().deviceDensity());

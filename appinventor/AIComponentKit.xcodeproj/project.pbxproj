@@ -246,6 +246,7 @@
 		06C791DB29511CDC00C1BB1B /* Chart2DDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C791DA29511CDC00C1BB1B /* Chart2DDataModel.swift */; };
 		06C8CE962A3B5EFA00C39EBC /* chat.pb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C8CE932A3B5EFA00C39EBC /* chat.pb.swift */; };
 		06C8CE982A3B5EFA00C39EBC /* ChatBot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */; };
+		D48B2DF412D415395DA6AA36 /* Imgur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2281E04B3F696F5AF24879BF /* Imgur.swift */; };
 		7CB28FA79951A5E39E5DB643 /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 189FF270B5DD254F06FC31EC /* DeviceInfo.swift */; };
 		4A623CE0623656A210594E1B /* Internet.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFED858D77B095DBB0BBCEEB /* Internet.swift */; };
 		9D44414F05483683C0649FF2 /* AiService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9386E415B29BF971466C494A /* AiService.swift */; };
@@ -685,6 +686,7 @@
 		06C791DA29511CDC00C1BB1B /* Chart2DDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chart2DDataModel.swift; sourceTree = "<group>"; };
 		06C8CE932A3B5EFA00C39EBC /* chat.pb.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = chat.pb.swift; sourceTree = "<group>"; };
 		06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatBot.swift; sourceTree = "<group>"; };
+		2281E04B3F696F5AF24879BF /* Imgur.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Imgur.swift; sourceTree = "<group>"; };
 		189FF270B5DD254F06FC31EC /* DeviceInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
 		DFED858D77B095DBB0BBCEEB /* Internet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Internet.swift; sourceTree = "<group>"; };
 		9386E415B29BF971466C494A /* AiService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AiService.swift; sourceTree = "<group>"; };
@@ -1393,6 +1395,7 @@
 				06EC0A1D1D959CD4001CD8DC /* BarcodeScanner.swift */,
 				DE3F6B082080F72400A0BA69 /* Camera.swift */,
 				06C8CE952A3B5EFA00C39EBC /* ChatBot.swift */,
+				2281E04B3F696F5AF24879BF /* Imgur.swift */,
 				189FF270B5DD254F06FC31EC /* DeviceInfo.swift */,
 				DFED858D77B095DBB0BBCEEB /* Internet.swift */,
 				9386E415B29BF971466C494A /* AiService.swift */,
@@ -2129,6 +2132,7 @@
 				060A83D51E004E1E00C6B7D9 /* JsonUtil.swift in Sources */,
 				DED1129F20E53D940051DEDC /* FeatureCollection.swift in Sources */,
 				06C8CE982A3B5EFA00C39EBC /* ChatBot.swift in Sources */,
+				D48B2DF412D415395DA6AA36 /* Imgur.swift in Sources */,
 				7CB28FA79951A5E39E5DB643 /* DeviceInfo.swift in Sources */,
 				4A623CE0623656A210594E1B /* Internet.swift in Sources */,
 				9D44414F05483683C0649FF2 /* AiService.swift in Sources */,

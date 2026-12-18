@@ -655,6 +655,7 @@ public class YaVersion {
   // For YOUNG_ANDROID_VERSION 244:
   // - CHATBOT_COMPONENT_VERSION was incremented to 7.
   // - IMAGEBOT_COMPONENT_VERSION was incremented to 3.
+  // - CANVAS_COMPONENT_VERSION was incremented to 16.
   public static final int YOUNG_ANDROID_VERSION = 244;
 
   // ............................... Blocks Language Version Number ...............................
@@ -948,7 +949,12 @@ public class YaVersion {
   // -TapThreshold was added
   // For CANVAS_COMPONENT_VERSION 15
   // - Assets helper block was added.
-  public static final int CANVAS_COMPONENT_VERSION = 15;
+  // For CANVAS_COMPONENT_VERSION 16
+  // - Layers (AddLayer, ActiveLayer, Layers, RemoveLayer, RenameLayer, ClearLayer,
+  //   SetLayerVisible, SetLayerOpacity, MoveLayer, MergeLayerDown) were added.
+  // - Undo, Redo, CanUndo and CanRedo were added.
+  // - FloodFill and FillGap were added.
+  public static final int CANVAS_COMPONENT_VERSION = 16;
 
   // For CHART_COMPONENT_VERSION 2:
   // - The XFromZero and YFromZero properties were added
@@ -1540,6 +1546,10 @@ public class YaVersion {
   // - Initial version (CapForge Studio): device, battery, memory, storage, screen and sensors,
   //   KeepScreenOn, ScreenBrightness and HideSystemBars, on Android and iOS.
   public static final int DEVICEINFO_COMPONENT_VERSION = 1;
+
+  // For IMGUR_COMPONENT_VERSION 1:
+  // - Initial version, ported from the Imgur extension.
+  public static final int IMGUR_COMPONENT_VERSION = 1;
 
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 

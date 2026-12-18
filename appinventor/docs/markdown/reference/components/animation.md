@@ -187,6 +187,9 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 
 {:.properties}
 
+{:id="Canvas.ActiveLayer" .text .bo} *ActiveLayer*
+: The layer that drawing methods draw on.
+
 {:id="Canvas.BackgroundColor" .color} *BackgroundColor*
 : Specifies the Canvas's background color as an alpha-red-green-blue
  integer, i.e., `0xAARRGGBB`.  An alpha of `00`
@@ -205,6 +208,12 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.BorderWidth" .number} *BorderWidth*
 : Specifies the width of the `Canvas`'s border, in pixels. 0 means no border.
 
+{:id="Canvas.CanRedo" .boolean .ro .bo} *CanRedo*
+: True when there is a step that Redo can bring back.
+
+{:id="Canvas.CanUndo" .boolean .ro .bo} *CanUndo*
+: True when there is a drawing step that Undo can take back.
+
 {:id="Canvas.CornerRadius" .number} *CornerRadius*
 : Specifies the radius of the `Canvas`'s corners, in pixels. 0 means square corners.
 
@@ -213,6 +222,10 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 
 {:id="Canvas.ExtendMovesOutsideCanvas" .boolean} *ExtendMovesOutsideCanvas*
 : Determines whether moves can extend beyond the canvas borders.   Default is false. This should normally be false, and the property is provided for backwards compatibility.
+
+{:id="Canvas.FillGap" .number} *FillGap*
+: Extra pixels the flood fill spreads past the edge of the area, so that it reaches
+ under soft, anti-aliased edges and leaves no light rim.
 
 {:id="Canvas.FontSize" .number} *FontSize*
 : Specifies the font size of text drawn on the Canvas.
@@ -223,6 +236,9 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.HeightPercent" .number .wo .bo} *HeightPercent*
 : Specifies the `Canvas`'s vertical height as a percentage
  of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="Canvas.Layers" .list .ro .bo} *Layers*
+: The names of the layers, from the bottom to the top.
 
 {:id="Canvas.Left" .number} *Left*
 : Specifies the position of the Left edge of the component relative to an
@@ -303,9 +319,15 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 
 {:.methods}
 
+{:id="Canvas.AddLayer" class="method"} <i/> AddLayer(*name*{:.text})
+: Adds a transparent layer on top of the others and makes it the active layer.
+
 {:id="Canvas.Clear" class="method"} <i/> Clear()
 : Clears the canvas, without removing the background image, if one
  was provided.
+
+{:id="Canvas.ClearLayer" class="method"} <i/> ClearLayer(*name*{:.text})
+: Erases everything drawn on one layer.
 
 {:id="Canvas.DrawArc" class="method"} <i/> DrawArc(*left*{:.number},*top*{:.number},*right*{:.number},*bottom*{:.number},*startAngle*{:.number},*sweepAngle*{:.number},*useCenter*{:.boolean},*fill*{:.boolean})
 : Draw an arc on Canvas, by drawing an arc from a specified oval (specified by left, top, right & bottom).
@@ -339,11 +361,29 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
  at the specified angle using the values of the [`FontSize`](#Canvas.FontSize) and
  [`TextAlignment`](#Canvas.TextAlignment) properties.
 
+{:id="Canvas.FloodFill" class="method"} <i/> FloodFill(*x*{:.number},*y*{:.number},*color*{:.color},*tolerance*{:.number})
+: Paints the area around (x, y) that has the same color, like a paint bucket.
+
 {:id="Canvas.GetBackgroundPixelColor" class="method returns color"} <i/> GetBackgroundPixelColor(*x*{:.number},*y*{:.number})
 : Gets the color of the given pixel, ignoring sprites.
 
 {:id="Canvas.GetPixelColor" class="method returns color"} <i/> GetPixelColor(*x*{:.number},*y*{:.number})
 : Gets the color of the given pixel, including sprites.
+
+{:id="Canvas.MergeLayerDown" class="method"} <i/> MergeLayerDown(*name*{:.text})
+: Draws a layer onto the layer below it and removes it.
+
+{:id="Canvas.MoveLayer" class="method"} <i/> MoveLayer(*name*{:.text},*position*{:.number})
+: Moves a layer to a position in the stack: 1 is the bottom.
+
+{:id="Canvas.Redo" class="method"} <i/> Redo()
+: Redoes the last step that Undo took back.
+
+{:id="Canvas.RemoveLayer" class="method"} <i/> RemoveLayer(*name*{:.text})
+: Removes a layer and what is drawn on it. The base layer cannot be removed.
+
+{:id="Canvas.RenameLayer" class="method"} <i/> RenameLayer(*name*{:.text},*newName*{:.text})
+: Renames a layer.
 
 {:id="Canvas.Save" class="method returns text"} <i/> Save()
 : Saves a picture of this Canvas to the device's external storage.
@@ -357,6 +397,15 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.SetBackgroundPixelColor" class="method"} <i/> SetBackgroundPixelColor(*x*{:.number},*y*{:.number},*color*{:.color})
 : Sets the color of the given pixel.  This has no effect if the
  coordinates are out of bounds.
+
+{:id="Canvas.SetLayerOpacity" class="method"} <i/> SetLayerOpacity(*name*{:.text},*opacity*{:.number})
+: Sets how opaque a layer is, from 0 (invisible) to 100 (solid).
+
+{:id="Canvas.SetLayerVisible" class="method"} <i/> SetLayerVisible(*name*{:.text},*visible*{:.boolean})
+: Shows or hides a layer.
+
+{:id="Canvas.Undo" class="method"} <i/> Undo()
+: Undoes the last drawing step on the Canvas.
 
 ## ImageSprite  {#ImageSprite}
 

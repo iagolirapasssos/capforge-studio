@@ -10,6 +10,7 @@ Table of Contents:
 
 * [ContactPicker](#ContactPicker)
 * [EmailPicker](#EmailPicker)
+* [Imgur](#Imgur)
 * [PhoneCall](#PhoneCall)
 * [PhoneNumberPicker](#PhoneNumberPicker)
 * [Sharing](#Sharing)
@@ -332,6 +333,61 @@ An `EmailPicker` is a kind of text box. If the user begins entering the name or 
 
 {:id="EmailPicker.RequestFocus" class="method"} <i/> RequestFocus()
 : Request focus to current `EmailPicker`.
+
+## Imgur  {#Imgur}
+
+Uploads pictures to Imgur and gives back their public link. Works without signing in
+ (with a Client ID) or on a user's account (with an access token).
+
+
+
+### Properties  {#Imgur-Properties}
+
+{:.properties}
+
+{:id="Imgur.AccessToken" .text} *AccessToken*
+: An OAuth access token. When set, uploads go to that user's account.
+
+{:id="Imgur.Busy" .boolean .ro .bo} *Busy*
+: True while a request to Imgur is running.
+
+{:id="Imgur.ClientId" .text} *ClientId*
+: The Client ID of your app registered at api.imgur.com.
+
+{:id="Imgur.LastLink" .text .ro .bo} *LastLink*
+: The link of the last picture uploaded.
+
+### Events  {#Imgur-Events}
+
+{:.events}
+
+{:id="Imgur.ErrorOccurred"} ErrorOccurred(*method*{:.text},*message*{:.text})
+: Something went wrong. The message says what.
+
+{:id="Imgur.ImageDeleted"} ImageDeleted(*deleteHash*{:.text},*success*{:.boolean})
+: DeleteImage finished.
+
+{:id="Imgur.ImageInfoReceived"} ImageInfoReceived(*imageId*{:.text},*link*{:.text},*title*{:.text},*description*{:.text},*width*{:.number},*height*{:.number},*views*{:.number},*response*{:.text})
+: GetImageInfo finished.
+
+{:id="Imgur.ImageUploaded"} ImageUploaded(*link*{:.text},*imageId*{:.text},*deleteHash*{:.text},*response*{:.text})
+: A picture was uploaded. Keep the deleteHash if you may want to delete it later.
+
+### Methods  {#Imgur-Methods}
+
+{:.methods}
+
+{:id="Imgur.DeleteImage" class="method"} <i/> DeleteImage(*deleteHashOrId*{:.text})
+: Deletes a picture. Use the DeleteHash from ImageUploaded for anonymous uploads, or the image id when an AccessToken is set.
+
+{:id="Imgur.GetImageInfo" class="method"} <i/> GetImageInfo(*imageId*{:.text})
+: Gets the details of a picture by its id.
+
+{:id="Imgur.UploadImage" class="method"} <i/> UploadImage(*path*{:.text},*title*{:.text},*description*{:.text})
+: Uploads a picture (a file, an asset or a Canvas Save result) to Imgur. Title and description can be empty.
+
+{:id="Imgur.UploadImageFromUrl" class="method"} <i/> UploadImageFromUrl(*url*{:.text},*title*{:.text},*description*{:.text})
+: Asks Imgur to copy a picture from a web address. Title and description can be empty.
 
 ## PhoneCall  {#PhoneCall}
 

@@ -1013,6 +1013,52 @@
   var IMAGE_MODELS = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst',
     'gpt-image-2.5-flare', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3', 'gemini-3.1-flash-image',
     'gemini-3-pro-image', 'gemini-3.1-flash-lite-image'];
+  // Imgur: real requests from the browser with the Client ID or access token.
+  function imgurMethod(c, method, a) {
+    var p = c.props, id = str(p.ClientId || '').trim(), token = str(p.AccessToken || '').trim();
+    var api = 'https://api.imgur.com/3/';
+    if (['UploadImage', 'UploadImageFromUrl', 'DeleteImage', 'GetImageInfo'].indexOf(method) < 0) return null;
+    if (!id && !token) { fire(c, 'ErrorOccurred', [method, 'Set ClientId (or AccessToken) first.']); return undefined; }
+    function call(verb, url, body) {
+      c.busy = true;
+      return fetch(url, {method: verb, body: body,
+        headers: {Authorization: token ? 'Bearer ' + token : 'Client-ID ' + id}})
+        .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw new Error('Imgur answered ' + r.status + (j.data && j.data.error ? ': ' + j.data.error : '')); return j; }); })
+        .finally(function() { c.busy = false; });
+    }
+    function uploaded(j) {
+      var d = j.data || {};
+      c.lastLink = d.link || '';
+      fire(c, 'ImageUploaded', [d.link || '', d.id || '', d.deletehash || '', JSON.stringify(j)]);
+    }
+    function err(e) { fire(c, 'ErrorOccurred', [method, String(e && e.message || e)]); }
+    if (method === 'UploadImage' || method === 'UploadImageFromUrl') {
+      var form = new FormData();
+      if (str(a[1])) form.append('title', str(a[1]));
+      if (str(a[2])) form.append('description', str(a[2]));
+      var src = method === 'UploadImage' ? assetUrl(str(a[0])) : str(a[0]);
+      if (method === 'UploadImageFromUrl' || !/^(data:|blob:)/.test(src)) {
+        form.append('type', 'url'); form.append('image', src);
+        call('POST', api + 'image', form).then(uploaded, err);
+      } else {
+        fetch(src).then(function(r) { return r.blob(); }).then(function(b) {
+          form.append('type', 'file'); form.append('image', b, str(a[0]).split('/').pop() || 'image.png');
+          return call('POST', api + 'image', form);
+        }).then(uploaded, err);
+      }
+    } else if (method === 'DeleteImage') {
+      call('DELETE', api + 'image/' + encodeURIComponent(str(a[0])))
+        .then(function(j) { fire(c, 'ImageDeleted', [str(a[0]), !!j.success]); }, err);
+    } else {
+      call('GET', api + 'image/' + encodeURIComponent(str(a[0]))).then(function(j) {
+        var d = j.data || {};
+        fire(c, 'ImageInfoReceived', [d.id || '', d.link || '', d.title || '', d.description || '',
+          d.width || 0, d.height || 0, d.views || 0, JSON.stringify(j)]);
+      }, err);
+    }
+    return undefined;
+  }
+
   function imageMethod(c, method, a) {
     var p = c.props;
     switch (method) {
@@ -1475,6 +1521,10 @@
     'ImageBot.ErrorOccurred': ['responseCode', 'responseText'],
     'Internet.ConnectionChanged': ['isConnected', 'connectionType'],
     'Internet.PingResult': ['url', 'reachable', 'milliseconds'],
+    'Imgur.ImageUploaded': ['link', 'imageId', 'deleteHash', 'response'],
+    'Imgur.ImageDeleted': ['deleteHash', 'success'],
+    'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
+    'Imgur.ErrorOccurred': ['method', 'message'],
     'DeviceInfo.BatteryChanged': ['level', 'isCharging']
   };
 
@@ -2009,6 +2059,7 @@
     if (!c) return;
     var p = c.props;
     if (c.sprite) { spriteSet(c, prop, value); return; }
+    if (c.type === 'Canvas' && prop === 'ActiveLayer') { addLayer(c, value); return; }
     if (c.type === 'Canvas' && (prop === 'PaintColor' || prop === 'BackgroundColor')) {
       p[prop] = typeof value === 'number' ? value : parseColor(value); return;
     }
@@ -2167,9 +2218,13 @@
     if (!c) return undefined;
     var p = c.props;
     if (c.type === 'Internet') return internetGet(prop);
+    if (c.type === 'Imgur' && prop === 'Busy') return !!c.busy;
+    if (c.type === 'Imgur' && prop === 'LastLink') return c.lastLink || '';
     if (c.type === 'DeviceInfo' && DEVICE_PROPS.indexOf(prop) >= 0) return deviceGet(c, prop);
     if (c.sprite) return spriteGet(c, prop);
     if (c.type === 'Canvas') {
+      var lg = canvasGet(c, prop);
+      if (lg !== undefined) return lg;
       if (prop === 'PaintColor') { var pc = parseColor(p.PaintColor); return pc === null ? 0xFF000000 | 0 : pc; }
       if (prop === 'LineWidth') return p.LineWidth === undefined ? 2 : num(p.LineWidth);
     }
@@ -2229,6 +2284,7 @@
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
     else if (c.type === 'Internet') special = internetMethod(c, method, a);
+    else if (c.type === 'Imgur') special = imgurMethod(c, method, a);
     else if (c.type === 'DeviceInfo') special = deviceMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
@@ -2358,17 +2414,22 @@
     c.cv = cv;
     c.ctx = cv.getContext('2d');
     c.paint = document.createElement('canvas');
+    c.layers = [{name: 'base', cv: c.paint, visible: true, alpha: 1}];
+    c.active = 0;
+    c.undo = []; c.redo = [];
     c.sprites = [];
     c.w = 0; c.h = 0;
     c.ensureSize = function() {
       var r = el.getBoundingClientRect();
       var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
       if (w === c.w && h === c.h) return;
-      var old = c.paint;
-      var nu = document.createElement('canvas');
-      nu.width = w; nu.height = h;
-      if (c.w && c.h) nu.getContext('2d').drawImage(old, 0, 0);
-      c.paint = nu;
+      c.layers.forEach(function(L) {
+        var nu = document.createElement('canvas');
+        nu.width = w; nu.height = h;
+        if (c.w && c.h) nu.getContext('2d').drawImage(L.cv, 0, 0);
+        L.cv = nu;
+      });
+      c.paint = c.layers[c.active].cv;
       cv.width = w; cv.height = h;
       c.w = w; c.h = h;
     };
@@ -2381,6 +2442,7 @@
       cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
       var p = pos(e);
       drag = {sx: p[0], sy: p[1], px: p[0], py: p[1], moved: false, hit: spritesAt(c, p[0], p[1])};
+      c.inStroke = true; c.strokeSnap = false;
       fire(c, 'TouchDown', [p[0], p[1]]);
     });
     cv.addEventListener('pointermove', function(e) {
@@ -2403,9 +2465,10 @@
         fire(c, 'Touched', [p[0], p[1], hit.length > 0]);
       }
       drag = null;
+      c.inStroke = false;
     }
     cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', function() { drag = null; });
+    cv.addEventListener('pointercancel', function() { drag = null; c.inStroke = false; });
     c.loop = function() {
       if (current !== st) return;
       c.ensureSize();
@@ -2434,7 +2497,7 @@
       }
       if (c.bgImg.complete && c.bgImg.naturalWidth) ctx.drawImage(c.bgImg, 0, 0, c.w, c.h);
     }
-    ctx.drawImage(c.paint, 0, 0);
+    drawLayers(c, ctx);
     c.sprites.slice().sort(function(a, b) { return num(a.props.Z || 1) - num(b.props.Z || 1); })
       .forEach(function(s) {
         if (!spriteVisible(s)) return;
@@ -2476,7 +2539,150 @@
     }
   }
 
+  function drawLayers(c, ctx) {
+    c.layers.forEach(function(L) {
+      if (!L.visible || L.alpha <= 0) return;
+      ctx.globalAlpha = L.alpha;
+      ctx.drawImage(L.cv, 0, 0);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // Saves the active layer for Undo. A whole finger stroke is one step.
+  function beginEdit(c) {
+    c.ensureSize();
+    if (c.inStroke && c.strokeSnap) return;
+    if (c.inStroke) c.strokeSnap = true;
+    var L = c.layers[c.active];
+    c.undo.push({L: L, img: L.cv.getContext('2d').getImageData(0, 0, c.w, c.h)});
+    if (c.undo.length > 10) c.undo.shift();
+    c.redo = [];
+  }
+
+  function swapSnap(c, from, to) {
+    var snap = from.pop();
+    if (!snap || c.layers.indexOf(snap.L) < 0) return;
+    var g = snap.L.cv.getContext('2d');
+    to.push({L: snap.L, img: g.getImageData(0, 0, snap.L.cv.width, snap.L.cv.height)});
+    g.putImageData(snap.img, 0, 0);
+  }
+
+  function findLayer(c, name) {
+    for (var i = 0; i < c.layers.length; i++) if (c.layers[i].name === name) return i;
+    return -1;
+  }
+
+  function addLayer(c, name) {
+    name = str(name).trim();
+    if (!name) return;
+    var i = findLayer(c, name);
+    if (i < 0) {
+      c.ensureSize();
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, c.w); cv.height = Math.max(1, c.h);
+      c.layers.push({name: name, cv: cv, visible: true, alpha: 1});
+      i = c.layers.length - 1;
+    }
+    c.active = i;
+    c.paint = c.layers[i].cv;
+  }
+
+  function canvasGet(c, prop) {
+    switch (prop) {
+      case 'ActiveLayer': return c.layers[c.active].name;
+      case 'Layers': return c.layers.map(function(L) { return L.name; });
+      case 'CanUndo': return c.undo.length > 0;
+      case 'CanRedo': return c.redo.length > 0;
+      case 'FillGap': return c.props.FillGap === undefined ? 1 : num(c.props.FillGap);
+    }
+    return undefined;
+  }
+
+  function floodFill(c, x, y, color, tolerance) {
+    c.ensureSize();
+    var w = c.w, h = c.h;
+    x = Math.floor(x); y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    var tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    var tg = tmp.getContext('2d');
+    var bg = parseColor(c.props.BackgroundColor);
+    tg.fillStyle = bg === null ? '#ffffff' : css(bg);
+    if (bg === null || (bg >>> 0) !== 0) tg.fillRect(0, 0, w, h);
+    if (c.bgImg && c.bgImg.complete && c.bgImg.naturalWidth) tg.drawImage(c.bgImg, 0, 0, w, h);
+    drawLayers(c, tg);
+    var src = tg.getImageData(0, 0, w, h).data;
+    var t = (y * w + x) * 4;
+    var tr = src[t], tgc = src[t + 1], tb = src[t + 2], ta = src[t + 3];
+    var tol = Math.max(0, Math.min(100, num(tolerance))) * 255 / 100;
+    function dist(i) {
+      var o = i * 4;
+      return Math.max(Math.abs(src[o] - tr), Math.abs(src[o + 1] - tgc), Math.abs(src[o + 2] - tb), Math.abs(src[o + 3] - ta));
+    }
+    var mask = new Uint8Array(w * h), stack = [y * w + x];
+    while (stack.length) {
+      var p = stack.pop();
+      if (mask[p] || dist(p) > tol) continue;
+      var py = Math.floor(p / w), row = py * w, lx = p - row, rx = lx;
+      while (lx > 0 && !mask[row + lx - 1] && dist(row + lx - 1) <= tol) lx--;
+      while (rx < w - 1 && !mask[row + rx + 1] && dist(row + rx + 1) <= tol) rx++;
+      for (var i = lx; i <= rx; i++) mask[row + i] = 1;
+      [py - 1, py + 1].forEach(function(ny) {
+        if (ny < 0 || ny >= h) return;
+        var run = false;
+        for (var j = lx; j <= rx; j++) {
+          var q = ny * w + j, inside = !mask[q] && dist(q) <= tol;
+          if (inside && !run) stack.push(q);
+          run = inside;
+        }
+      });
+    }
+    var gap = canvasGet(c, 'FillGap');
+    for (var pass = 0; pass < gap; pass++) {
+      var mark = pass + 2;
+      for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+        var k = yy * w + xx;
+        if (mask[k]) continue;
+        var touch = false;
+        for (var dy = -1; dy <= 1 && !touch; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var nx = xx + dx, ny2 = yy + dy;
+          if ((dx || dy) && nx >= 0 && ny2 >= 0 && nx < w && ny2 < h) {
+            var m = mask[ny2 * w + nx];
+            if (m && m !== mark) { touch = true; break; }
+          }
+        }
+        if (touch) mask[k] = mark;
+      }
+    }
+    beginEdit(c);
+    var g = c.paint.getContext('2d');
+    var out = g.getImageData(0, 0, w, h), d = out.data;
+    var col = typeof color === 'number' ? color : parseColor(color);
+    if (col === null) col = 0xFF000000 | 0;
+    var fa = ((col >>> 24) & 255) / 255, fr = (col >> 16) & 255, fg = (col >> 8) & 255, fb = col & 255;
+    for (var n = 0; n < w * h; n++) {
+      if (!mask[n]) continue;
+      var o = n * 4, la = d[o + 3] / 255;
+      if (mask[n] > 1) {
+        if (la >= 1) continue;
+        if (la > 0) {
+          // soft edge on this layer: paint goes under it
+          d[o] = d[o] * la + fr * (1 - la); d[o + 1] = d[o + 1] * la + fg * (1 - la); d[o + 2] = d[o + 2] * la + fb * (1 - la);
+          d[o + 3] = 255 * (la + fa * (1 - la));
+          continue;
+        }
+        var a = fa * Math.max(0, 1 - dist(n) / 255);
+        if (a < 0.02) continue;
+        d[o] = fr; d[o + 1] = fg; d[o + 2] = fb; d[o + 3] = a * 255;
+      } else {
+        d[o] = fr; d[o + 1] = fg; d[o + 2] = fb; d[o + 3] = fa * 255;
+      }
+    }
+    g.putImageData(out, 0, 0);
+  }
+
   function paintCtx(c) {
+    beginEdit(c);
     c.ensureSize();
     var g = c.paint.getContext('2d');
     var col = canvasColor(c.props.PaintColor, '#000000');
@@ -2490,7 +2696,59 @@
   function canvasMethod(c, method, a) {
     var g;
     switch (method) {
-      case 'Clear': c.ensureSize(); c.paint.getContext('2d').clearRect(0, 0, c.w, c.h); return undefined;
+      case 'Clear':
+        c.ensureSize(); c.undo = []; c.redo = [];
+        c.layers.forEach(function(L) { L.cv.getContext('2d').clearRect(0, 0, c.w, c.h); });
+        return undefined;
+      case 'FloodFill': floodFill(c, num(a[0]), num(a[1]), a[2], a[3]); return undefined;
+      case 'Undo': swapSnap(c, c.undo, c.redo); return undefined;
+      case 'Redo': swapSnap(c, c.redo, c.undo); return undefined;
+      case 'AddLayer': addLayer(c, a[0]); return undefined;
+      case 'RemoveLayer': {
+        var ri = findLayer(c, str(a[0]));
+        if (ri < 0 || c.layers.length < 2) return undefined;
+        var gone = c.layers.splice(ri, 1)[0];
+        c.undo = c.undo.filter(function(u) { return u.L !== gone; });
+        c.redo = c.redo.filter(function(u) { return u.L !== gone; });
+        if (c.active >= ri) c.active = Math.max(0, c.active - 1);
+        c.paint = c.layers[c.active].cv;
+        return undefined;
+      }
+      case 'RenameLayer': {
+        var rn = findLayer(c, str(a[0]));
+        if (rn >= 0 && str(a[1]) && findLayer(c, str(a[1])) < 0) c.layers[rn].name = str(a[1]);
+        return undefined;
+      }
+      case 'ClearLayer': {
+        var cl = findLayer(c, str(a[0]));
+        if (cl >= 0) { c.ensureSize(); c.layers[cl].cv.getContext('2d').clearRect(0, 0, c.w, c.h); }
+        return undefined;
+      }
+      case 'SetLayerVisible': {
+        var lv = findLayer(c, str(a[0]));
+        if (lv >= 0) c.layers[lv].visible = bool(a[1]);
+        return undefined;
+      }
+      case 'SetLayerOpacity': {
+        var lo = findLayer(c, str(a[0]));
+        if (lo >= 0) c.layers[lo].alpha = Math.max(0, Math.min(100, num(a[1]))) / 100;
+        return undefined;
+      }
+      case 'MoveLayer': {
+        var ml = findLayer(c, str(a[0]));
+        if (ml < 0) return undefined;
+        var act = c.layers[c.active], item = c.layers.splice(ml, 1)[0];
+        c.layers.splice(Math.max(0, Math.min(c.layers.length, num(a[1]) - 1)), 0, item);
+        c.active = c.layers.indexOf(act);
+        return undefined;
+      }
+      case 'MergeLayerDown': {
+        var md = findLayer(c, str(a[0]));
+        if (md <= 0) return undefined;
+        var top = c.layers[md], below = c.layers[md - 1].cv.getContext('2d');
+        if (top.visible) { below.globalAlpha = top.alpha; below.drawImage(top.cv, 0, 0); below.globalAlpha = 1; }
+        return canvasMethod(c, 'RemoveLayer', [top.name]);
+      }
       case 'DrawLine':
         g = paintCtx(c); g.beginPath(); g.moveTo(num(a[0]), num(a[1])); g.lineTo(num(a[2]), num(a[3])); g.stroke();
         return undefined;
@@ -2513,7 +2771,7 @@
         return undefined;
       case 'GetBackgroundPixelColor': case 'GetPixelColor': {
         c.ensureSize();
-        var d = (method === 'GetPixelColor' ? c.ctx : c.paint.getContext('2d')).getImageData(num(a[0]), num(a[1]), 1, 1).data;
+        var d = c.ctx.getImageData(num(a[0]), num(a[1]), 1, 1).data;
         return ((d[3] << 24) | (d[0] << 16) | (d[1] << 8) | d[2]) | 0;
       }
       case 'Save': case 'SaveAs': return '';
