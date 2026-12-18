@@ -13,6 +13,7 @@ Table of Contents:
 * [CheckBox](#CheckBox)
 * [CircularProgress](#CircularProgress)
 * [DatePicker](#DatePicker)
+* [FloatingWindow](#FloatingWindow)
 * [Image](#Image)
 * [Label](#Label)
 * [LinearProgress](#LinearProgress)
@@ -557,6 +558,91 @@ Valid values for the month field are 1-12 and 1-31 for the day field.
 
 {:id="DatePicker.SetDateToDisplayFromInstant" class="method"} <i/> SetDateToDisplayFromInstant(*instant*{:.InstantInTime})
 : Allows the user to set the date from the instant to be displayed when the date picker opens.
+
+## FloatingWindow  {#FloatingWindow}
+
+Makes the app float. It shows a round bubble that can be dragged around the screen, and it
+ can lift any visible component (a whole arrangement too) out of the screen into a small
+ floating window. With the "display over other apps" permission, the bubble and the floating
+ windows stay on top of other apps after the user leaves the app, and tapping the bubble
+ brings the app back.
+
+
+
+### Properties  {#FloatingWindow-Properties}
+
+{:.properties}
+
+{:id="FloatingWindow.BubbleColor" .color} *BubbleColor*
+: The color of the bubble behind its picture.
+
+{:id="FloatingWindow.BubbleImage" .text} *BubbleImage*
+: The picture inside the bubble. With no picture, the bubble shows the app's icon.
+
+{:id="FloatingWindow.BubbleSize" .number} *BubbleSize*
+: The size of the bubble, in pixels.
+
+{:id="FloatingWindow.BubbleVisible" .boolean .ro .bo} *BubbleVisible*
+: Whether the bubble is showing.
+
+{:id="FloatingWindow.CanDrawOverlays" .boolean .ro .bo} *CanDrawOverlays*
+: Whether the app may display over other apps.
+
+{:id="FloatingWindow.FloatOutsideApp" .boolean} *FloatOutsideApp*
+: Floating windows stay on top of other apps when the user leaves the app. Needs the display over other apps permission; without it they float inside the app.
+
+{:id="FloatingWindow.ShowBubbleInBackground" .boolean} *ShowBubbleInBackground*
+: Shows the bubble over other apps while the user is away from the app. Tapping it brings the app back. Needs the display over other apps permission.
+
+{:id="FloatingWindow.SnapToEdge" .boolean} *SnapToEdge*
+: After a drag, the bubble and floating windows move to the nearest side of the screen.
+
+### Events  {#FloatingWindow-Events}
+
+{:.events}
+
+{:id="FloatingWindow.BubbleClick"} BubbleClick()
+: The user tapped the bubble.
+
+{:id="FloatingWindow.BubbleMoved"} BubbleMoved(*x*{:.number},*y*{:.number})
+: The user dragged the bubble to x, y.
+
+{:id="FloatingWindow.FloatingMoved"} FloatingMoved(*component*{:.component},*x*{:.number},*y*{:.number})
+: The user dragged a floating component to x, y.
+
+{:id="FloatingWindow.OverlayPermissionChanged"} OverlayPermissionChanged(*granted*{:.boolean})
+: The display over other apps permission was granted or taken away.
+
+### Methods  {#FloatingWindow-Methods}
+
+{:.methods}
+
+{:id="FloatingWindow.BringAppToFront" class="method"} <i/> BringAppToFront()
+: Brings the app back to the front, for example from the bubble's click while the user is in another app.
+
+{:id="FloatingWindow.DockComponent" class="method"} <i/> DockComponent(*component*{:.component})
+: Puts a floating component back where it was on the screen.
+
+{:id="FloatingWindow.FloatComponent" class="method"} <i/> FloatComponent(*component*{:.component},*x*{:.number},*y*{:.number},*width*{:.number},*height*{:.number})
+: Lifts a visible component, such as an arrangement with other components inside, out of the screen into a floating window at x, y. The user can drag it by any part, and its buttons keep working. Width and height are in pixels; 0 keeps the component's own size.
+
+{:id="FloatingWindow.HideBubble" class="method"} <i/> HideBubble()
+: Hides the bubble.
+
+{:id="FloatingWindow.IsFloating" class="method returns boolean"} <i/> IsFloating(*component*{:.component})
+: Whether the component is floating now.
+
+{:id="FloatingWindow.MoveBubble" class="method"} <i/> MoveBubble(*x*{:.number},*y*{:.number})
+: Moves the bubble to x, y, in pixels.
+
+{:id="FloatingWindow.MoveFloating" class="method"} <i/> MoveFloating(*component*{:.component},*x*{:.number},*y*{:.number})
+: Moves a floating component to x, y, in pixels.
+
+{:id="FloatingWindow.RequestOverlayPermission" class="method"} <i/> RequestOverlayPermission()
+: Opens the phone's settings page where the user can let the app display over other apps. OverlayPermissionChanged runs when they come back.
+
+{:id="FloatingWindow.ShowBubble" class="method"} <i/> ShowBubble()
+: Shows the bubble now.
 
 ## Image  {#Image}
 

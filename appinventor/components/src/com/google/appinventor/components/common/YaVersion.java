@@ -1569,6 +1569,11 @@ public class YaVersion {
   //   the app runs, from a JSON file or blocks, on Android and iOS.
   public static final int APPTRANSLATOR_COMPONENT_VERSION = 1;
 
+  // For FLOATINGWINDOW_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): a draggable bubble and floating components, over
+  //   other apps on Android with the overlay permission, inside the app on iOS.
+  public static final int FLOATINGWINDOW_COMPONENT_VERSION = 1;
+
   public static final int PHONESTATUS_COMPONENT_VERSION = 1;
 
   // For PLAYER_COMPONENT_VERSION 2:

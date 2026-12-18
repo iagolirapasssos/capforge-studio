@@ -414,7 +414,7 @@
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
-    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1};
+    ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -1118,6 +1118,98 @@
   var IMAGE_MODELS = ['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst',
     'gpt-image-2.5-flare', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3', 'gemini-3.1-flash-image',
     'gemini-3-pro-image', 'gemini-3.1-flash-lite-image'];
+  // FloatingWindow: a draggable bubble and floating components inside the phone screen.
+  function floatDrag(st, c, el, onTap, onMoved) {
+    var sx, sy, ox, oy, moved = false, down = false;
+    el.addEventListener('pointerdown', function(e) {
+      down = true; moved = false; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop;
+    });
+    window.addEventListener('pointermove', function(e) {
+      if (!down) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) > 6) { moved = true; el.setPointerCapture && el.setPointerCapture(e.pointerId); }
+      if (moved) { el.style.left = (ox + dx) + 'px'; el.style.top = (oy + dy) + 'px'; e.preventDefault(); }
+    });
+    window.addEventListener('pointerup', function() {
+      if (!down) return;
+      down = false;
+      if (!moved) { if (onTap) onTap(); return; }
+      floatClamp(st, c, el, c.props.SnapToEdge === undefined || bool(c.props.SnapToEdge));
+      onMoved(Math.round(el.offsetLeft), Math.round(el.offsetTop));
+    }, true);
+    el.addEventListener('click', function(e) { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  function floatClamp(st, c, el, snap) {
+    var r = st.root, w = el.offsetWidth, h = el.offsetHeight;
+    var x = Math.max(0, Math.min(el.offsetLeft, r.clientWidth - w));
+    var y = Math.max(0, Math.min(el.offsetTop, r.clientHeight - h));
+    if (snap) x = x + w / 2 < r.clientWidth / 2 ? 0 : r.clientWidth - w;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+  }
+  function floatingMethod(st, c, method, a) {
+    var p = c.props;
+    c.floating = c.floating || [];
+    function find(comp) { return c.floating.filter(function(f) { return f.comp === comp; })[0]; }
+    switch (method) {
+      case 'ShowBubble': {
+        if (c.bubble) c.bubble.remove();
+        var size = p.BubbleSize === undefined ? 56 : num(p.BubbleSize);
+        var b = document.createElement('div');
+        var col = parseColor(p.BubbleColor === undefined ? '&HFF2563EB' : p.BubbleColor);
+        b.style.cssText = 'position:absolute;z-index:25;border-radius:50%;cursor:grab;touch-action:none;' +
+          'box-shadow:0 4px 12px rgba(0,0,0,.3);background-size:cover;background-position:center;' +
+          'width:' + size + 'px;height:' + size + 'px;background-color:' + css(col === null ? 0xFF2563EB | 0 : col);
+        if (p.BubbleImage) b.style.backgroundImage = 'url("' + assetUrl(p.BubbleImage) + '")';
+        st.root.appendChild(b);
+        b.style.left = (st.root.clientWidth - size) + 'px'; b.style.top = Math.round(st.root.clientHeight / 3) + 'px';
+        floatDrag(st, c, b, function() { fire(c, 'BubbleClick', []); },
+          function(x, y) { fire(c, 'BubbleMoved', [x, y]); });
+        c.bubble = b;
+        return undefined;
+      }
+      case 'HideBubble': if (c.bubble) { c.bubble.remove(); c.bubble = null; } return undefined;
+      case 'MoveBubble':
+        if (c.bubble) { c.bubble.style.left = num(a[0]) + 'px'; c.bubble.style.top = num(a[1]) + 'px'; floatClamp(st, c, c.bubble, false); }
+        return undefined;
+      case 'FloatComponent': {
+        var comp = a[0];
+        if (!comp || !comp.el || find(comp)) return undefined;
+        var holder = document.createComment('float');
+        comp.el.parentNode.insertBefore(holder, comp.el);
+        var f = document.createElement('div');
+        f.style.cssText = 'position:absolute;z-index:24;background:#fff;border-radius:12px;overflow:hidden;' +
+          'box-shadow:0 6px 18px rgba(0,0,0,.28);touch-action:none;cursor:grab;';
+        f.style.width = num(a[3]) > 0 ? num(a[3]) + 'px' : 'max-content';
+        f.style.maxWidth = '100%';
+        if (num(a[4]) > 0) f.style.height = num(a[4]) + 'px';
+        f.appendChild(comp.el);
+        st.root.appendChild(f);
+        f.style.left = num(a[1]) + 'px'; f.style.top = num(a[2]) + 'px';
+        floatClamp(st, c, f, false);
+        floatDrag(st, c, f, null, function(x, y) { fire(c, 'FloatingMoved', [comp, x, y]); });
+        c.floating.push({comp: comp, frame: f, holder: holder});
+        if (c.bubble) st.root.appendChild(c.bubble);
+        return undefined;
+      }
+      case 'DockComponent': {
+        var d = find(a[0]);
+        if (!d) return undefined;
+        d.holder.parentNode.insertBefore(d.comp.el, d.holder);
+        d.holder.remove(); d.frame.remove();
+        c.floating.splice(c.floating.indexOf(d), 1);
+        return undefined;
+      }
+      case 'MoveFloating': {
+        var m = find(a[0]);
+        if (m) { m.frame.style.left = num(a[1]) + 'px'; m.frame.style.top = num(a[2]) + 'px'; floatClamp(st, c, m.frame, false); }
+        return undefined;
+      }
+      case 'IsFloating': return !!find(a[0]);
+      case 'RequestOverlayPermission': toast(T.floatOverlay || 'Display over other apps works in the built Android app.'); fire(c, 'OverlayPermissionChanged', [false]); return undefined;
+      case 'BringAppToFront': return undefined;
+    }
+    return null;
+  }
   // AppTranslator: swaps Text, Hint, Title, Message and list items for their translations.
   var TR_PROPS = ['Text', 'Hint', 'Title', 'Message', 'ElementsFromString'];
   function trNorm(l) { return str(l || '').trim().replace(/_/g, '-').toLowerCase(); }
@@ -1733,6 +1825,9 @@
     'Imgur.ErrorOccurred': ['method', 'message'],
     'AppTranslator.LanguageChanged': ['language'],
     'AppTranslator.ErrorOccurred': ['message'],
+    'FloatingWindow.BubbleMoved': ['x', 'y'],
+    'FloatingWindow.FloatingMoved': ['component', 'x', 'y'],
+    'FloatingWindow.OverlayPermissionChanged': ['granted'],
     'DeviceInfo.BatteryChanged': ['level', 'isCharging']
   };
 
@@ -2426,6 +2521,8 @@
     if (!c) return undefined;
     var p = c.props;
     if (c.type === 'Internet') return internetGet(prop);
+    if (c.type === 'FloatingWindow' && prop === 'CanDrawOverlays') return false;
+    if (c.type === 'FloatingWindow' && prop === 'BubbleVisible') return !!c.bubble;
     if (c.type === 'AppTranslator') { var tv = translatorGet(c, prop); if (tv !== undefined) return tv; }
     if (c.type === 'Imgur' && prop === 'Busy') return !!c.busy;
     if (c.type === 'Imgur' && prop === 'LastLink') return c.lastLink || '';
@@ -2497,6 +2594,7 @@
     else if (c.type === 'Internet') special = internetMethod(c, method, a);
     else if (c.type === 'Imgur') special = imgurMethod(c, method, a);
     else if (c.type === 'AppTranslator') special = translatorMethod(st, c, method, a);
+    else if (c.type === 'FloatingWindow') special = floatingMethod(st, c, method, a);
     else if (c.type === 'DeviceInfo') special = deviceMethod(c, method, a);
     else if (VISION[c.type]) {
       // ML Kit and Apple Vision run only in the built app.
