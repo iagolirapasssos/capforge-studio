@@ -375,8 +375,8 @@ open class Sprite: ViewComponent, UIGestureRecognizerDelegate {
    */
   @objc open func MoveIntoBounds() {
     var moved = false
-    let canvasWidth = Int32(_canvas.canvasView.bounds.width)
-    let canvasHeight = Int32(_canvas.canvasView.bounds.height)
+    let canvasWidth = Int32(_canvas.worldWidth)
+    let canvasHeight = Int32(_canvas.worldHeight)
 
     // We set the xLeft and/or yTop fields directly, instead of calling X(123) and Y(123), to avoid
     // having multiple calls to registerChange.
@@ -546,8 +546,8 @@ open class Sprite: ViewComponent, UIGestureRecognizerDelegate {
       return Direction.none
     }
 
-    let canvasWidth = Int32(_canvas.canvasView.bounds.width)
-    let canvasHeight = Int32(_canvas.canvasView.bounds.height)
+    let canvasWidth = Int32(_canvas.worldWidth)
+    let canvasHeight = Int32(_canvas.worldHeight)
 
     let west = overWestEdge()
     let north = overNorthEdge()

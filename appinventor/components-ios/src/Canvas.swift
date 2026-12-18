@@ -41,8 +41,8 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
     canvas?._inStroke = true
     canvas?._strokeRecorded = false
     if let loc = touches.first?.location(in: self.canvas?._view) {
-      let x = max(CGFloat(0), loc.x)
-      let y = max(CGFloat(0), loc.y)
+      let x = max(CGFloat(0), loc.x) + (canvas?.cameraX ?? 0)
+      let y = max(CGFloat(0), loc.y) + (canvas?.cameraY ?? 0)
       let rect = CGRect(x: max(0, x - HALF_FINGER_WIDTH),
                         y: max(0, y - HALF_FINGER_HEIGHT),
                         width: FINGER_WIDTH,
@@ -70,8 +70,8 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
           && !(self.canvas!.ExtendMovesOutsideCanvas)) {
         return
       }
-      let x = max(CGFloat(0), loc.x)
-      let y = max(CGFloat(0), loc.y)
+      let x = max(CGFloat(0), loc.x) + (canvas?.cameraX ?? 0)
+      let y = max(CGFloat(0), loc.y) + (canvas?.cameraY ?? 0)
       let rect = CGRect(x: max(0, x - HALF_FINGER_WIDTH),
                         y: max(0, y - HALF_FINGER_HEIGHT),
                         width: FINGER_WIDTH,
@@ -107,8 +107,8 @@ private class CanvasGestureRecognizer: UIGestureRecognizer {
 
   override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
     if let loc = touches.first?.location(in: self.canvas?._view) {
-      let x = Float(max(CGFloat(0), loc.x))
-      let y = Float(max(CGFloat(0), loc.y))
+      let x = Float(max(CGFloat(0), loc.x) + (canvas?.cameraX ?? 0))
+      let y = Float(max(CGFloat(0), loc.y) + (canvas?.cameraY ?? 0))
       var handled = false
       draggedSprites.forEach { (sprite) in
         if sprite.Enabled && sprite.Visible {
@@ -178,6 +178,15 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
   fileprivate var _strokeRecorded = false
   fileprivate var _fillGap: Int32 = 1
 
+  /// The game world can be bigger than the canvas; the camera shows part of it.
+  fileprivate var _worldLayer = CALayer()
+  fileprivate var _worldWidth: Int32 = 0
+  fileprivate var _worldHeight: Int32 = 0
+  fileprivate var _cameraX = CGFloat(0)
+  fileprivate var _cameraY = CGFloat(0)
+  fileprivate weak var _followedSprite: Sprite? = nil
+  fileprivate var _tileMaps = [TileMap]()
+
   public override init(_ parent: ComponentContainer) {
     _view = CanvasView()
     super.init(parent)
@@ -198,6 +207,8 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     let baseLayer = CALayer()
     _view.layer.addSublayer(baseLayer)
     _drawLayers.append((name: "base", layer: baseLayer))
+    _worldLayer.zPosition = 0.5
+    _view.layer.addSublayer(_worldLayer)
 
     _backgroundImageView.topAnchor.constraint(equalTo: _view.topAnchor).isActive = true
     _backgroundImageView.bottomAnchor.constraint(equalTo: _view.bottomAnchor).isActive = true
@@ -424,8 +435,8 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     let startY = max(0, y - HALF_FINGER_HEIGHT)
     let origin = CGPoint(x: startX, y: startY)
 
-    let width = min(CGFloat(Width), startX + FINGER_WIDTH) - startX
-    let height = min(CGFloat(Height), startY + FINGER_HEIGHT) - startY
+    let width = min(worldWidth, startX + FINGER_WIDTH) - startX
+    let height = min(worldHeight, startY + FINGER_HEIGHT) - startY
     let size = CGSize(width: width, height: height)
 
     return CGRect(origin: origin, size: size)
@@ -437,8 +448,8 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
   }
   
   @objc func onTap(gesture: UITapGestureRecognizer) {
-    let x = gesture.location(in: _view).x
-    let y = gesture.location(in: _view).y
+    let x = gesture.location(in: _view).x + _cameraX
+    let y = gesture.location(in: _view).y + _cameraY
     let rect = getGestureBoundingBox(x, y)
 
     var touchedAnySprite = false
@@ -457,8 +468,8 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
   }
 
   @objc func onLongTouch(gesture: UILongPressGestureRecognizer) {
-    let x = gesture.location(in: _view).x
-    let y = gesture.location(in: _view).y
+    let x = gesture.location(in: _view).x + _cameraX
+    let y = gesture.location(in: _view).y + _cameraY
     let rect = getGestureBoundingBox(x, y)
 
     if gesture.state == UIGestureRecognizer.State.began {
@@ -500,8 +511,8 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
     switch gesture.state {
     case .began:
       // save starting position
-      _flingStartX = gesture.location(in: _view).x
-      _flingStartY = gesture.location(in: _view).y
+      _flingStartX = gesture.location(in: _view).x + _cameraX
+      _flingStartY = gesture.location(in: _view).y + _cameraY
 
     case .ended:
       let speed = pow(pow(velocity.x, 2) + pow(velocity.y, 2), 0.5)
@@ -566,13 +577,142 @@ public class Canvas: ViewComponent, AbstractMethodsForViewComponent, UIGestureRe
   
   @objc func addSprite(_ sprite: Sprite) {
     _sprites.append(sprite)
-    _view.layer.addSublayer(sprite.DisplayLayer)
+    _worldLayer.addSublayer(sprite.DisplayLayer)
   }
   
   // Re-render the sprite imageLayer when change has been registered.
   @objc func registerChange(_ sprite: Sprite) {
     sprite.updateDisplayLayer()
     findSpriteCollisions(sprite)
+    if let followed = _followedSprite, followed == sprite {
+      updateCameraFollow()
+    }
+  }
+
+  // MARK: Game world and camera
+
+  /// The width of the game world, never smaller than the canvas.
+  @objc var worldWidth: CGFloat {
+    return max(CGFloat(_worldWidth), _view.bounds.width)
+  }
+
+  /// The height of the game world, never smaller than the canvas.
+  @objc var worldHeight: CGFloat {
+    return max(CGFloat(_worldHeight), _view.bounds.height)
+  }
+
+  @objc var cameraX: CGFloat {
+    return _cameraX
+  }
+
+  @objc var cameraY: CGFloat {
+    return _cameraY
+  }
+
+  fileprivate func applyCamera() {
+    _cameraX = max(0, min(_cameraX, worldWidth - _view.bounds.width))
+    _cameraY = max(0, min(_cameraY, worldHeight - _view.bounds.height))
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    _worldLayer.frame = _view.bounds
+    _worldLayer.sublayerTransform = CATransform3DMakeTranslation(-_cameraX, -_cameraY, 0)
+    CATransaction.commit()
+    for map in _tileMaps {
+      map.refreshTiles()
+    }
+  }
+
+  fileprivate func updateCameraFollow() {
+    guard let s = _followedSprite else {
+      return
+    }
+    _cameraX = CGFloat(s.X) + CGFloat(s.Width) / 2 - _view.bounds.width / 2
+    _cameraY = CGFloat(s.Y) + CGFloat(s.Height) / 2 - _view.bounds.height / 2
+    applyCamera()
+  }
+
+  @objc open var WorldWidth: Int32 {
+    get {
+      return Int32(worldWidth)
+    }
+    set(width) {
+      _worldWidth = max(0, width)
+      applyCamera()
+    }
+  }
+
+  @objc open var WorldHeight: Int32 {
+    get {
+      return Int32(worldHeight)
+    }
+    set(height) {
+      _worldHeight = max(0, height)
+      applyCamera()
+    }
+  }
+
+  @objc open var CameraX: Float {
+    get {
+      return Float(_cameraX)
+    }
+    set(x) {
+      _cameraX = CGFloat(x)
+      applyCamera()
+    }
+  }
+
+  @objc open var CameraY: Float {
+    get {
+      return Float(_cameraY)
+    }
+    set(y) {
+      _cameraY = CGFloat(y)
+      applyCamera()
+    }
+  }
+
+  @objc open func FollowSprite(_ sprite: Sprite) {
+    _followedSprite = sprite
+    updateCameraFollow()
+  }
+
+  @objc open func StopFollowing() {
+    _followedSprite = nil
+  }
+
+  @objc open func CenterCameraOn(_ x: Float, _ y: Float) {
+    _cameraX = CGFloat(x) - _view.bounds.width / 2
+    _cameraY = CGFloat(y) - _view.bounds.height / 2
+    applyCamera()
+  }
+
+  @objc open func ScreenToWorldX(_ x: Float) -> Float {
+    return x + Float(_cameraX)
+  }
+
+  @objc open func ScreenToWorldY(_ y: Float) -> Float {
+    return y + Float(_cameraY)
+  }
+
+  @objc func addTileMap(_ map: TileMap) {
+    if !_tileMaps.contains(where: { $0 === map }) {
+      _tileMaps.append(map)
+      _worldLayer.insertSublayer(map.tileLayer, at: 0)
+      map.refreshTiles()
+    }
+  }
+
+  @objc func removeTileMap(_ map: TileMap) {
+    _tileMaps.removeAll(where: { $0 === map })
+    map.tileLayer.removeFromSuperlayer()
+  }
+
+  @objc var visibleWidth: CGFloat {
+    return _view.bounds.width
+  }
+
+  @objc var visibleHeight: CGFloat {
+    return _view.bounds.height
   }
   
   fileprivate func findSpriteCollisions(_ movedSprite: Sprite) {
@@ -1459,6 +1599,7 @@ open class CanvasView: UIView {
     if frame.size != .zero {
       _oldSize = frame.size
     }
+    _canvas?.applyCamera()
   }
 }
 

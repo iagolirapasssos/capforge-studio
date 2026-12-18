@@ -77,6 +77,24 @@ public class ImageSprite extends Sprite {
   private int heightHint = LENGTH_PREFERRED;
   private String picturePath = "";  // Picture property
   private boolean rotates;
+  // Costumes: pictures shown one after the other, like the frames of an animation.
+  private final java.util.List<String> costumes = new ArrayList<>();
+  private final java.util.Map<String, Drawable> costumeCache = new java.util.HashMap<>();
+  private int costume = 0;
+  private int costumeInterval = 150;
+  private boolean costumesPlaying = false;
+  private boolean flipHorizontal = false;
+  private final android.os.Handler costumeHandler = new android.os.Handler();
+  private final Runnable costumeTick = new Runnable() {
+    @Override
+    public void run() {
+      if (!costumesPlaying || costumes.size() < 2) {
+        return;
+      }
+      showCostume((costume + 1) % costumes.size());
+      costumeHandler.postDelayed(this, Math.max(16, costumeInterval));
+    }
+  };
 
   /**
    * Constructor for ImageSprite.
@@ -103,6 +121,10 @@ public class ImageSprite extends Sprite {
       drawable.setBounds(xinit, yinit, xinit + w, yinit + h);
       // If the sprite doesn't rotate, just draw the drawable
       // within the bounds of the sprite rectangle
+      if (flipHorizontal) {
+        canvas.save();
+        canvas.scale(-1, 1, xinit + w / 2f, yinit + h / 2f);
+      }
       if (!rotates) {
         drawable.draw(canvas);
       } else {
@@ -114,6 +136,9 @@ public class ImageSprite extends Sprite {
         // rotation will be the origin of the sprite
         canvas.rotate((float) (- Heading()), xinit + w * (float) u, yinit + h * (float) v);
         drawable.draw(canvas);
+        canvas.restore();
+      }
+      if (flipHorizontal) {
         canvas.restore();
       }
     }
@@ -287,12 +312,14 @@ public class ImageSprite extends Sprite {
   @Override
   public void onDelete() {
     stopAnimation();
+    costumeHandler.removeCallbacks(costumeTick);
     super.onDelete();
   }
 
   @Override
   public void onDestroy() {
     stopAnimation();
+    costumeHandler.removeCallbacks(costumeTick);
     super.onDestroy();
   }
 
@@ -322,6 +349,177 @@ public class ImageSprite extends Sprite {
     if (drawable instanceof GifMovieDrawable) {
       ((GifMovieDrawable) drawable).reset();
     }
+  }
+
+  // ---- Costumes (frame animation) and flipping ----
+
+  private Drawable costumeDrawable(String path) {
+    Drawable d = costumeCache.get(path);
+    if (d == null) {
+      try {
+        d = MediaUtil.getDrawable(form, path);
+      } catch (Exception e) {
+        Log.e("ImageSprite", "Unable to load costume " + path);
+        return null;
+      }
+      if (d != null) {
+        costumeCache.put(path, d);
+      }
+    }
+    return d;
+  }
+
+  private void showCostume(int index) {
+    if (costumes.isEmpty()) {
+      return;
+    }
+    costume = Math.max(0, Math.min(costumes.size() - 1, index));
+    String path = costumes.get(costume);
+    Drawable d = costumeDrawable(path);
+    if (d != null) {
+      stopAnimation();
+      picturePath = path;
+      drawable = d;
+      registerChange();
+    }
+  }
+
+  private void restartCostumeTimer() {
+    costumeHandler.removeCallbacks(costumeTick);
+    if (costumesPlaying && costumes.size() > 1) {
+      costumeHandler.postDelayed(costumeTick, Math.max(16, costumeInterval));
+    }
+  }
+
+  private static java.util.List<String> splitNames(String names) {
+    java.util.List<String> out = new ArrayList<>();
+    if (names == null) {
+      return out;
+    }
+    for (String n : names.split(",")) {
+      n = n.trim();
+      if (!n.isEmpty()) {
+        out.add(n);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * The pictures (costumes) of this sprite, separated by commas, for example
+   * {@code "hero1.png, hero2.png, hero3.png"}. Turn on {@code CostumesPlaying} to show them one
+   * after the other.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_TEXTAREA, defaultValue = "")
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public void Costumes(String names) {
+    costumes.clear();
+    costumes.addAll(splitNames(names));
+    costumeCache.clear();
+    if (!costumes.isEmpty()) {
+      showCostume(0);
+    }
+    restartCostumeTimer();
+  }
+
+  @SimpleProperty(description = "The pictures (costumes) of this sprite, separated by commas. "
+      + "Turn on CostumesPlaying to show them one after the other, like the frames of an "
+      + "animation.")
+  public String Costumes() {
+    StringBuilder sb = new StringBuilder();
+    for (String c : costumes) {
+      if (sb.length() > 0) {
+        sb.append(',');
+      }
+      sb.append(c);
+    }
+    return sb.toString();
+  }
+
+  @SimpleProperty(description = "The number of the costume shown now, starting at 1.")
+  public int Costume() {
+    return costumes.isEmpty() ? 0 : costume + 1;
+  }
+
+  @SimpleProperty
+  public void Costume(int number) {
+    showCostume(number - 1);
+  }
+
+  @SimpleProperty(description = "The number of costumes.")
+  public int CostumeCount() {
+    return costumes.size();
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "150")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public void CostumeInterval(int ms) {
+    costumeInterval = Math.max(16, ms);
+    restartCostumeTimer();
+  }
+
+  @SimpleProperty(description = "How long each costume is shown, in milliseconds, while "
+      + "CostumesPlaying is on.")
+  public int CostumeInterval() {
+    return costumeInterval;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "False")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public void CostumesPlaying(boolean playing) {
+    costumesPlaying = playing;
+    restartCostumeTimer();
+  }
+
+  @SimpleProperty(description = "Whether the costumes are shown one after the other.")
+  public boolean CostumesPlaying() {
+    return costumesPlaying;
+  }
+
+  @SimpleFunction(description = "Shows the next costume (after the last one comes the first).")
+  public void NextCostume() {
+    if (!costumes.isEmpty()) {
+      showCostume((costume + 1) % costumes.size());
+    }
+  }
+
+  @SimpleFunction(description = "Changes the costumes and plays them, showing each one for "
+      + "interval milliseconds. Use it to change animations, for example from walking to "
+      + "jumping.")
+  public void PlayCostumes(String costumeNames, int interval) {
+    java.util.List<String> next = splitNames(costumeNames);
+    boolean same = next.equals(costumes);
+    costumeInterval = Math.max(16, interval);
+    if (!same) {
+      costumes.clear();
+      costumes.addAll(next);
+      showCostume(0);
+    }
+    boolean wasPlaying = costumesPlaying;
+    costumesPlaying = true;
+    if (!same || !wasPlaying) {
+      restartCostumeTimer();
+    }
+  }
+
+  @SimpleFunction(description = "Stops the costumes on the one shown now.")
+  public void StopCostumes() {
+    costumesPlaying = false;
+    costumeHandler.removeCallbacks(costumeTick);
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "False")
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public void FlipHorizontal(boolean flip) {
+    flipHorizontal = flip;
+    registerChange();
+  }
+
+  @SimpleProperty(description = "Shows the picture mirrored, so a character can face left or "
+      + "right with one picture.")
+  public boolean FlipHorizontal() {
+    return flipHorizontal;
   }
 
   // The actual width/height of an ImageSprite whose Width/Height property is set to Automatic or

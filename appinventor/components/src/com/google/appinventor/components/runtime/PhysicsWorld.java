@@ -55,7 +55,7 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
   private static final int STATIC = 1;
   private static final int KINEMATIC = 2;
 
-  private static final class Body {
+  private static class Body {
     final Sprite sprite;
     int type = DYNAMIC;
     double vx, vy;
@@ -86,6 +86,79 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
       invMass = type == DYNAMIC ? 1.0 / mass : 0;
     }
   }
+
+  /** A solid block of tiles, used like a static body. */
+  private static final class TileBody extends Body {
+    double x, y, tw, th;
+
+    TileBody() {
+      super(null);
+      type = STATIC;
+      invMass = 0;
+      mass = 0;
+      bounciness = 0;
+      friction = 0.6;
+      circle = false;
+    }
+
+    @Override double w() { return tw; }
+    @Override double h() { return th; }
+    @Override double cx() { return x + tw / 2.0; }
+    @Override double cy() { return y + th / 2.0; }
+    @Override void moveBy(double dx, double dy) { }
+  }
+
+  /** The solid tiles of a map merged into rectangles, rebuilt when the map changes. */
+  private static final class MapInfo {
+    final TileMap map;
+    int version = -1;
+    final List<double[]> rects = new ArrayList<double[]>();
+
+    MapInfo(TileMap map) {
+      this.map = map;
+    }
+
+    void refresh() {
+      if (version == map.version()) {
+        return;
+      }
+      version = map.version();
+      rects.clear();
+      int cols = map.columns(), rows = map.rows(), ts = map.tileSize();
+      boolean[][] used = new boolean[rows][cols];
+      for (int y = 0; y < rows; y++) {
+        for (int x = 0; x < cols; x++) {
+          if (used[y][x] || !map.isSolid(map.charAt(x, y))) {
+            continue;
+          }
+          int x2 = x;
+          while (x2 + 1 < cols && !used[y][x2 + 1] && map.isSolid(map.charAt(x2 + 1, y))) {
+            x2++;
+          }
+          int y2 = y;
+          outer:
+          while (y2 + 1 < rows) {
+            for (int k = x; k <= x2; k++) {
+              if (used[y2 + 1][k] || !map.isSolid(map.charAt(k, y2 + 1))) {
+                break outer;
+              }
+            }
+            y2++;
+          }
+          for (int yy = y; yy <= y2; yy++) {
+            for (int xx = x; xx <= x2; xx++) {
+              used[yy][xx] = true;
+            }
+          }
+          rects.add(new double[] {x * ts, y * ts, (x2 - x + 1) * ts, (y2 - y + 1) * ts});
+        }
+      }
+    }
+  }
+
+  private final List<MapInfo> maps = new ArrayList<MapInfo>();
+  private final Set<String> tileContacts = new HashSet<String>();
+  private final TileBody tileBody = new TileBody();
 
   private final Map<Sprite, Body> bodies = new LinkedHashMap<Sprite, Body>();
   private final Set<String> contacts = new HashSet<String>();
@@ -236,6 +309,30 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
   public void Clear() {
     bodies.clear();
     contacts.clear();
+    tileContacts.clear();
+  }
+
+  @SimpleFunction(description = "Adds a TileMap to the world. Its solid tiles become floors and "
+      + "walls, and TileTouched tells you when a body touches any tile, such as a coin.")
+  public void AddTileMap(TileMap tileMap) {
+    if (tileMap == null) {
+      return;
+    }
+    for (MapInfo m : maps) {
+      if (m.map == tileMap) {
+        return;
+      }
+    }
+    maps.add(new MapInfo(tileMap));
+  }
+
+  @SimpleFunction(description = "Takes a TileMap out of the world.")
+  public void RemoveTileMap(TileMap tileMap) {
+    for (int i = maps.size() - 1; i >= 0; i--) {
+      if (maps.get(i).map == tileMap) {
+        maps.remove(i);
+      }
+    }
   }
 
   @SimpleFunction(description = "Sets how heavy a body is, in kilograms. Heavy bodies push "
@@ -332,6 +429,12 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
     EventDispatcher.dispatchEvent(this, "Collision", spriteA, spriteB);
   }
 
+  @SimpleEvent(description = "A body started touching a tile of a TileMap. Tile is the "
+      + "character of the tile; column and row start at 1. Use SetTile to remove a coin.")
+  public void TileTouched(Sprite sprite, TileMap tileMap, String tile, int column, int row) {
+    EventDispatcher.dispatchEvent(this, "TileTouched", sprite, tileMap, tile, column, row);
+  }
+
   @SimpleEvent(description = "A body touched an edge of the Canvas. Edge is 1 for the top, "
       + "-1 for the bottom, 3 for the right and -3 for the left.")
   public void HitEdge(Sprite sprite, int edge) {
@@ -390,6 +493,28 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
     contacts.clear();
     contacts.addAll(now);
 
+    List<Object[]> tiles = new ArrayList<Object[]>();
+    if (!maps.isEmpty()) {
+      Set<String> nowTiles = new HashSet<String>();
+      for (MapInfo m : maps) {
+        m.refresh();
+      }
+      for (Body b : list) {
+        if (b.type == STATIC || !b.sprite.Visible()) {
+          continue;
+        }
+        for (MapInfo m : maps) {
+          if (m.map.canvas() != b.sprite.canvas) {
+            continue;
+          }
+          collideWithMap(b, m);
+          touchTiles(b, m, nowTiles, tiles);
+        }
+      }
+      tileContacts.clear();
+      tileContacts.addAll(nowTiles);
+    }
+
     List<Object[]> edges = new ArrayList<Object[]>();
     if (solidEdges) {
       for (Body b : list) {
@@ -408,12 +533,57 @@ public final class PhysicsWorld extends AndroidNonvisibleComponent implements On
     for (Object[] e : edges) {
       HitEdge((Sprite) e[0], (Integer) e[1]);
     }
+    for (Object[] t : tiles) {
+      TileTouched((Sprite) t[0], (TileMap) t[1], (String) t[2], (Integer) t[3], (Integer) t[4]);
+    }
+  }
+
+  private void collideWithMap(Body b, MapInfo m) {
+    double hw = (b.circle ? b.r() : b.w() / 2) + 1;
+    double hh = (b.circle ? b.r() : b.h() / 2) + 1;
+    double left = b.cx() - hw, right = b.cx() + hw, top = b.cy() - hh, bottom = b.cy() + hh;
+    for (double[] r : m.rects) {
+      if (r[0] > right || r[0] + r[2] < left || r[1] > bottom || r[1] + r[3] < top) {
+        continue;
+      }
+      tileBody.x = r[0];
+      tileBody.y = r[1];
+      tileBody.tw = r[2];
+      tileBody.th = r[3];
+      tileBody.onGround = false;
+      resolve(b, tileBody);
+    }
+  }
+
+  private void touchTiles(Body b, MapInfo m, Set<String> nowTiles, List<Object[]> out) {
+    int ts = m.map.tileSize();
+    double hw = (b.circle ? b.r() : b.w() / 2) + 1;
+    double hh = (b.circle ? b.r() : b.h() / 2) + 1;
+    int x0 = (int) Math.floor((b.cx() - hw) / ts);
+    int x1 = (int) Math.floor((b.cx() + hw) / ts);
+    int y0 = (int) Math.floor((b.cy() - hh) / ts);
+    int y1 = (int) Math.floor((b.cy() + hh) / ts);
+    int sid = System.identityHashCode(b.sprite);
+    int mid = System.identityHashCode(m.map);
+    for (int y = y0; y <= y1; y++) {
+      for (int x = x0; x <= x1; x++) {
+        char c = m.map.charAt(x, y);
+        if (m.map.isEmpty(c)) {
+          continue;
+        }
+        String k = sid + ":" + mid + ":" + x + ":" + y + ":" + c;
+        nowTiles.add(k);
+        if (!tileContacts.contains(k)) {
+          out.add(new Object[] {b.sprite, m.map, String.valueOf(c), x + 1, y + 1});
+        }
+      }
+    }
   }
 
   /** Keeps a body inside its canvas. Returns the edge it hit hard enough, or 0. */
   private int edgeOf(Body b) {
-    double cw = b.sprite.canvas.Width();
-    double ch = b.sprite.canvas.Height();
+    double cw = b.sprite.canvas.worldWidth();
+    double ch = b.sprite.canvas.worldHeight();
     if (cw <= 0 || ch <= 0) {
       return 0;
     }

@@ -1880,7 +1880,10 @@ Blockly.Versioning.AllUpgradeMaps =
 
     // Layers, Undo/Redo and FloodFill were added.
     // No blocks need to be modified to upgrade to version 16.
-    16: "noUpgrade"
+    16: "noUpgrade",
+
+    // Game world and camera (WorldWidth, WorldHeight, CameraX, CameraY, FollowSprite...).
+    17: "noUpgrade"
 
   }, // End Canvas upgraders
 
@@ -2279,7 +2282,10 @@ Blockly.Versioning.AllUpgradeMaps =
     10: "noUpgrade",
 
     // Added animated GIF support (Animated property and ResetAnimation method).
-    11: "noUpgrade"
+    11: "noUpgrade",
+
+    // Costumes and FlipHorizontal were added.
+    12: "noUpgrade"
 
   }, // End ImageSprite upgraders
 
@@ -2955,6 +2961,13 @@ Blockly.Versioning.AllUpgradeMaps =
     2: "ai1CantDoUpgrade" // Just indicates we couldn't do upgrade even if we wanted to
 
   }, // End OrientationSensor upgraders
+
+  "PhysicsWorld": {
+
+    // AddTileMap, RemoveTileMap and TileTouched were added.
+    2: "noUpgrade"
+
+  }, // End PhysicsWorld upgraders
 
   "PasswordTextBox": {
 

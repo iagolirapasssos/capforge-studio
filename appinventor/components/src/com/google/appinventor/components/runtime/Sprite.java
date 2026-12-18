@@ -740,7 +740,7 @@ public abstract class Sprite extends VisibleComponent
           "canvas. If the %type% is too tall to fit on the canvas, this aligns the " +
           "top side of the %type% with the top side of the canvas.")
   public void MoveIntoBounds() {
-    moveIntoBounds(canvas.Width(), canvas.Height());
+    moveIntoBounds(canvas.worldWidth(), canvas.worldHeight());
   }
 
   // Description is different for Ball and ImageSprite so overridden and described in subclasses.
@@ -874,7 +874,7 @@ public abstract class Sprite extends VisibleComponent
     if (!canvas.ready()) {
       return null;
     }
-    return hitEdgeAbstract(canvas.Width(), canvas.Height());
+    return hitEdgeAbstract(canvas.worldWidth(), canvas.worldHeight());
   }
 
   /**

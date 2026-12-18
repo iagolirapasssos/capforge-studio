@@ -12,6 +12,7 @@ Table of Contents:
 * [Canvas](#Canvas)
 * [ImageSprite](#ImageSprite)
 * [PhysicsWorld](#PhysicsWorld)
+* [TileMap](#TileMap)
 
 ## Ball  {#Ball}
 
@@ -208,6 +209,12 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.BorderWidth" .number} *BorderWidth*
 : Specifies the width of the `Canvas`'s border, in pixels. 0 means no border.
 
+{:id="Canvas.CameraX" .number .bo} *CameraX*
+: The x position in the world of the left edge of the screen. Change it to scroll the world.
+
+{:id="Canvas.CameraY" .number .bo} *CameraY*
+: The y position in the world of the top edge of the screen. Change it to scroll the world.
+
 {:id="Canvas.CanRedo" .boolean .ro .bo} *CanRedo*
 : True when there is a step that Redo can bring back.
 
@@ -278,6 +285,12 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 : Specifies the horizontal width of the `Canvas` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Canvas.WorldHeight" .number} *WorldHeight*
+: The height of the game world in pixels. 0 means as tall as the canvas.
+
+{:id="Canvas.WorldWidth" .number} *WorldWidth*
+: The width of the game world in pixels. The world can be wider than the canvas, and the camera shows the part that fits on the screen. 0 means as wide as the canvas.
+
 {:id="Canvas.ZIndex" .number} *ZIndex*
 : Specifies the stacking order of the `Canvas`. A higher ZIndex is drawn on top where
  components overlap; the same ZIndex keeps the order of the arrangement.
@@ -322,6 +335,9 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.AddLayer" class="method"} <i/> AddLayer(*name*{:.text})
 : Adds a transparent layer on top of the others and makes it the active layer.
 
+{:id="Canvas.CenterCameraOn" class="method"} <i/> CenterCameraOn(*x*{:.number},*y*{:.number})
+: Moves the camera so that the point (x, y) of the world is in the middle of the screen.
+
 {:id="Canvas.Clear" class="method"} <i/> Clear()
 : Clears the canvas, without removing the background image, if one
  was provided.
@@ -364,6 +380,9 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 {:id="Canvas.FloodFill" class="method"} <i/> FloodFill(*x*{:.number},*y*{:.number},*color*{:.color},*tolerance*{:.number})
 : Paints the area around (x, y) that has the same color, like a paint bucket.
 
+{:id="Canvas.FollowSprite" class="method"} <i/> FollowSprite(*sprite*{:.component})
+: Makes the camera follow a sprite, keeping it in the middle of the screen as far as the world allows.
+
 {:id="Canvas.GetBackgroundPixelColor" class="method returns color"} <i/> GetBackgroundPixelColor(*x*{:.number},*y*{:.number})
 : Gets the color of the given pixel, ignoring sprites.
 
@@ -394,6 +413,12 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
  named fileName. fileName must end with one of ".jpg", ".jpeg", or ".png"
  (which determines the file type: JPEG, or PNG).
 
+{:id="Canvas.ScreenToWorldX" class="method returns number"} <i/> ScreenToWorldX(*x*{:.number})
+: Converts an x position on the screen to the world.
+
+{:id="Canvas.ScreenToWorldY" class="method returns number"} <i/> ScreenToWorldY(*y*{:.number})
+: Converts a y position on the screen to the world.
+
 {:id="Canvas.SetBackgroundPixelColor" class="method"} <i/> SetBackgroundPixelColor(*x*{:.number},*y*{:.number},*color*{:.color})
 : Sets the color of the given pixel.  This has no effect if the
  coordinates are out of bounds.
@@ -403,6 +428,9 @@ A two-dimensional touch-sensitive rectangular panel on which drawing can
 
 {:id="Canvas.SetLayerVisible" class="method"} <i/> SetLayerVisible(*name*{:.text},*visible*{:.boolean})
 : Shows or hides a layer.
+
+{:id="Canvas.StopFollowing" class="method"} <i/> StopFollowing()
+: Stops the camera from following a sprite.
 
 {:id="Canvas.Undo" class="method"} <i/> Undo()
 : Undoes the last drawing step on the Canvas.
@@ -433,8 +461,26 @@ A 'sprite' that can be placed on a [`Canvas`](#Canvas), where it can react to to
 {:id="ImageSprite.Animated" .boolean} *Animated*
 : Controls whether an animated GIF image is playing. Setting to true resumes animation; setting to false pauses at the current frame. Has no effect on non-animated images.
 
+{:id="ImageSprite.Costume" .number .bo} *Costume*
+: The number of the costume shown now, starting at 1.
+
+{:id="ImageSprite.CostumeCount" .number .ro .bo} *CostumeCount*
+: The number of costumes.
+
+{:id="ImageSprite.CostumeInterval" .number} *CostumeInterval*
+: How long each costume is shown, in milliseconds, while CostumesPlaying is on.
+
+{:id="ImageSprite.Costumes" .text} *Costumes*
+: The pictures (costumes) of this sprite, separated by commas. Turn on CostumesPlaying to show them one after the other, like the frames of an animation.
+
+{:id="ImageSprite.CostumesPlaying" .boolean} *CostumesPlaying*
+: Whether the costumes are shown one after the other.
+
 {:id="ImageSprite.Enabled" .boolean} *Enabled*
 : Controls whether the `ImageSprite` moves when its speed is non-zero.
+
+{:id="ImageSprite.FlipHorizontal" .boolean} *FlipHorizontal*
+: Shows the picture mirrored, so a character can face left or right with one picture.
 
 {:id="ImageSprite.Heading" .number} *Heading*
 : The `ImageSprite`'s heading in degrees above the positive x-axis. Zero degrees is toward the right
@@ -564,6 +610,12 @@ A 'sprite' that can be placed on a [`Canvas`](#Canvas), where it can react to to
 {:id="ImageSprite.MoveToPoint" class="method"} <i/> MoveToPoint(*coordinates*{:.list})
 : Moves the ImageSprite so that its origin is at the specified x and y coordinates.
 
+{:id="ImageSprite.NextCostume" class="method"} <i/> NextCostume()
+: Shows the next costume (after the last one comes the first).
+
+{:id="ImageSprite.PlayCostumes" class="method"} <i/> PlayCostumes(*costumeNames*{:.text},*interval*{:.number})
+: Changes the costumes and plays them, showing each one for interval milliseconds. Use it to change animations, for example from walking to jumping.
+
 {:id="ImageSprite.PointInDirection" class="method"} <i/> PointInDirection(*x*{:.number},*y*{:.number})
 : Turns this `ImageSprite` to point toward the point with the coordinates `(x, y)`.
 
@@ -573,6 +625,9 @@ A 'sprite' that can be placed on a [`Canvas`](#Canvas), where it can react to to
 
 {:id="ImageSprite.ResetAnimation" class="method"} <i/> ResetAnimation()
 : Resets the animation of an animated GIF image to the first frame. If the animation is playing it continues playing from the beginning; if paused it remains paused on the first frame.
+
+{:id="ImageSprite.StopCostumes" class="method"} <i/> StopCostumes()
+: Stops the costumes on the one shown now.
 
 ## PhysicsWorld  {#PhysicsWorld}
 
@@ -614,12 +669,18 @@ Simple 2D physics for the sprites (Ball and ImageSprite) of a Canvas:
 {:id="PhysicsWorld.HitEdge"} HitEdge(*sprite*{:.component},*edge*{:.number})
 : A body touched an edge of the Canvas. Edge is 1 for the top, -1 for the bottom, 3 for the right and -3 for the left.
 
+{:id="PhysicsWorld.TileTouched"} TileTouched(*sprite*{:.component},*tileMap*{:.component},*tile*{:.text},*column*{:.number},*row*{:.number})
+: A body started touching a tile of a TileMap. Tile is the character of the tile; column and row start at 1. Use SetTile to remove a coin.
+
 ### Methods  {#PhysicsWorld-Methods}
 
 {:.methods}
 
 {:id="PhysicsWorld.AddBody" class="method"} <i/> AddBody(*sprite*{:.component},*bodyType*{:.text})
 : Adds a Ball or ImageSprite to the world. Body type is "dynamic" (falls and gets pushed), "static" (never moves, for floors and walls) or "kinematic" (moves only by its velocity, for moving platforms).
+
+{:id="PhysicsWorld.AddTileMap" class="method"} <i/> AddTileMap(*tileMap*{:.component})
+: Adds a TileMap to the world. Its solid tiles become floors and walls, and TileTouched tells you when a body touches any tile, such as a coin.
 
 {:id="PhysicsWorld.ApplyImpulse" class="method"} <i/> ApplyImpulse(*sprite*{:.component},*x*{:.number},*y*{:.number})
 : Gives a body a push, for example a jump. The change in velocity is the push divided by the mass.
@@ -635,6 +696,9 @@ Simple 2D physics for the sprites (Ball and ImageSprite) of a Canvas:
 
 {:id="PhysicsWorld.RemoveBody" class="method"} <i/> RemoveBody(*sprite*{:.component})
 : Takes a sprite out of the world. It stays where it is.
+
+{:id="PhysicsWorld.RemoveTileMap" class="method"} <i/> RemoveTileMap(*tileMap*{:.component})
+: Takes a TileMap out of the world.
 
 {:id="PhysicsWorld.SetBounciness" class="method"} <i/> SetBounciness(*sprite*{:.component},*bounciness*{:.number})
 : Sets how much a body bounces, from 0 (no bounce) to 1 (bounces back at full speed). The default is 0.3.
@@ -656,3 +720,93 @@ Simple 2D physics for the sprites (Ball and ImageSprite) of a Canvas:
 
 {:id="PhysicsWorld.VelocityY" class="method returns number"} <i/> VelocityY(*sprite*{:.component})
 : The vertical velocity of a body, in pixels per second.
+
+## TileMap  {#TileMap}
+
+A grid of tiles (ground, walls, coins, water...) drawn on a Canvas. Each tile is one character
+ of the map; the Tiles property says which picture or color each character shows.
+
+
+
+### Properties  {#TileMap-Properties}
+
+{:.properties}
+
+{:id="TileMap.Canvas" .component} *Canvas*
+: The Canvas that shows this map.
+
+{:id="TileMap.Columns" .number .ro .bo} *Columns*
+: The number of columns.
+
+{:id="TileMap.Map" .text} *Map*
+: The level: one line of characters per row, a dot for an empty tile. Rows can also be separated by / .
+
+{:id="TileMap.MapHeight" .number .ro .bo} *MapHeight*
+: The height of the whole map in pixels.
+
+{:id="TileMap.MapWidth" .number .ro .bo} *MapWidth*
+: The width of the whole map in pixels.
+
+{:id="TileMap.Rows" .number .ro .bo} *Rows*
+: The number of rows.
+
+{:id="TileMap.SolidTiles" .text} *SolidTiles*
+: The characters of the tiles that are solid, like floors and walls, for example "#B". Bodies of the PhysicsWorld stand on them and cannot pass through.
+
+{:id="TileMap.TileSize" .number} *TileSize*
+: The width and height of each tile, in pixels.
+
+{:id="TileMap.Tiles" .text} *Tiles*
+: What each character of the map shows: a picture or a color, for example "#=ground.png; B=brick.png; W=#2196F3". Characters not listed are invisible.
+
+{:id="TileMap.Visible" .boolean} *Visible*
+: Whether the tiles are drawn. Hidden tiles are still solid.
+
+### Events  {#TileMap-Events}
+
+{:.events}
+None
+
+
+### Methods  {#TileMap-Methods}
+
+{:.methods}
+
+{:id="TileMap.ColumnAt" class="method returns number"} <i/> ColumnAt(*x*{:.number})
+: The column (starting at 1) under an x position of the world.
+
+{:id="TileMap.CountTiles" class="method returns number"} <i/> CountTiles(*tile*{:.text})
+: Counts how many times a tile appears in the map.
+
+{:id="TileMap.FindTiles" class="method returns list"} <i/> FindTiles(*tile*{:.text})
+: Finds every place of a tile in the map. Returns a list of [column, row] pairs, for example to place enemies where the map has an E.
+
+{:id="TileMap.FitWorldToMap" class="method"} <i/> FitWorldToMap()
+: Makes the Canvas world exactly as big as this map, so the camera can scroll over all of it.
+
+{:id="TileMap.GetTile" class="method returns text"} <i/> GetTile(*column*{:.number},*row*{:.number})
+: The tile at a column and row (starting at 1). Returns an empty text for an empty tile or outside the map.
+
+{:id="TileMap.IsSolidAt" class="method returns boolean"} <i/> IsSolidAt(*x*{:.number},*y*{:.number})
+: True when the point of the world (x, y) is on a solid tile.
+
+{:id="TileMap.LoadMapFile" class="method"} <i/> LoadMapFile(*fileName*{:.text})
+: Loads the map from a text file of the app's media, one line per row. Useful to keep one file per level.
+
+{:id="TileMap.ReplaceTiles" class="method"} <i/> ReplaceTiles(*tile*{:.text},*newTile*{:.text})
+: Replaces every tile of one kind with another, for example to turn markers into empty tiles.
+
+{:id="TileMap.RowAt" class="method returns number"} <i/> RowAt(*y*{:.number})
+: The row (starting at 1) under a y position of the world.
+
+{:id="TileMap.SetTile" class="method"} <i/> SetTile(*column*{:.number},*row*{:.number},*tile*{:.text})
+: Changes the tile at a column and row (starting at 1). Use an empty text to clear it, for example when a coin is collected.
+
+{:id="TileMap.TileAt" class="method returns text"} <i/> TileAt(*x*{:.number},*y*{:.number})
+: The tile under a point of the world, in pixels.
+
+{:id="TileMap.TileX" class="method returns number"} <i/> TileX(*column*{:.number})
+: The x position in the world of the left side of a column.
+
+{:id="TileMap.TileY" class="method returns number"} <i/> TileY(*row*{:.number})
+: The y position in the world of the top of a row.

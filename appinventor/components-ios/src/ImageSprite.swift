@@ -15,6 +15,15 @@ open class ImageSprite: Sprite {
   fileprivate var _width = kLengthPreferred
   fileprivate var _height = kLengthPreferred
 
+  // Costumes: pictures shown one after the other, like the frames of an animation.
+  fileprivate var _costumes = [String]()
+  fileprivate var _costumeImages = [String: UIImage]()
+  fileprivate var _costume = 0
+  fileprivate var _costumeInterval: Int32 = 150
+  fileprivate var _costumesPlaying = false
+  fileprivate var _costumeTimer: Timer? = nil
+  fileprivate var _flipHorizontal = false
+
   public override init(_ parent: ComponentContainer) {
     super.init(parent)
     Width = kLengthPreferred
@@ -55,6 +64,150 @@ open class ImageSprite: Sprite {
         }
         registerChanges()
       }
+    }
+  }
+
+  // MARK: Costumes
+
+  private static func splitNames(_ names: String) -> [String] {
+    return names.split(separator: ",")
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty }
+  }
+
+  private func costumeImage(_ path: String) -> UIImage? {
+    if let image = _costumeImages[path] {
+      return image
+    }
+    if let image = AssetManager.shared.imageFromPath(path: path) {
+      _costumeImages[path] = image
+      return image
+    }
+    return nil
+  }
+
+  private func showCostume(_ index: Int) {
+    guard !_costumes.isEmpty else {
+      return
+    }
+    _costume = max(0, min(_costumes.count - 1, index))
+    let path = _costumes[_costume]
+    guard let image = costumeImage(path) else {
+      return
+    }
+    stopGifAnimation()
+    _gif = nil
+    _image = image
+    _picturePath = path
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    DisplayLayer.contents = image.cgImage
+    CATransaction.commit()
+    if _lastSetHeight == kLengthPreferred {
+      updateHeight()
+    }
+    if _lastSetWidth == kLengthPreferred {
+      updateWidth()
+    }
+    registerChanges()
+  }
+
+  private func restartCostumeTimer() {
+    _costumeTimer?.invalidate()
+    _costumeTimer = nil
+    guard _costumesPlaying && _costumes.count > 1 else {
+      return
+    }
+    let interval = Double(max(16, _costumeInterval)) / 1000.0
+    _costumeTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+      guard let self = self, !self._costumes.isEmpty else {
+        return
+      }
+      self.showCostume((self._costume + 1) % self._costumes.count)
+    }
+  }
+
+  @objc open var Costumes: String {
+    get {
+      return _costumes.joined(separator: ",")
+    }
+    set(names) {
+      _costumes = ImageSprite.splitNames(names)
+      _costumeImages.removeAll()
+      if !_costumes.isEmpty {
+        showCostume(0)
+      }
+      restartCostumeTimer()
+    }
+  }
+
+  @objc open var Costume: Int32 {
+    get {
+      return _costumes.isEmpty ? 0 : Int32(_costume + 1)
+    }
+    set(number) {
+      showCostume(Int(number) - 1)
+    }
+  }
+
+  @objc open var CostumeCount: Int32 {
+    return Int32(_costumes.count)
+  }
+
+  @objc open var CostumeInterval: Int32 {
+    get {
+      return _costumeInterval
+    }
+    set(ms) {
+      _costumeInterval = max(16, ms)
+      restartCostumeTimer()
+    }
+  }
+
+  @objc open var CostumesPlaying: Bool {
+    get {
+      return _costumesPlaying
+    }
+    set(playing) {
+      _costumesPlaying = playing
+      restartCostumeTimer()
+    }
+  }
+
+  @objc open func NextCostume() {
+    if !_costumes.isEmpty {
+      showCostume((_costume + 1) % _costumes.count)
+    }
+  }
+
+  @objc open func PlayCostumes(_ costumeNames: String, _ interval: Int32) {
+    let next = ImageSprite.splitNames(costumeNames)
+    let same = next == _costumes
+    let wasPlaying = _costumesPlaying
+    _costumeInterval = max(16, interval)
+    if !same {
+      _costumes = next
+      showCostume(0)
+    }
+    _costumesPlaying = true
+    if !same || !wasPlaying {
+      restartCostumeTimer()
+    }
+  }
+
+  @objc open func StopCostumes() {
+    _costumesPlaying = false
+    _costumeTimer?.invalidate()
+    _costumeTimer = nil
+  }
+
+  @objc open var FlipHorizontal: Bool {
+    get {
+      return _flipHorizontal
+    }
+    set(flip) {
+      _flipHorizontal = flip
+      updateDisplayLayer()
     }
   }
 
@@ -211,11 +364,12 @@ open class ImageSprite: Sprite {
     let yCenter = Y + (0.5 - v) * Double(Height)
     CATransaction.begin()
     CATransaction.setAnimationDuration(0.0)
-    if _rotates {
-      DisplayLayer.transform = CATransform3DMakeRotation(HeadingRadians, 0, 0, 1.0)
-    } else {
-      DisplayLayer.transform = CATransform3DMakeRotation(0, 0, 0, 1.0)
+    var transform = _rotates ? CATransform3DMakeRotation(HeadingRadians, 0, 0, 1.0)
+        : CATransform3DMakeRotation(0, 0, 0, 1.0)
+    if _flipHorizontal {
+      transform = CATransform3DScale(transform, -1, 1, 1)
     }
+    DisplayLayer.transform = transform
     d.position = CGPoint(x: xCenter, y: yCenter)
     d.bounds = CGRect(x: xCenter, y: yCenter, width: CGFloat(Width), height: CGFloat(Height))
     CATransaction.commit()

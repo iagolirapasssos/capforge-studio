@@ -353,6 +353,9 @@ public final class YoungAndroidFormUpgrader {
       } else if (componentType.equals("OrientationSensor")) {
         srcCompVersion = upgradeOrientationSensorProperties(componentProperties, srcCompVersion);
 
+      } else if (componentType.equals("PhysicsWorld")) {
+        srcCompVersion = upgradePhysicsWorldProperties(componentProperties, srcCompVersion);
+
       } else if (componentType.equals("PasswordTextBox")) {
         srcCompVersion = upgradePasswordTextBoxProperties(componentProperties, srcCompVersion);
 
@@ -907,6 +910,19 @@ public final class YoungAndroidFormUpgrader {
     if (srcCompVersion < 16) {
       // Layers, Undo/Redo and FloodFill were added. No properties need to be modified.
       srcCompVersion = 16;
+    }
+    if (srcCompVersion < 17) {
+      // Game world and camera were added. No properties need to be modified.
+      srcCompVersion = 17;
+    }
+    return srcCompVersion;
+  }
+
+  private static int upgradePhysicsWorldProperties(Map<String, JSONValue> componentProperties,
+      int srcCompVersion) {
+    if (srcCompVersion < 2) {
+      // AddTileMap, RemoveTileMap and TileTouched were added. No properties need to be modified.
+      srcCompVersion = 2;
     }
     return srcCompVersion;
   }
@@ -1555,6 +1571,10 @@ public final class YoungAndroidFormUpgrader {
     if (srcCompVersion < 11) {
       // Added animated GIF support with Animated property and ResetAnimation method.
       srcCompVersion = 11;
+    }
+    if (srcCompVersion < 12) {
+      // Costumes and FlipHorizontal were added. No properties need to be modified.
+      srcCompVersion = 12;
     }
     return srcCompVersion;
   }

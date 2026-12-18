@@ -155,6 +155,14 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
   private String backgroundImagePath = "";
   private int textAlignment;
   private boolean extendMovesOutsideCanvas = false;
+
+  // A game world that can be bigger than the canvas, seen through a camera.
+  private int worldWidth = 0;   // 0 = same as the canvas
+  private int worldHeight = 0;  // 0 = same as the canvas
+  private float cameraX = 0;
+  private float cameraY = 0;
+  private Sprite followedSprite = null;
+  private final List<TileMap> tileMaps = new ArrayList<TileMap>();
   
   /**
    * The number of pixels right, left, up, or down, a sequence of drags must
@@ -282,16 +290,21 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       // view and ends outside of it.  Because negative coordinates would
       // probably confuse the user (as they did me) and would not be useful,
       // we replace any negative values with zero.
-      float x = Math.max(0, (int) event.getX() / $form().deviceDensity());
-      float y = Math.max(0, (int) event.getY() / $form().deviceDensity());
+      float sx = Math.max(0, (int) event.getX() / $form().deviceDensity());
+      float sy = Math.max(0, (int) event.getY() / $form().deviceDensity());
+      // Touches are reported in world coordinates (the camera's position is added).
+      float x = sx + cameraX;
+      float y = sy + cameraY;
+      int ww = worldWidth();
+      int wh = worldHeight();
 
       // Also make sure that by adding or subtracting a half finger that
       // we don't go out of bounds.
       BoundingBox rect = new BoundingBox(
           Math.max(0, (int) x - HALF_FINGER_HEIGHT),
           Math.max(0, (int) y - HALF_FINGER_WIDTH),
-          Math.min(width - 1, (int) x + HALF_FINGER_WIDTH),
-          Math.min(height - 1, (int) y + HALF_FINGER_HEIGHT));
+          Math.min(ww - 1, (int) x + HALF_FINGER_WIDTH),
+          Math.min(wh - 1, (int) y + HALF_FINGER_HEIGHT));
 
       switch (event.getAction()) {
         case MotionEvent.ACTION_DOWN:
@@ -329,7 +342,7 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
 
           // Don't let MOVE extend beyond the bounds of the canvas
           // if ExtendMovesOutsideCanvas is false
-          if (((x <= 0) || (x > width) || (y <= 0) || (y > height))
+          if (((sx <= 0) || (sx > width) || (sy <= 0) || (sy > height))
               && (! extendMovesOutsideCanvas)) {
             break;
           }
@@ -504,10 +517,23 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       // such as lines and circles but not Sprites.
       drawLayers(canvas0);
 
+      updateCameraFollow();
+      float density = $form().deviceDensity();
+      boolean moved = cameraX != 0 || cameraY != 0;
+      if (moved) {
+        canvas0.save();
+        canvas0.translate(-cameraX * density, -cameraY * density);
+      }
+      for (TileMap map : tileMaps) {
+        map.drawOn(canvas0, density, cameraX, cameraY, Width(), Height());
+      }
       // sprites is sorted by Z level, so sprites with low Z values will be
       // drawn first, potentially being hidden by Sprites with higher Z values.
       for (Sprite sprite : sprites) {
         sprite.onDraw(canvas0);
+      }
+      if (moved) {
+        canvas0.restore();
       }
       drawn = true;
     }
@@ -1822,6 +1848,152 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     extendMovesOutsideCanvas = extend;   
   }
 
+  // ---- Game world and camera ----
+
+  /** The width of the game world, never smaller than the canvas. */
+  int worldWidth() {
+    return Math.max(worldWidth, Width());
+  }
+
+  /** The height of the game world, never smaller than the canvas. */
+  int worldHeight() {
+    return Math.max(worldHeight, Height());
+  }
+
+  float cameraX() {
+    return cameraX;
+  }
+
+  float cameraY() {
+    return cameraY;
+  }
+
+  private void clampCamera() {
+    cameraX = Math.max(0, Math.min(cameraX, worldWidth() - Width()));
+    cameraY = Math.max(0, Math.min(cameraY, worldHeight() - Height()));
+  }
+
+  private void updateCameraFollow() {
+    if (followedSprite == null) {
+      return;
+    }
+    cameraX = (float) (followedSprite.X() + followedSprite.Width() / 2.0 - Width() / 2.0);
+    cameraY = (float) (followedSprite.Y() + followedSprite.Height() / 2.0 - Height() / 2.0);
+    clampCamera();
+  }
+
+  /**
+   * The width of the game world in pixels. The world can be wider than the canvas: the camera
+   * shows the part of it that fits on the screen. 0 means the world is as wide as the canvas.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void WorldWidth(int width) {
+    worldWidth = Math.max(0, width);
+    clampCamera();
+    view.invalidate();
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR, description = "The width of the game "
+      + "world in pixels. The world can be wider than the canvas, and the camera shows the part "
+      + "that fits on the screen. 0 means as wide as the canvas.")
+  public int WorldWidth() {
+    return worldWidth();
+  }
+
+  /**
+   * The height of the game world in pixels. 0 means the world is as tall as the canvas.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_NON_NEGATIVE_INTEGER,
+      defaultValue = "0")
+  @SimpleProperty
+  public void WorldHeight(int height) {
+    worldHeight = Math.max(0, height);
+    clampCamera();
+    view.invalidate();
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR, description = "The height of the game "
+      + "world in pixels. 0 means as tall as the canvas.")
+  public int WorldHeight() {
+    return worldHeight();
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR, description = "The x position in the "
+      + "world of the left edge of the screen. Change it to scroll the world.")
+  public float CameraX() {
+    return cameraX;
+  }
+
+  @SimpleProperty
+  public void CameraX(float x) {
+    cameraX = x;
+    clampCamera();
+    view.invalidate();
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR, description = "The y position in the "
+      + "world of the top edge of the screen. Change it to scroll the world.")
+  public float CameraY() {
+    return cameraY;
+  }
+
+  @SimpleProperty
+  public void CameraY(float y) {
+    cameraY = y;
+    clampCamera();
+    view.invalidate();
+  }
+
+  @SimpleFunction(description = "Makes the camera follow a sprite, keeping it in the middle of "
+      + "the screen as far as the world allows.")
+  public void FollowSprite(Sprite sprite) {
+    followedSprite = sprite;
+    updateCameraFollow();
+    view.invalidate();
+  }
+
+  @SimpleFunction(description = "Stops the camera from following a sprite.")
+  public void StopFollowing() {
+    followedSprite = null;
+  }
+
+  @SimpleFunction(description = "Moves the camera so that the point (x, y) of the world is in "
+      + "the middle of the screen.")
+  public void CenterCameraOn(float x, float y) {
+    cameraX = x - Width() / 2f;
+    cameraY = y - Height() / 2f;
+    clampCamera();
+    view.invalidate();
+  }
+
+  @SimpleFunction(description = "Converts an x position on the screen to the world.")
+  public float ScreenToWorldX(float x) {
+    return x + cameraX;
+  }
+
+  @SimpleFunction(description = "Converts a y position on the screen to the world.")
+  public float ScreenToWorldY(float y) {
+    return y + cameraY;
+  }
+
+  void addTileMap(TileMap map) {
+    if (!tileMaps.contains(map)) {
+      tileMaps.add(map);
+      view.invalidate();
+    }
+  }
+
+  void removeTileMap(TileMap map) {
+    tileMaps.remove(map);
+    view.invalidate();
+  }
+
+  void invalidateView() {
+    view.invalidate();
+  }
+
   // Methods supporting event handling
 
   /**
@@ -2277,8 +2449,8 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
     @Override
     public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX,
         float velocityY) {
-      float x = Math.max(0, (int)(e1.getX() / $form().deviceDensity())); // set to zero if negative
-      float y = Math.max(0, (int)(e1.getY() / $form().deviceDensity())); // set to zero if negative
+      float x = Math.max(0, (int)(e1.getX() / $form().deviceDensity())) + cameraX;
+      float y = Math.max(0, (int)(e1.getY() / $form().deviceDensity())) + cameraY;
 
       // Normalize the velocity: Change from pixels/sec to pixels/ms
       float vx = velocityX / FLING_INTERVAL;
@@ -2287,8 +2459,8 @@ public final class Canvas extends AndroidViewComponent implements ComponentConta
       float speed = (float) Math.sqrt(vx * vx + vy * vy);
       float heading = (float) -Math.toDegrees(Math.atan2(vy, vx));
 
-      int width = Width();
-      int height = Height();
+      int width = worldWidth();
+      int height = worldHeight();
 
       // Also make sure that by adding or subtracting a half finger that
       // we don't go out of bounds.

@@ -656,7 +656,12 @@ public class YaVersion {
   // - CHATBOT_COMPONENT_VERSION was incremented to 7.
   // - IMAGEBOT_COMPONENT_VERSION was incremented to 3.
   // - CANVAS_COMPONENT_VERSION was incremented to 16.
-  public static final int YOUNG_ANDROID_VERSION = 244;
+  // For YOUNG_ANDROID_VERSION 245:
+  // - CANVAS_COMPONENT_VERSION was incremented to 17.
+  // - IMAGESPRITE_COMPONENT_VERSION was incremented to 12.
+  // - PHYSICSWORLD_COMPONENT_VERSION was incremented to 2.
+  // - The TileMap component was added.
+  public static final int YOUNG_ANDROID_VERSION = 245;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -954,7 +959,10 @@ public class YaVersion {
   //   SetLayerVisible, SetLayerOpacity, MoveLayer, MergeLayerDown) were added.
   // - Undo, Redo, CanUndo and CanRedo were added.
   // - FloodFill and FillGap were added.
-  public static final int CANVAS_COMPONENT_VERSION = 16;
+  // For CANVAS_COMPONENT_VERSION 17
+  // - Game world and camera: WorldWidth, WorldHeight, CameraX, CameraY, FollowSprite,
+  //   StopFollowing, CenterCameraOn, ScreenToWorldX and ScreenToWorldY were added.
+  public static final int CANVAS_COMPONENT_VERSION = 17;
 
   // For CHART_COMPONENT_VERSION 2:
   // - The XFromZero and YFromZero properties were added
@@ -1245,7 +1253,10 @@ public class YaVersion {
   // - A fix for MarkOrigin, OriginX, and OriginY properties was added.
   // For IMAGESPRITE_COMPONENT_VERSION 11:
   // - Added animated GIF support (Animated property and ResetAnimation method).
-  public static final int IMAGESPRITE_COMPONENT_VERSION = 11;
+  // For IMAGESPRITE_COMPONENT_VERSION 12:
+  // - Costumes, Costume, CostumeCount, CostumeInterval, CostumesPlaying, NextCostume,
+  //   PlayCostumes, StopCostumes and FlipHorizontal were added.
+  public static final int IMAGESPRITE_COMPONENT_VERSION = 12;
 
   // For LABEL_COMPONENT_VERSION 2:
   // - The Alignment property was renamed to TextAlignment.
@@ -1498,7 +1509,13 @@ public class YaVersion {
 
   // For PHYSICSWORLD_COMPONENT_VERSION:
   // Initial version (CapForge Studio).
-  public static final int PHYSICSWORLD_COMPONENT_VERSION = 1;
+  // For PHYSICSWORLD_COMPONENT_VERSION 2:
+  // - AddTileMap, RemoveTileMap and the TileTouched event were added.
+  public static final int PHYSICSWORLD_COMPONENT_VERSION = 2;
+
+  // For TILEMAP_COMPONENT_VERSION:
+  // Initial version (CapForge Studio).
+  public static final int TILEMAP_COMPONENT_VERSION = 1;
 
   // For ADMOBBANNER_COMPONENT_VERSION, ADMOBINTERSTITIAL_COMPONENT_VERSION and
   // ADMOBREWARDED_COMPONENT_VERSION:
