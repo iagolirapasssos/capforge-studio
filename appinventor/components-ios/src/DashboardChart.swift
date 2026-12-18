@@ -324,7 +324,7 @@ import WebKit
       var rows: [[String]] = []
       for row in table {
         var cells: [String] = []
-        for cell in row {
+        for cell in (row as AnyObject as? NSArray) ?? [] {
           cells.append("\(cell)")
         }
         rows.append(cells)
