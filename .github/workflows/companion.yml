@@ -90,6 +90,11 @@ jobs:
         working-directory: appinventor
         run: |
           set -o pipefail
+          # The project reads the team and bundle id from AICompanionApp.xcconfig, which git
+          # ignores. The IPA is unsigned, so no team is needed here.
+          if [ ! -f AICompanionApp.xcconfig ]; then
+            printf 'DEVELOPMENT_TEAM =\nBUNDLE_IDENTIFIER = io.github.iagolirapasssos.capforge.companion\n' > AICompanionApp.xcconfig
+          fi
           xcodebuild -workspace AppInventor.xcworkspace -scheme AICompanionApp -sdk iphoneos \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/AICompanionApp.xcarchive \
