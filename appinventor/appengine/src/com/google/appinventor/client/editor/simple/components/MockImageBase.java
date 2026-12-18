@@ -68,7 +68,7 @@ abstract class MockImageBase extends MockVisibleComponent {
   /*
    * Sets the image's url to a new value.
    */
-  private void setPictureProperty(String text) {
+  protected void setPictureProperty(String text) {
     picturePropValue = text;
     String url = convertImagePropertyValueToUrl(text);
     if (url == null) {
@@ -77,6 +77,11 @@ abstract class MockImageBase extends MockVisibleComponent {
     } else {
       image.setUrl(url);
     }
+  }
+
+  /** The image element, for subclasses that transform it (such as a mirrored sprite). */
+  protected Image getImageWidget() {
+    return image;
   }
 
   /*

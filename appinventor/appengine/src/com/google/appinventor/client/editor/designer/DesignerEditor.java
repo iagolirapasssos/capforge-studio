@@ -932,6 +932,17 @@ public abstract class DesignerEditor<S extends SourceNode, T extends MockDesigne
     return lastPasted == null ? form : lastPasted;
   }
 
+  /**
+   * Adds components described by a JSON array (as in a .scm file) to a container, giving them
+   * new names where a name is taken. Used by the game editor of the Canvas.
+   */
+  public MockComponent pasteComponentsInto(String componentsJson, MockContainer container) {
+    JSONArray components = new ClientJsonParser().parse(componentsJson).asArray();
+    MockComponent last = pasteComponents(components, container, new HashMap<String, String>());
+    getRoot().refresh(true);
+    return last;
+  }
+
   private void pasteFromJsni(String jso, boolean dropBlocks) {
     final T root = getRoot();
     final MockContainer container = root.getPasteTarget();

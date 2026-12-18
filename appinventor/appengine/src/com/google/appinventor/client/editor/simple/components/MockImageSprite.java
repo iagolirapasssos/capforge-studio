@@ -143,6 +143,11 @@ public final class MockImageSprite extends MockImageBase implements MockSprite {
     } else if (propertyName.equals(PROPERTY_NAME_V)) {
       setVProperty(newValue);
       setOriginProperty(u, v);
+    } else if (propertyName.equals("Picture") || propertyName.equals("Costumes")) {
+      showCostumeOrPicture();
+    } else if (propertyName.equals("FlipHorizontal")) {
+      getImageWidget().getElement().getStyle().setProperty("transform",
+          Boolean.parseBoolean(newValue) ? "scaleX(-1)" : "");
     } else if (propertyName.equals(PROPERTY_NAME_MARKORIGIN)) {
       if (hasProperty(PROPERTY_NAME_U)) {  // Not true when project initializing
         changeProperty(PROPERTY_NAME_U, getUFromOrigin(newValue));
@@ -151,6 +156,22 @@ public final class MockImageSprite extends MockImageBase implements MockSprite {
         changeProperty(PROPERTY_NAME_V, getVFromOrigin(newValue));
       }
     }
+  }
+
+  /**
+   * A sprite with no Picture shows its first costume, as it does when the app runs.
+   */
+  private void showCostumeOrPicture() {
+    String picture = hasProperty("Picture") ? getPropertyValue("Picture") : "";
+    if (picture.isEmpty() && hasProperty("Costumes")) {
+      for (String costume : getPropertyValue("Costumes").split(",")) {
+        if (!costume.trim().isEmpty()) {
+          picture = costume.trim();
+          break;
+        }
+      }
+    }
+    setPictureProperty(picture);
   }
 
   @Override
