@@ -212,7 +212,7 @@ public final class ProjectBuilder {
 
         boolean success;
         try {
-          if (isForCompanion) {
+          if (isForCompanion || Execution.timeoutsDisabled()) {
             // If we are building for companion, very likely in CI, don't limit the build time...
             success = executor.get();
           } else {

@@ -55,6 +55,10 @@ public final class Execution {
     DISABLE_TIMEOUTS = true;
   }
 
+  public static boolean timeoutsDisabled() {
+    return DISABLE_TIMEOUTS;
+  }
+
   /*
    * Input stream handler used for stdout and stderr redirection.
    */

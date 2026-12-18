@@ -117,10 +117,10 @@ public final class Main {
       System.exit(1);
     }
 
-    if (commandLineOptions.isForCompanion) {
-      // If we are building for the Companion, disable timeouts
-      Execution.disableTimeouts();
-    }
+    // Command line builds run in CI (GitHub Actions), which has its own time
+    // limit, so the build server's own limits (5 minutes for a whole build) are
+    // off: big apps, like ones with ML Kit models, take longer than that.
+    Execution.disableTimeouts();
 
     Result result = projectBuilder.build(commandLineOptions.userName,
                                          zip,
