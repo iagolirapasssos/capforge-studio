@@ -28,7 +28,7 @@ open class EnhancedDB: NonvisibleComponent {
     if let db = _db {
       return db
     }
-    let path = form?.application?.assetManager.pathForPrivateAsset(_databaseName + ".sqlite") ?? ""
+    let path = _form?.application?.assetManager.pathForPrivateAsset(_databaseName + ".sqlite") ?? ""
     do {
       let db = try Connection(path)
       try db.run("CREATE TABLE IF NOT EXISTS \(quoted(_table)) (tag TEXT PRIMARY KEY, value TEXT)")
