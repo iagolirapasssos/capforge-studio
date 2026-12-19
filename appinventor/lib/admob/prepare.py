@@ -29,7 +29,8 @@ if not os.path.isdir(SUPPORT):
 KNOWN = os.path.join(HERE, 'manifest-components.txt')
 MAIN = {'play-services-ads': 24, 'play-services-ads-lite': 24, 'billing': 23,
         'text-recognition': 23, 'face-detection': 23, 'barcode-scanning': 23,
-        'image-labeling': 23}  # SDK: androidMinSdk of its components
+        'image-labeling': 23, 'inapp-sdk': 23, 'unity-ads': 23}
+# SDK: androidMinSdk of its components
 A = '{http://schemas.android.com/apk/res/android}'
 
 
@@ -126,7 +127,7 @@ def main():
                     names.add(el.get(A + 'name'))
     known = set(l.strip() for l in open(KNOWN) if l.strip() and not l.startswith('#'))
     for n in sorted(names - known):
-        problems.append('the SDK now declares %s, which the AdMob, InAppBilling and Computer Vision components do not add' % n)
+        problems.append('the SDK now declares %s, which the ad, InAppBilling and Computer Vision components do not add' % n)
     libs.sort()
     with open(os.path.join(outdir, 'SDK_VERSION'), 'w') as f:
         f.write('%s\n' % sdk)

@@ -1,0 +1,59 @@
+#|
+$Source $Yail
+|#
+
+(define-form appinventor.ai_capforge.OtherAdsTest.Screen1 Screen1 #t)
+(require <com.google.youngandroid.runtime>)
+
+;;; Screen1
+
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AppName "OtherAdsTest" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "Start.io and Unity test" 'text)
+)
+
+(define-event Screen1 Initialize()(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_ADS start") '(text))(call-component-method 'StartIoInterstitial1 'LoadAd (*list-for-runtime*) '())(call-component-method 'UnityInterstitial1 'LoadAd (*list-for-runtime*) '()))
+
+;;; Label1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Label Label1
+(set-and-coerce-property! 'Label1 'Text "Waiting for ads" 'text)
+)
+
+;;; StartIoBanner1
+
+(add-component Screen1 com.google.appinventor.components.runtime.StartIoBanner StartIoBanner1
+(set-and-coerce-property! 'StartIoBanner1 'AppId "200000000" 'text)
+)
+
+(define-event StartIoBanner1 AdFailedToLoad($errorCode $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (lexical-value $message)) '(text)))
+
+;;; UnityBanner1
+
+(add-component Screen1 com.google.appinventor.components.runtime.UnityBanner UnityBanner1
+(set-and-coerce-property! 'UnityBanner1 'GameId "1000000" 'text)
+)
+
+;;; StartIoInterstitial1
+
+(add-component Screen1 com.google.appinventor.components.runtime.StartIoInterstitial StartIoInterstitial1
+(set-and-coerce-property! 'StartIoInterstitial1 'AppId "200000000" 'text)
+)
+
+;;; UnityInterstitial1
+
+(add-component Screen1 com.google.appinventor.components.runtime.UnityInterstitial UnityInterstitial1
+(set-and-coerce-property! 'UnityInterstitial1 'GameId "1000000" 'text)
+(set-and-coerce-property! 'UnityInterstitial1 'AdType "Rewarded" 'text)
+)
+
+(define-event UnityInterstitial1 AdLoaded()(set-this-form)
+    (call-component-method 'UnityInterstitial1 'ShowAd (*list-for-runtime*) '()))
+
+;;; Notifier1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Notifier Notifier1
+)
+
+(init-runtime)

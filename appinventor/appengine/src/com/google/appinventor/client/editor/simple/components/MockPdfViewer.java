@@ -19,6 +19,8 @@ public final class MockPdfViewer extends MockVisibleComponent {
   private final HTML view = new HTML();
   private String background = "#e5e7eb";
   private String source = "";
+  private String url = "";
+  private String style = "Scroll";
 
   public MockPdfViewer(SimpleEditor editor) {
     super(editor, TYPE, new Image("images/pdfViewer.svg"));
@@ -45,10 +47,19 @@ public final class MockPdfViewer extends MockVisibleComponent {
     b.append("<div style=\"height:100%;min-height:200px;overflow:hidden;padding-top:2px;")
         .append("box-sizing:border-box;background:").append(background).append("\">");
     page(b, true);
-    page(b, false);
-    if (!source.isEmpty()) {
-      b.append("<div style=\"text-align:center;font:12px Poppins,sans-serif;color:#475569\">")
-          .append(SafeHtmlUtils.htmlEscape(source)).append("</div>");
+    if ("Scroll".equals(style)) {
+      page(b, false);
+    } else {
+      // One page at a time: a turned corner for Book, arrows for Slide.
+      b.append("<div style=\"text-align:center;font:18px 'Material Symbols Rounded','Material Icons',")
+          .append("sans-serif;color:#475569\">")
+          .append("Book".equals(style) ? "auto_stories" : "swipe").append("</div>");
+    }
+    String shown = !url.isEmpty() ? url : source;
+    if (!shown.isEmpty()) {
+      b.append("<div style=\"text-align:center;font:12px Poppins,sans-serif;color:#475569;")
+          .append("overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px\">")
+          .append(SafeHtmlUtils.htmlEscape(shown)).append("</div>");
     }
     b.append("</div>");
     view.setHTML(b.toString());
@@ -74,6 +85,10 @@ public final class MockPdfViewer extends MockVisibleComponent {
       background = MockMenuBar.css(v, "#e5e7eb");
     } else if ("Source".equals(propertyName)) {
       source = v;
+    } else if ("Url".equals(propertyName)) {
+      url = v.trim();
+    } else if ("PageStyle".equals(propertyName)) {
+      style = v.isEmpty() ? "Scroll" : v;
     } else {
       return;
     }

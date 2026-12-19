@@ -15,6 +15,9 @@ import UIKit
   fileprivate var _backgroundColor: Int32 = Int32(bitPattern: 0xFFE5E7EB)
   fileprivate var _pageSpacing: Int32 = 8
   fileprivate var _zoomEnabled = true
+  fileprivate var _url = ""
+  fileprivate var _pageStyle = "Scroll"
+  fileprivate var _swipes: [UISwipeGestureRecognizer] = []
 
   @objc public override init(_ parent: ComponentContainer) {
     super.init(parent)
@@ -99,6 +102,73 @@ import UIKit
     }
   }
 
+  @objc open var Url: String {
+    get {
+      return _url
+    }
+    set(value) {
+      _url = value.trimmingCharacters(in: .whitespaces)
+      if !_url.isEmpty {
+        Source = _url
+      }
+    }
+  }
+
+  /// Scroll (a long list), Book (the page curls like paper) or Slide (swipe page by page).
+  @objc open var PageStyle: String {
+    get {
+      return _pageStyle
+    }
+    set(value) {
+      guard ["Scroll", "Book", "Slide"].contains(value) else {
+        return
+      }
+      _pageStyle = value
+      _swipes.forEach { _view.removeGestureRecognizer($0) }
+      _swipes = []
+      switch value {
+      case "Slide":
+        _view.displayMode = .singlePage
+        _view.displayDirection = .horizontal
+        _view.usePageViewController(true, withViewOptions: nil)
+      case "Book":
+        _view.usePageViewController(false, withViewOptions: nil)
+        _view.displayMode = .singlePage
+        _view.displayDirection = .horizontal
+        for dir in [UISwipeGestureRecognizer.Direction.left, .right] {
+          let g = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
+          g.direction = dir
+          _view.addGestureRecognizer(g)
+          _swipes.append(g)
+        }
+      default:
+        _view.usePageViewController(false, withViewOptions: nil)
+        _view.displayMode = .singlePageContinuous
+        _view.displayDirection = .vertical
+      }
+      _view.autoScales = true
+    }
+  }
+
+  @objc fileprivate func swiped(_ g: UISwipeGestureRecognizer) {
+    turn(g.direction == .left ? 1 : -1)
+  }
+
+  /// Turns one page with the paper curl of iOS.
+  fileprivate func turn(_ dir: Int32) {
+    guard let doc = _view.document else {
+      return
+    }
+    let target = _currentPage + dir
+    guard target >= 1 && target <= Int32(doc.pageCount), let p = doc.page(at: Int(target) - 1) else {
+      return
+    }
+    UIView.transition(with: _view, duration: 0.5,
+        options: dir > 0 ? .transitionCurlUp : .transitionCurlDown,
+        animations: { self._view.go(to: p) },
+        completion: { _ in self.pageChanged() })
+  }
+
   @objc open var PageCount: Int32 {
     return Int32(_view.document?.pageCount ?? 0)
   }
@@ -161,6 +231,10 @@ import UIKit
       return
     }
     let index = Int(min(Int32(doc.pageCount), max(1, page))) - 1
+    if _pageStyle == "Book" && abs(Int32(index + 1) - _currentPage) == 1 {
+      turn(Int32(index + 1) - _currentPage)
+      return
+    }
     if let p = doc.page(at: index) {
       _view.go(to: p)
       pageChanged()

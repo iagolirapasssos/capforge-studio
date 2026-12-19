@@ -28,9 +28,38 @@ def vkey(v):
 
 
 def clean(v):
-    v = (v or '').strip()
-    m = re.match(r'^[\[(]([^,\])]+)', v)
-    return m.group(1) if m else v
+    """A plain version stays as it is; a range like [1.3,2) is kept for in_range."""
+    return (v or '').strip()
+
+
+def versions(g, a):
+    data = fetch('%s/%s/maven-metadata.xml' % (g.replace('.', '/'), a))
+    if not data:
+        return []
+    root = ET.fromstring(data)
+    return [v.text.strip() for v in root.iter('version') if v.text]
+
+
+def in_range(g, a, spec):
+    """The newest stable version inside a Maven range such as [1.3,2) or [16,17)."""
+    m = re.match(r'^([\[(])\s*([^,]*?)\s*(?:,\s*([^\])]*?)\s*)?([\])])$', spec)
+    if not m:
+        return spec
+    lo_inc, lo, hi, hi_inc = m.group(1) == '[', m.group(2), m.group(3), m.group(4) == ']'
+    if hi is None:              # [1.0] is exactly 1.0
+        return lo
+    ok = []
+    for v in versions(g, a):
+        if not re.fullmatch(r'[0-9.]+', v):
+            continue
+        if lo and (vkey(v) < vkey(lo) or (not lo_inc and vkey(v) == vkey(lo))):
+            continue
+        if hi and (vkey(v) > vkey(hi) or (not hi_inc and vkey(v) == vkey(hi))):
+            continue
+        ok.append(v)
+    if not ok:
+        return lo or spec
+    return max(ok, key=vkey)
 
 
 def pom(g, a, v):
@@ -86,6 +115,8 @@ def main():
         g, a, v = queue.pop(0)
         if not v:
             continue
+        if v[0] in '[(':
+            v = in_range(g, a, v)
         key = g + ':' + a
         if key in chosen and vkey(chosen[key]) >= vkey(v):
             continue

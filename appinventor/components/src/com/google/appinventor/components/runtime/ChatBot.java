@@ -6,7 +6,16 @@
 
 package com.google.appinventor.components.runtime;
 
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.BitmapFactory;
+import android.provider.MediaStore;
+import android.text.format.DateFormat;
+import android.widget.Toast;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -51,7 +60,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -71,7 +84,7 @@ import java.util.List;
     iconName = "images/chatbot.png")
 @UsesPermissions(permissionNames = "android.permission.INTERNET")
 @SimpleObject
-public class ChatBot extends AndroidViewComponent {
+public class ChatBot extends AndroidViewComponent implements ActivityResultListener {
   private static final int MAX_TURNS = 40;
   private static final int IMAGE_SIZE = 1024;
 
@@ -82,7 +95,19 @@ public class ChatBot extends AndroidViewComponent {
   private final LinearLayout inputRow;
   private final EditText input;
   private final TextView sendButton;
+  private final TextView attachButton;
+  private final LinearLayout attachRow;
+  private final ImageView attachPreview;
   private TextView typing;
+  private Bitmap attached;
+  private int pickRequest = 0;
+  private long lastDay = -1;
+  private boolean showAttach = true;
+  private boolean showTimes = true;
+  private boolean allowCopy = true;
+  private boolean allowSave = true;
+  private String copiedText = "Copied";
+  private String savedText = "Saved in the gallery";
 
   private final List<AiService.Turn> history = new ArrayList<AiService.Turn>();
   private int generation = 0;
@@ -139,6 +164,41 @@ public class ChatBot extends AndroidViewComponent {
         return false;
       }
     });
+    // A small preview of a picture chosen to send, with a tap to remove it.
+    attachRow = new LinearLayout(context);
+    attachRow.setPadding(dp(12), dp(6), dp(12), 0);
+    attachRow.setVisibility(View.GONE);
+    attachPreview = new ImageView(context);
+    attachPreview.setAdjustViewBounds(true);
+    attachPreview.setMaxHeight(dp(72));
+    attachPreview.setMaxWidth(dp(120));
+    attachPreview.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View v) {
+        clearAttachment();
+      }
+    });
+    attachRow.addView(attachPreview, new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    root.addView(attachRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT));
+
+    attachButton = new TextView(context);
+    attachButton.setText("+");
+    attachButton.setGravity(Gravity.CENTER);
+    attachButton.setTextSize(22);
+    attachButton.setContentDescription("Send a picture");
+    attachButton.setPadding(dp(12), dp(4), dp(12), dp(6));
+    attachButton.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View v) {
+        PickImage();
+      }
+    });
+    LinearLayout.LayoutParams attachLp = new LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    attachLp.setMargins(0, 0, dp(6), 0);
+    inputRow.addView(attachButton, attachLp);
     inputRow.addView(input, new LinearLayout.LayoutParams(0,
         ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
     sendButton = new TextView(context);
@@ -191,6 +251,9 @@ public class ChatBot extends AndroidViewComponent {
     sendButton.setBackgroundDrawable(rounded(userBubble, dp(22)));
     sendButton.setTextColor(userText);
     sendButton.setTextSize(fontSize);
+    attachButton.setBackgroundDrawable(rounded(0x1A475569, dp(22)));
+    attachButton.setTextColor(userBubble);
+    attachButton.setVisibility(showAttach ? View.VISIBLE : View.GONE);
     inputRow.setVisibility(showInput ? View.VISIBLE : View.GONE);
     for (int i = 0; i < list.getChildCount(); i++) {
       View row = list.getChildAt(i);
@@ -210,7 +273,7 @@ public class ChatBot extends AndroidViewComponent {
     if (bubble instanceof LinearLayout) {
       LinearLayout b = (LinearLayout) bubble;
       for (int i = 0; i < b.getChildCount(); i++) {
-        if (b.getChildAt(i) instanceof TextView) {
+        if (b.getChildAt(i) instanceof TextView && b.getChildAt(i).getTag() == null) {
           TextView t = (TextView) b.getChildAt(i);
           t.setTextColor(fromUser ? userText : botText);
           t.setTextSize(fontSize);
@@ -219,7 +282,47 @@ public class ChatBot extends AndroidViewComponent {
     }
   }
 
+  private TextView smallLabel(String text, int gravity) {
+    TextView t = new TextView(context);
+    t.setText(text);
+    t.setTextSize(Math.max(10f, fontSize * 0.7f));
+    t.setTextColor(0x99475569);
+    t.setGravity(gravity);
+    return t;
+  }
+
+  /** Shows the day once, before its first message. */
+  private void dateSeparator(long now) {
+    Calendar c = Calendar.getInstance();
+    c.setTimeInMillis(now);
+    long day = c.get(Calendar.YEAR) * 1000L + c.get(Calendar.DAY_OF_YEAR);
+    if (day == lastDay) {
+      return;
+    }
+    lastDay = day;
+    TextView t = smallLabel(DateFormat.getLongDateFormat(context).format(new Date(now)),
+        Gravity.CENTER);
+    t.setPadding(0, dp(6), 0, dp(2));
+    list.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.WRAP_CONTENT));
+  }
+
+  private void copyText(String text) {
+    ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+    if (cm != null) {
+      cm.setPrimaryClip(ClipData.newPlainText("ChatBot", text));
+      if (copiedText.length() > 0) {
+        Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show();
+      }
+      TextCopied(text);
+    }
+  }
+
   private View addBubble(String text, boolean fromUser, Bitmap picture, String imagePath) {
+    final long now = System.currentTimeMillis();
+    if (showTimes && !"...".equals(text)) {
+      dateSeparator(now);
+    }
     LinearLayout row = new LinearLayout(context);
     row.setGravity(fromUser ? Gravity.END : Gravity.START);
     row.setTag(fromUser);
@@ -235,8 +338,19 @@ public class ChatBot extends AndroidViewComponent {
       }
     }
     if (picture != null) {
+      final Bitmap shown = picture;
       ImageView image = new ImageView(context);
       image.setImageBitmap(picture);
+      // A long press saves the picture in the phone's gallery.
+      image.setOnLongClickListener(new View.OnLongClickListener() {
+        @Override
+        public boolean onLongClick(View v) {
+          if (allowSave) {
+            saveToGallery(shown);
+          }
+          return allowSave;
+        }
+      });
       image.setAdjustViewBounds(true);
       image.setMaxWidth(dp(220));
       image.setMaxHeight(dp(220));
@@ -251,6 +365,24 @@ public class ChatBot extends AndroidViewComponent {
         t.setTextIsSelectable(true);
       }
       bubble.addView(t);
+      if (allowCopy && !"...".equals(text)) {
+        final String words = text;
+        bubble.setOnLongClickListener(new View.OnLongClickListener() {
+          @Override
+          public boolean onLongClick(View v) {
+            copyText(words);
+            return true;
+          }
+        });
+      }
+    }
+    if (showTimes && !"...".equals(text)) {
+      TextView time = smallLabel(DateFormat.getTimeFormat(context).format(new Date(now)),
+          fromUser ? Gravity.END : Gravity.START);
+      time.setTag("time");
+      time.setTextColor(fromUser ? (userText & 0x00FFFFFF) | 0xB0000000 : (botText & 0x00FFFFFF) | 0x99000000);
+      bubble.addView(time, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+          ViewGroup.LayoutParams.WRAP_CONTENT));
     }
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -285,12 +417,149 @@ public class ChatBot extends AndroidViewComponent {
 
   private void sendTyped() {
     String text = input.getText().toString().trim();
-    if (text.isEmpty() || pending > 0) {
+    if ((text.isEmpty() && attached == null) || pending > 0) {
       return;
     }
     input.setText("");
     MessageSent(text);
+    if (attached != null) {
+      Bitmap picture = attached;
+      clearAttachment();
+      sendPicture(text.isEmpty() ? "What is in this picture?" : text, picture);
+      return;
+    }
     ask(text, null);
+  }
+
+  private void sendPicture(String question, Bitmap bitmap) {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out);
+    addBubble(question, true, bitmap, null);
+    ask(question, new AiService.Picture(out.toByteArray(), "image/jpeg", ""));
+  }
+
+  private void clearAttachment() {
+    attached = null;
+    attachPreview.setImageBitmap(null);
+    attachRow.setVisibility(View.GONE);
+  }
+
+  private static Bitmap shrink(Bitmap bitmap) {
+    int w = bitmap.getWidth();
+    int h = bitmap.getHeight();
+    int longest = Math.max(w, h);
+    if (longest <= IMAGE_SIZE) {
+      return bitmap;
+    }
+    float scale = IMAGE_SIZE / (float) longest;
+    return Bitmap.createScaledBitmap(bitmap, Math.max(1, Math.round(w * scale)),
+        Math.max(1, Math.round(h * scale)), true);
+  }
+
+  private void saveToGallery(Bitmap bitmap) {
+    try {
+      String name = "ChatBot_" + System.currentTimeMillis() + ".jpg";
+      String where;
+      if (Build.VERSION.SDK_INT >= 29) {
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+        v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        v.put("relative_path", "Pictures/ChatBot");
+        Uri uri = context.getContentResolver().insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) {
+          throw new IOException("no gallery");
+        }
+        OutputStream out = context.getContentResolver().openOutputStream(uri);
+        try {
+          bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out);
+        } finally {
+          if (out != null) {
+            out.close();
+          }
+        }
+        where = uri.toString();
+      } else {
+        File outFile = FileUtil.getOutputFile("ChatBotImage");
+        FileOutputStream out = new FileOutputStream(outFile);
+        try {
+          bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out);
+        } finally {
+          out.close();
+        }
+        where = Uri.fromFile(outFile).toString();
+      }
+      if (savedText.length() > 0) {
+        Toast.makeText(context, savedText, Toast.LENGTH_SHORT).show();
+      }
+      ImageSaved(where);
+    } catch (Exception e) {
+      ErrorOccurred(-1, "Could not save the picture: " + e.getMessage());
+    }
+  }
+
+  @SimpleFunction(description = "Opens the phone's gallery so the user can pick a picture to "
+      + "send with the next message, like the + button.")
+  public void PickImage() {
+    if (pickRequest == 0) {
+      pickRequest = container.$form().registerForActivityResult(this);
+    }
+    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+    intent.setType("image/*");
+    try {
+      container.$context().startActivityForResult(Intent.createChooser(intent, null), pickRequest);
+    } catch (Exception e) {
+      ErrorOccurred(-1, "Could not open the gallery.");
+    }
+  }
+
+  @Override
+  public void resultReturned(int requestCode, int resultCode, Intent data) {
+    if (requestCode != pickRequest || resultCode != Activity.RESULT_OK || data == null
+        || data.getData() == null) {
+      return;
+    }
+    try {
+      InputStream in = context.getContentResolver().openInputStream(data.getData());
+      Bitmap bitmap;
+      try {
+        bitmap = BitmapFactory.decodeStream(in);
+      } finally {
+        if (in != null) {
+          in.close();
+        }
+      }
+      if (bitmap == null) {
+        ErrorOccurred(-1, "Could not read the picture.");
+        return;
+      }
+      attached = shrink(bitmap);
+      attachPreview.setImageBitmap(attached);
+      attachRow.setVisibility(View.VISIBLE);
+      ImagePicked();
+    } catch (Exception e) {
+      ErrorOccurred(-1, "Could not read the picture: " + e.getMessage());
+    }
+  }
+
+  @SimpleFunction(description = "Copies a text to the phone's clipboard.")
+  public void CopyText(String text) {
+    copyText(text == null ? "" : text);
+  }
+
+  @SimpleFunction(description = "Saves a picture (a file path, such as the fileName of "
+      + "GotResponseWithImage) in the phone's gallery. ImageSaved tells where.")
+  public void SaveImage(String path) {
+    try {
+      BitmapDrawable d = MediaUtil.getBitmapDrawable(container.$form(), path);
+      if (d == null || d.getBitmap() == null) {
+        ErrorOccurred(-1, "Could not read the picture.");
+        return;
+      }
+      saveToGallery(d.getBitmap());
+    } catch (IOException e) {
+      ErrorOccurred(-1, "Could not read the picture: " + e.getMessage());
+    }
   }
 
   private void ask(final String question, final AiService.Picture picture) {
@@ -363,10 +632,7 @@ public class ChatBot extends AndroidViewComponent {
       ErrorOccurred(-1, "Could not read the picture.");
       return;
     }
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out);
-    addBubble(question, true, bitmap, null);
-    ask(question, new AiService.Picture(out.toByteArray(), "image/jpeg", ""));
+    sendPicture(question, bitmap);
   }
 
   @SimpleFunction(description = "Shows a message in the chat without sending it to the AI. "
@@ -385,6 +651,7 @@ public class ChatBot extends AndroidViewComponent {
     generation++;
     history.clear();
     list.removeAllViews();
+    lastDay = -1;
     typing = null;
     pending = 0;
     if (welcome.length() > 0) {
@@ -738,6 +1005,94 @@ public class ChatBot extends AndroidViewComponent {
       description = "True while waiting for an answer.")
   public boolean Busy() {
     return pending > 0;
+  }
+
+  @SimpleEvent(description = "The user picked a picture with the + button or PickImage. It "
+      + "goes with the next message.")
+  public void ImagePicked() {
+    EventDispatcher.dispatchEvent(this, "ImagePicked");
+  }
+
+  @SimpleEvent(description = "A text was copied to the clipboard, by a long press on a message "
+      + "or by CopyText.")
+  public void TextCopied(String text) {
+    EventDispatcher.dispatchEvent(this, "TextCopied", text);
+  }
+
+  @SimpleEvent(description = "A picture was saved in the gallery, by a long press on it or by "
+      + "SaveImage. path tells where.")
+  public void ImageSaved(String path) {
+    EventDispatcher.dispatchEvent(this, "ImageSaved", path);
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "True")
+  @SimpleProperty(description = "Shows the + button that sends a picture from the gallery.")
+  public void ShowAttachButton(boolean show) {
+    showAttach = show;
+    applyColors();
+  }
+
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public boolean ShowAttachButton() {
+    return showAttach;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "True")
+  @SimpleProperty(description = "Shows the time under each message and the date when the day "
+      + "changes.")
+  public void ShowTimestamps(boolean show) {
+    showTimes = show;
+  }
+
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public boolean ShowTimestamps() {
+    return showTimes;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "True")
+  @SimpleProperty(description = "A long press on a message copies its text.")
+  public void CopyEnabled(boolean enabled) {
+    allowCopy = enabled;
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public boolean CopyEnabled() {
+    return allowCopy;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "True")
+  @SimpleProperty(description = "A long press on a picture saves it in the gallery.")
+  public void SaveImagesEnabled(boolean enabled) {
+    allowSave = enabled;
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public boolean SaveImagesEnabled() {
+    return allowSave;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING, defaultValue = "Copied")
+  @SimpleProperty(description = "The short note shown after a text is copied. Empty shows none.")
+  public void CopiedMessage(String text) {
+    copiedText = text == null ? "" : text;
+  }
+
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public String CopiedMessage() {
+    return copiedText;
+  }
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING,
+      defaultValue = "Saved in the gallery")
+  @SimpleProperty(description = "The short note shown after a picture is saved. Empty shows "
+      + "none.")
+  public void SavedMessage(String text) {
+    savedText = text == null ? "" : text;
+  }
+
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public String SavedMessage() {
+    return savedText;
   }
 
   @SimpleProperty(category = PropertyCategory.BEHAVIOR,

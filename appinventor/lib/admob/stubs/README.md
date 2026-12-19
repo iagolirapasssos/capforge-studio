@@ -12,3 +12,8 @@ The `com/google/mlkit` and `com/google/android/gms/tasks` folders do the same fo
 Google ML Kit, which the Computer Vision components call
 (`../fetch-admob.sh vision`). The "Vision check" workflow compiles the vision
 bridge against the real ML Kit.
+
+The `com/startapp` and `com/unity3d` folders do the same for the Start.io SDK
+and the Unity Ads SDK, which the StartIo and Unity ad components call
+(`../fetch-admob.sh startio unity`). The "Other ads check" workflow compiles
+their bridges against the real SDKs.

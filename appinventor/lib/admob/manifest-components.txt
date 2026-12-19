@@ -31,3 +31,14 @@ com.google.mlkit.common.internal.MlKitComponentDiscoveryService
 com.google.mlkit.common.internal.MlKitInitProvider
 # Left out on purpose: it only installs speed-up profiles sent over adb.
 androidx.profileinstaller.ProfileInstallReceiver
+# Start.io SDK (StartIo components)
+com.startapp.sdk.adsbase.StartAppInitProvider
+com.startapp.sdk.adsbase.consent.ConsentActivity
+com.startapp.sdk.ads.list3d.List3DActivity
+com.startapp.sdk.ads.interstitials.OverlayActivity
+com.startapp.sdk.cachedservice.BackgroundService
+com.startapp.sdk.jobs.SchedulerService
+com.startapp.sdk.adsbase.remoteconfig.BootCompleteListener
+# Unity Ads SDK (Unity components)
+com.unity3d.ads.adplayer.FullScreenWebViewDisplay
+com.unity3d.ads.adplayer.AdTaskRemovalDetectionService

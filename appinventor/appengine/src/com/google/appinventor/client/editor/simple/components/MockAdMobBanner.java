@@ -15,13 +15,26 @@ import com.google.gwt.user.client.ui.Image;
  */
 public final class MockAdMobBanner extends MockVisibleComponent {
   public static final String TYPE = "AdMobBanner";
+  public static final String STARTIO_TYPE = "StartIoBanner";
+  public static final String UNITY_TYPE = "UnityBanner";
   private static final String PROPERTY_NAME_ADSIZE = "AdSize";
 
   private final HTML strip = new HTML();
   private String adSize = "Adaptive";
+  private final String network;
 
   public MockAdMobBanner(SimpleEditor editor) {
-    super(editor, TYPE, new Image("images/admob.svg"));
+    this(editor, TYPE);
+  }
+
+  /** The banner of AdMob, Start.io (StartIoBanner) or Unity Ads (UnityBanner). */
+  public MockAdMobBanner(SimpleEditor editor, String type) {
+    super(editor, type, new Image(STARTIO_TYPE.equals(type) ? "images/startio.svg"
+        : UNITY_TYPE.equals(type) ? "images/unityAds.svg" : "images/admob.svg"));
+    network = STARTIO_TYPE.equals(type) ? "Start.io" : UNITY_TYPE.equals(type) ? "Unity" : "AdMob";
+    if (!TYPE.equals(type)) {
+      adSize = "Banner";
+    }
     strip.setStylePrimaryName("cf-mock-ad");
     initComponent(strip);
     render();
@@ -46,7 +59,7 @@ public final class MockAdMobBanner extends MockVisibleComponent {
         + "justify-content:center;gap:6px;background:repeating-linear-gradient(45deg,"
         + "rgba(79,70,229,.10) 0 10px,rgba(79,70,229,.04) 10px 20px);border:1px dashed "
         + "rgba(79,70,229,.6);border-radius:6px;color:#4f46e5;font:600 13px/1 Poppins,sans-serif\">"
-        + "<span class=\"cf-ms\" aria-hidden=\"true\">ad</span>AdMob " + adSize + "</div>");
+        + "<span class=\"cf-ms\" aria-hidden=\"true\">ad</span>" + network + " " + adSize + "</div>");
   }
 
   @Override

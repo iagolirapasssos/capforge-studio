@@ -727,6 +727,12 @@ Use this component to translate words and sentences between
 : The API Key to use. MIT App Inventor will automatically fill this
  value in. You should not need to change it.
 
+{:id="Translator.Email" .text} *Email*
+: An e-mail address sent to MyMemory, which raises its free daily limit.
+
+{:id="Translator.Provider" .text} *Provider*
+: Where translations come from: MyMemory (free, no key) or MIT (needs the MIT key).
+
 ### Events  {#Translator-Events}
 
 {:.events}

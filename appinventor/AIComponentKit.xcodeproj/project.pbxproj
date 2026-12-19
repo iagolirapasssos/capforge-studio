@@ -207,6 +207,7 @@
 		06B215FC1DB95109000B3366 /* VerticalArrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B215FB1DB95109000B3366 /* VerticalArrangement.swift */; };
 		06B215FE1DB95116000B3366 /* Web.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B215FD1DB95116000B3366 /* Web.swift */; };
 		06B216001DB95122000B3366 /* TinyDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B215FF1DB95122000B3366 /* TinyDB.swift */; };
+		2F889E80F646545C1055D757 /* EnhancedDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4E19EC078AC10B691B46396 /* EnhancedDB.swift */; };
 		06B216021DB95134000B3366 /* TextBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B216011DB95134000B3366 /* TextBox.swift */; };
 		06B216041DB95146000B3366 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B216031DB95146000B3366 /* Notifier.swift */; };
 		9EB2896CF5DF27479C88F0C5 /* DynamicComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7ED0AD18C72B536F353FE2 /* DynamicComponents.swift */; };
@@ -255,6 +256,7 @@
 		073F39A8FC50B9E150123C2D /* ParallaxLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B87724067B101596ED7843A /* ParallaxLayer.swift */; };
 		539D4CD2CB466C900B3ED0A2 /* YouTubePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */; };
 		16892567400E8C385A093277 /* PdfViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4B1B3882E173E86E1596557 /* PdfViewer.swift */; };
+		0BFB98EFE4430B9AF99BAD7D /* LatexViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 975226C84DEE73032382A28D /* LatexViewer.swift */; };
 		33E947868A01B36295164068 /* CardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A18F05A115EB4FA85C36B83 /* CardView.swift */; };
 		D48B2DF412D415395DA6AA36 /* Imgur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2281E04B3F696F5AF24879BF /* Imgur.swift */; };
 		7CB28FA79951A5E39E5DB643 /* DeviceInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 189FF270B5DD254F06FC31EC /* DeviceInfo.swift */; };
@@ -656,6 +658,7 @@
 		06B215FB1DB95109000B3366 /* VerticalArrangement.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VerticalArrangement.swift; sourceTree = "<group>"; };
 		06B215FD1DB95116000B3366 /* Web.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Web.swift; sourceTree = "<group>"; };
 		06B215FF1DB95122000B3366 /* TinyDB.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TinyDB.swift; sourceTree = "<group>"; };
+		E4E19EC078AC10B691B46396 /* EnhancedDB.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EnhancedDB.swift; sourceTree = "<group>"; };
 		06B216011DB95134000B3366 /* TextBox.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TextBox.swift; sourceTree = "<group>"; };
 		06B216031DB95146000B3366 /* Notifier.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		4F7ED0AD18C72B536F353FE2 /* DynamicComponents.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DynamicComponents.swift; sourceTree = "<group>"; };
@@ -705,6 +708,7 @@
 		8B87724067B101596ED7843A /* ParallaxLayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ParallaxLayer.swift; sourceTree = "<group>"; };
 		78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = YouTubePlayer.swift; sourceTree = "<group>"; };
 		A4B1B3882E173E86E1596557 /* PdfViewer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PdfViewer.swift; sourceTree = "<group>"; };
+		975226C84DEE73032382A28D /* LatexViewer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LatexViewer.swift; sourceTree = "<group>"; };
 		6A18F05A115EB4FA85C36B83 /* CardView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CardView.swift; sourceTree = "<group>"; };
 		2281E04B3F696F5AF24879BF /* Imgur.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Imgur.swift; sourceTree = "<group>"; };
 		189FF270B5DD254F06FC31EC /* DeviceInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceInfo.swift; sourceTree = "<group>"; };
@@ -1424,6 +1428,7 @@
 				8B87724067B101596ED7843A /* ParallaxLayer.swift */,
 				78B8F8A50AEAC74B7C78F1F3 /* YouTubePlayer.swift */,
 				A4B1B3882E173E86E1596557 /* PdfViewer.swift */,
+				975226C84DEE73032382A28D /* LatexViewer.swift */,
 				6A18F05A115EB4FA85C36B83 /* CardView.swift */,
 				2281E04B3F696F5AF24879BF /* Imgur.swift */,
 				189FF270B5DD254F06FC31EC /* DeviceInfo.swift */,
@@ -1457,6 +1462,7 @@
 				068E0EB81DC251E90086FFDA /* Texting.swift */,
 				06473B841F327E5400A9A29B /* TextToSpeech.swift */,
 				06B215FF1DB95122000B3366 /* TinyDB.swift */,
+				E4E19EC078AC10B691B46396 /* EnhancedDB.swift */,
 				CB9660841F69BC8C009746C3 /* TinyWebDB.swift */,
 				0633F361297D0B1400C3C3E9 /* Translator.swift */,
 				DED39C2E2005537D0054B646 /* Camcorder.swift */,
@@ -2171,6 +2177,7 @@
 				073F39A8FC50B9E150123C2D /* ParallaxLayer.swift in Sources */,
 				539D4CD2CB466C900B3ED0A2 /* YouTubePlayer.swift in Sources */,
 				16892567400E8C385A093277 /* PdfViewer.swift in Sources */,
+				0BFB98EFE4430B9AF99BAD7D /* LatexViewer.swift in Sources */,
 				33E947868A01B36295164068 /* CardView.swift in Sources */,
 				D48B2DF412D415395DA6AA36 /* Imgur.swift in Sources */,
 				7CB28FA79951A5E39E5DB643 /* DeviceInfo.swift in Sources */,
@@ -2268,6 +2275,7 @@
 				068F985E289A33AA00E2883F /* DataSourceChangeListener.swift in Sources */,
 				06A47CD323F12EF400668126 /* PermissionException.swift in Sources */,
 				06B216001DB95122000B3366 /* TinyDB.swift in Sources */,
+				2F889E80F646545C1055D757 /* EnhancedDB.swift in Sources */,
 				15551DC02F72E06900091545 /* DataFileUtils.swift in Sources */,
 				067EFDDF2B9B787A001C852C /* AreaChartView.swift in Sources */,
 				06DA9F541D8CFBA200389B04 /* ComponentConstants.swift in Sources */,

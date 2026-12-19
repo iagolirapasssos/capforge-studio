@@ -353,6 +353,12 @@ public final class YoungAndroidFormUpgrader {
       } else if (componentType.equals("OrientationSensor")) {
         srcCompVersion = upgradeOrientationSensorProperties(componentProperties, srcCompVersion);
 
+      } else if (componentType.equals("Translator")) {
+        srcCompVersion = upgradeTranslatorProperties(componentProperties, srcCompVersion);
+
+      } else if (componentType.equals("PdfViewer")) {
+        srcCompVersion = upgradePdfViewerProperties(componentProperties, srcCompVersion);
+
       } else if (componentType.equals("PhysicsWorld")) {
         srcCompVersion = upgradePhysicsWorldProperties(componentProperties, srcCompVersion);
 
@@ -918,6 +924,24 @@ public final class YoungAndroidFormUpgrader {
     return srcCompVersion;
   }
 
+  private static int upgradeTranslatorProperties(Map<String, JSONValue> componentProperties,
+      int srcCompVersion) {
+    if (srcCompVersion < 2) {
+      // Provider and Email were added. No properties need to be modified.
+      srcCompVersion = 2;
+    }
+    return srcCompVersion;
+  }
+
+  private static int upgradePdfViewerProperties(Map<String, JSONValue> componentProperties,
+      int srcCompVersion) {
+    if (srcCompVersion < 2) {
+      // Url and PageStyle were added. No properties need to be modified.
+      srcCompVersion = 2;
+    }
+    return srcCompVersion;
+  }
+
   private static int upgradePhysicsWorldProperties(Map<String, JSONValue> componentProperties,
       int srcCompVersion) {
     if (srcCompVersion < 2) {
@@ -984,6 +1008,10 @@ public final class YoungAndroidFormUpgrader {
       componentProperties.remove("Model");
       componentProperties.put("Visible", new ClientJsonString("False"));
       srcCompVersion = 7;
+    }
+    if (srcCompVersion < 8) {
+      // Pictures from the gallery, copying, saving pictures and times were added.
+      srcCompVersion = 8;
     }
     return srcCompVersion;
   }

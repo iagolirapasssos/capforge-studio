@@ -5,8 +5,16 @@
 
 package com.google.appinventor.components.runtime;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.pdf.PdfRenderer;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
@@ -14,6 +22,8 @@ import android.util.LruCache;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.animation.DecelerateInterpolator;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.BaseAdapter;
@@ -42,14 +52,21 @@ import java.io.File;
  * Shows a PDF document inside the app, page by page, with no other app needed.
  */
 @DesignerComponent(version = YaVersion.PDFVIEWER_COMPONENT_VERSION,
-    description = "Shows a PDF document inside the app, page by page. The Source can be a "
-        + "media file, a file on the device or a web address. Pinch to zoom.",
+    description = "Shows a PDF document inside the app. The Source can be a media file, a "
+        + "file on the device or a web address (Url). PageStyle picks how pages move: Scroll "
+        + "(one long list, pinch to zoom), Book (drag or tap the edge to turn the page like "
+        + "a paper book) or Slide (swipe page by page).",
     category = ComponentCategory.USERINTERFACE,
     iconName = "images/pdfViewer.svg")
 @SimpleObject
 @UsesPermissions(permissionNames = "android.permission.INTERNET")
 public class PdfViewer extends AndroidViewComponent {
 
+  private final FrameLayout frame;
+  private final FrameLayout pager;
+  private final ImageView under;
+  private final ImageView over;
+  private final View shade;
   private final HorizontalScrollView root;
   private final ListView list;
   private final Form form;
@@ -64,6 +81,12 @@ public class PdfViewer extends AndroidViewComponent {
   private int pageSpacing = 8;
   private float zoom = 1f;
   private boolean zoomEnabled = true;
+  private String pageStyle = "Scroll";
+  private String url = "";
+  private boolean animating = false;
+  private int dragDir = 0;          // 1 turning forward, -1 turning back, 0 none
+  private float downX;
+  private boolean dragging = false;
 
   public PdfViewer(ComponentContainer container) {
     super(container);
@@ -76,6 +99,7 @@ public class PdfViewer extends AndroidViewComponent {
         return value.getByteCount() / 1024;
       }
     };
+    frame = new FrameLayout(form);
     root = new HorizontalScrollView(form);
     root.setFillViewport(true);
     list = new ListView(form);
@@ -121,6 +145,40 @@ public class PdfViewer extends AndroidViewComponent {
         return false;
       }
     });
+    frame.addView(root, new FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    pager = new FrameLayout(form);
+    under = new ImageView(form);
+    over = new ImageView(form);
+    shade = new View(form);
+    shade.setBackgroundColor(Color.BLACK);
+    shade.setAlpha(0f);
+    for (ImageView v : new ImageView[] {under, over}) {
+      v.setScaleType(ImageView.ScaleType.FIT_XY);
+    }
+    FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+    pager.addView(under, full);
+    pager.addView(shade, new FrameLayout.LayoutParams(full));
+    pager.addView(over, new FrameLayout.LayoutParams(full));
+    pager.setVisibility(View.GONE);
+    frame.addView(pager, new FrameLayout.LayoutParams(full));
+    final int slop = ViewConfiguration.get(form).getScaledTouchSlop();
+    pager.setOnTouchListener(new View.OnTouchListener() {
+      @Override
+      public boolean onTouch(View v, MotionEvent e) {
+        return pagerTouch(e, slop);
+      }
+    });
+    pager.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+      @Override
+      public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or,
+          int ob) {
+        if (r - l != or - ol || b - t != ob - ot) {
+          showSingle();
+        }
+      }
+    });
     applyBackground();
     container.$add(this);
     Width(LENGTH_FILL_PARENT);
@@ -129,7 +187,7 @@ public class PdfViewer extends AndroidViewComponent {
 
   @Override
   public View getView() {
-    return root;
+    return frame;
   }
 
   private final BaseAdapter adapter = new BaseAdapter() {
@@ -202,6 +260,190 @@ public class PdfViewer extends AndroidViewComponent {
   private void applyBackground() {
     root.setBackgroundColor(backgroundColor);
     list.setBackgroundColor(backgroundColor);
+    pager.setBackgroundColor(backgroundColor);
+    showSingle();
+  }
+
+  // ------------------------------------------------------------ Book and Slide
+  private boolean single() {
+    return !"Scroll".equals(pageStyle);
+  }
+
+  /** A whole page the size of the viewer: the PDF page centred on the background. */
+  private Bitmap sheet(int index) {
+    int w = pager.getWidth();
+    int h = pager.getHeight();
+    if (w <= 0 || h <= 0 || renderer == null || index < 0 || index >= pageCount) {
+      return null;
+    }
+    Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(out);
+    c.drawColor(backgroundColor);
+    int gap = Math.round(pageSpacing * density);
+    Bitmap page = page(index, w - 2 * gap);
+    if (page != null) {
+      float scale = Math.min((w - 2f * gap) / page.getWidth(), (h - 2f * gap) / page.getHeight());
+      float pw = page.getWidth() * scale;
+      float ph = page.getHeight() * scale;
+      RectF dst = new RectF((w - pw) / 2, (h - ph) / 2, (w + pw) / 2, (h + ph) / 2);
+      Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+      c.drawBitmap(page, new Rect(0, 0, page.getWidth(), page.getHeight()), dst, paint);
+      if ("Book".equals(pageStyle)) {
+        // The fold of the book along the left edge of the page.
+        Paint fold = new Paint();
+        float fw = Math.max(8f, pw * 0.06f);
+        fold.setShader(new LinearGradient(dst.left, 0, dst.left + fw, 0,
+            0x55000000, 0x00000000, Shader.TileMode.CLAMP));
+        c.drawRect(dst.left, dst.top, dst.left + fw, dst.bottom, fold);
+      }
+    }
+    return out;
+  }
+
+  private void resetTurn() {
+    over.setRotationY(0f);
+    over.setTranslationX(0f);
+    under.setTranslationX(0f);
+    shade.setAlpha(0f);
+    over.setPivotX(0f);
+    over.setPivotY(pager.getHeight() / 2f);
+    over.setCameraDistance(8000 * density);
+    dragDir = 0;
+  }
+
+  private void showSingle() {
+    if (!single() || animating) {
+      return;
+    }
+    resetTurn();
+    over.setImageBitmap(currentPage > 0 ? sheet(currentPage - 1) : null);
+    under.setImageBitmap(null);
+  }
+
+  /** Puts the two layers in place for a turn: forward (1) or back (-1). */
+  private boolean startTurn(int dir) {
+    if (pageCount == 0 || (dir > 0 && currentPage >= pageCount) || (dir < 0 && currentPage <= 1)) {
+      return false;
+    }
+    resetTurn();
+    dragDir = dir;
+    if ("Book".equals(pageStyle)) {
+      if (dir > 0) {
+        over.setImageBitmap(sheet(currentPage - 1));
+        under.setImageBitmap(sheet(currentPage));
+      } else {
+        over.setImageBitmap(sheet(currentPage - 2));
+        under.setImageBitmap(sheet(currentPage - 1));
+        over.setRotationY(-90f);
+      }
+    } else {
+      over.setImageBitmap(sheet(currentPage - 1));
+      under.setImageBitmap(sheet(currentPage - 1 + dir));
+      under.setTranslationX(dir * pager.getWidth());
+    }
+    return true;
+  }
+
+  /** Moves the turn to a fraction from 0 (not started) to 1 (finished). */
+  private void setTurn(float f) {
+    f = Math.max(0f, Math.min(1f, f));
+    int w = pager.getWidth();
+    if ("Book".equals(pageStyle)) {
+      float angle = dragDir > 0 ? -90f * f : -90f * (1f - f);
+      over.setRotationY(angle);
+      shade.setAlpha(0.35f * (1f - Math.abs(angle) / 90f) * (dragDir > 0 ? f : 1f - f) + 0.15f * Math.abs(angle) / 90f);
+    } else {
+      over.setTranslationX(-dragDir * w * f);
+      under.setTranslationX(dragDir * w * (1f - f));
+    }
+  }
+
+  private float turnFraction() {
+    int w = Math.max(1, pager.getWidth());
+    if ("Book".equals(pageStyle)) {
+      float a = Math.abs(over.getRotationY()) / 90f;
+      return dragDir > 0 ? a : 1f - a;
+    }
+    return Math.abs(over.getTranslationX()) / w;
+  }
+
+  private void finishTurn(final boolean complete) {
+    final float from = turnFraction();
+    final float to = complete ? 1f : 0f;
+    final int dir = dragDir;
+    animating = true;
+    android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(from, to);
+    a.setDuration((long) (120 + 380 * Math.abs(to - from)));
+    a.setInterpolator(new DecelerateInterpolator());
+    a.addUpdateListener(new android.animation.ValueAnimator.AnimatorUpdateListener() {
+      @Override
+      public void onAnimationUpdate(android.animation.ValueAnimator va) {
+        setTurn((Float) va.getAnimatedValue());
+      }
+    });
+    a.addListener(new AnimatorListenerAdapter() {
+      @Override
+      public void onAnimationEnd(Animator animation) {
+        animating = false;
+        if (complete) {
+          currentPage += dir;
+          list.setSelection(currentPage - 1);
+          showSingle();
+          PageChanged(currentPage);
+        } else {
+          showSingle();
+        }
+      }
+    });
+    a.start();
+  }
+
+  private void turn(int dir) {
+    if (animating) {
+      return;
+    }
+    if (startTurn(dir)) {
+      finishTurn(true);
+    }
+  }
+
+  private boolean pagerTouch(MotionEvent e, int slop) {
+    if (animating) {
+      return true;
+    }
+    int w = Math.max(1, pager.getWidth());
+    switch (e.getActionMasked()) {
+      case MotionEvent.ACTION_DOWN:
+        downX = e.getX();
+        dragging = false;
+        return true;
+      case MotionEvent.ACTION_MOVE: {
+        float dx = e.getX() - downX;
+        if (!dragging && Math.abs(dx) > slop) {
+          dragging = startTurn(dx < 0 ? 1 : -1);
+        }
+        if (dragging) {
+          setTurn(dragDir > 0 ? -dx / w : dx / w);
+        }
+        return true;
+      }
+      case MotionEvent.ACTION_UP:
+      case MotionEvent.ACTION_CANCEL:
+        if (dragging) {
+          finishTurn(e.getActionMasked() == MotionEvent.ACTION_UP && turnFraction() > 0.25f);
+        } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+          // A tap near an edge turns the page too.
+          if (e.getX() > w * 0.7f) {
+            turn(1);
+          } else if (e.getX() < w * 0.3f) {
+            turn(-1);
+          }
+        }
+        dragging = false;
+        return true;
+      default:
+        return true;
+    }
   }
 
   private void closeDocument() {
@@ -261,6 +503,7 @@ public class PdfViewer extends AndroidViewComponent {
               currentPage = pageCount > 0 ? 1 : 0;
               adapter.notifyDataSetChanged();
               list.setSelection(0);
+              showSingle();
               DocumentLoaded(pageCount);
             }
           });
@@ -297,6 +540,50 @@ public class PdfViewer extends AndroidViewComponent {
       description = "The page on screen now, starting at 1.")
   public int CurrentPage() {
     return currentPage;
+  }
+
+  /**
+   * A web address of a PDF to show. Setting it opens the document, like Source.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING, defaultValue = "")
+  @SimpleProperty(description = "A web address (https://...) of a PDF to show. Setting it "
+      + "opens that document, like Source does for a media file.")
+  public void Url(String value) {
+    url = value == null ? "" : value.trim();
+    if (!url.isEmpty()) {
+      Source(url);
+    }
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public String Url() {
+    return url;
+  }
+
+  /**
+   * How the pages move: Scroll, Book or Slide.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_CHOICES,
+      defaultValue = "Scroll", editorArgs = {"Scroll", "Book", "Slide"})
+  @SimpleProperty(category = PropertyCategory.APPEARANCE,
+      description = "How the pages move: Scroll (one long list, pinch to zoom), Book (the page "
+          + "turns like paper when you drag it or tap the edge) or Slide (swipe page by page).")
+  public void PageStyle(String value) {
+    if (!"Scroll".equals(value) && !"Book".equals(value) && !"Slide".equals(value)) {
+      return;
+    }
+    pageStyle = value;
+    root.setVisibility(single() ? View.GONE : View.VISIBLE);
+    pager.setVisibility(single() ? View.VISIBLE : View.GONE);
+    if (single()) {
+      setZoom(1f);
+    }
+    showSingle();
+  }
+
+  @SimpleProperty
+  public String PageStyle() {
+    return pageStyle;
   }
 
   /**
@@ -369,7 +656,15 @@ public class PdfViewer extends AndroidViewComponent {
       return;
     }
     int p = Math.max(1, Math.min(pageCount, page));
+    if (single() && !animating && Math.abs(p - currentPage) == 1) {
+      turn(p - currentPage);
+      return;
+    }
     list.setSelection(p - 1);
+    if (single() && !animating) {
+      currentPage = p;
+      showSingle();
+    }
     if (p != currentPage) {
       currentPage = p;
       PageChanged(p);

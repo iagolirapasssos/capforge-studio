@@ -410,13 +410,14 @@
     Slider: 1, Image: 1, HorizontalArrangement: 1, VerticalArrangement: 1,
     HorizontalScrollArrangement: 1, VerticalScrollArrangement: 1, TableArrangement: 1,
     ListView: 1, ListPicker: 1, Spinner: 1, WebViewer: 1, Canvas: 1, MenuBar: 1, DropdownMenu: 1, ChatBot: 1,
-    CardView: 1, PdfViewer: 1, YouTubePlayer: 1, DashboardChart: 1
+    CardView: 1, PdfViewer: 1, YouTubePlayer: 1, DashboardChart: 1, LatexViewer: 1
   };
   var NONVISIBLE = {Notifier: 1, TinyDB: 1, Clock: 1, Sound: 1, Player: 1, TextToSpeech: 1, PhysicsWorld: 1,
     OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1,
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
     ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1, TileMap: 1,
-    ParallaxLayer: 1, FirebaseDB: 1};
+    ParallaxLayer: 1, FirebaseDB: 1, Translator: 1, EnhancedDB: 1,
+    Regression: 1, AnomalyDetection: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -877,11 +878,39 @@
         });
         break;
       case 'PdfViewer':
-        el = document.createElement('iframe');
+        el = document.createElement('div');
         el.className = 'web c';
         el.style.background = '#e5e7eb';
+        el.style.position = 'relative';
+        el.style.overflow = 'hidden';
+        el.style.perspective = '1600px';
+        c.frame = document.createElement('iframe');
+        c.frame.style.cssText = 'border:0;width:100%;height:100%;display:block';
+        el.appendChild(c.frame);
+        c.book = document.createElement('div');
+        c.book.style.cssText = 'position:absolute;inset:0;display:none;touch-action:pan-y;user-select:none';
+        c.under = document.createElement('img');
+        c.over = document.createElement('img');
+        c.shade = document.createElement('div');
+        c.shade.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0;pointer-events:none';
+        [c.under, c.over].forEach(function(im) {
+          im.draggable = false;
+          im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;'
+              + 'transform-origin:left center;backface-visibility:hidden';
+        });
+        c.book.appendChild(c.under);
+        c.book.appendChild(c.shade);
+        c.book.appendChild(c.over);
+        el.appendChild(c.book);
+        pdfGestures(c);
         c.props.CurrentPage = 0;
         c.props.PageCount = 0;
+        break;
+      case 'LatexViewer':
+        el = document.createElement('iframe');
+        el.className = 'web c';
+        el.style.border = '0';
+        el.style.background = 'transparent';
         break;
       case 'DashboardChart':
         el = document.createElement('iframe');
@@ -924,23 +953,266 @@
     c.el.style.margin = '4px';
   }
 
+  // PdfViewer: Scroll uses the browser's own PDF view; Book and Slide draw each page with
+  // pdf.js (static/pdfjs) and turn it like paper or slide it, as the phone does.
+  function pdfStyle(c) {
+    var s = String(c.props.PageStyle || 'Scroll');
+    return s === 'Book' || s === 'Slide' ? s : 'Scroll';
+  }
+  function pdfSource(c) {
+    var u = String(c.props.Url || '').trim();
+    if (u) return u;
+    return c.props.Source ? assetUrl(c.props.Source) : '';
+  }
+  var pdfjsLib = null;
+  function loadPdfjs() {
+    if (!pdfjsLib) {
+      var base = new URL('static/pdfjs/', location.href).href;
+      pdfjsLib = import(base + 'pdf.min.mjs').then(function(m) {
+        m.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+        return m;
+      });
+    }
+    return pdfjsLib;
+  }
+  function pdfSheet(c, n) {
+    c.sheets = c.sheets || {};
+    if (c.sheets[n]) return c.sheets[n];
+    c.sheets[n] = c.pdfDoc.getPage(n).then(function(page) {
+      var w = Math.max(200, c.el.clientWidth || 300) * (window.devicePixelRatio || 1);
+      var vp0 = page.getViewport({scale: 1});
+      var vp = page.getViewport({scale: w / vp0.width});
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      return page.render({canvasContext: cv.getContext('2d'), viewport: vp, canvas: cv}).promise.then(function() {
+        if (pdfStyle(c) === 'Book') {
+          var g = cv.getContext('2d');
+          var fw = cv.width * 0.06, gr = g.createLinearGradient(0, 0, fw, 0);
+          gr.addColorStop(0, 'rgba(0,0,0,.33)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, fw, cv.height);
+        }
+        return cv.toDataURL('image/jpeg', 0.9);
+      });
+    });
+    return c.sheets[n];
+  }
+  function pdfShow(c) {
+    var n = num(c.props.CurrentPage);
+    c.over.style.transition = 'none';
+    c.over.style.transform = '';
+    c.under.style.transform = '';
+    c.shade.style.opacity = 0;
+    c.under.removeAttribute('src');
+    if (!c.pdfDoc || n < 1) { c.over.removeAttribute('src'); return; }
+    pdfSheet(c, n).then(function(url) { if (num(c.props.CurrentPage) === n && !c.turning) c.over.src = url; });
+  }
+  function pdfTurn(c, dir) {
+    var p = c.props, n = num(p.CurrentPage), target = n + dir;
+    if (!c.pdfDoc || c.turning || target < 1 || target > num(p.PageCount)) return;
+    c.turning = true;
+    var book = pdfStyle(c) === 'Book';
+    Promise.all([pdfSheet(c, n), pdfSheet(c, target)]).then(function(urls) {
+      var ease = 'transform .5s cubic-bezier(.2,.7,.3,1), opacity .5s';
+      c.over.style.transition = 'none';
+      c.under.style.transition = 'none';
+      if (book) {
+        // Forward: the page on top folds away to the left. Back: the earlier page folds in.
+        c.over.src = dir > 0 ? urls[0] : urls[1];
+        c.under.src = dir > 0 ? urls[1] : urls[0];
+        c.over.style.transform = dir > 0 ? 'rotateY(0deg)' : 'rotateY(-90deg)';
+        c.shade.style.transition = 'none';
+        c.shade.style.opacity = dir > 0 ? 0.25 : 0;
+      } else {
+        c.over.src = urls[0];
+        c.under.src = urls[1];
+        c.over.style.transform = 'translateX(0)';
+        c.under.style.transform = 'translateX(' + (dir * 100) + '%)';
+      }
+      void c.over.offsetWidth;
+      c.over.style.transition = ease;
+      c.under.style.transition = ease;
+      c.shade.style.transition = 'opacity .5s';
+      if (book) {
+        c.over.style.transform = dir > 0 ? 'rotateY(-90deg)' : 'rotateY(0deg)';
+        c.shade.style.opacity = dir > 0 ? 0 : 0.25;
+      } else {
+        c.over.style.transform = 'translateX(' + (-dir * 100) + '%)';
+        c.under.style.transform = 'translateX(0)';
+      }
+      setTimeout(function() {
+        c.turning = false;
+        p.CurrentPage = target;
+        pdfShow(c);
+        fire(c, 'PageChanged', [target]);
+      }, 520);
+    }, function() { c.turning = false; });
+  }
+  function pdfGestures(c) {
+    var x0 = null;
+    c.book.addEventListener('pointerdown', function(e) { x0 = e.clientX; });
+    c.book.addEventListener('pointerup', function(e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0, r = c.book.getBoundingClientRect();
+      x0 = null;
+      if (Math.abs(dx) > 30) pdfTurn(c, dx < 0 ? 1 : -1);
+      else if (e.clientX > r.left + r.width * 0.7) pdfTurn(c, 1);
+      else if (e.clientX < r.left + r.width * 0.3) pdfTurn(c, -1);
+    });
+  }
   function renderPdf(c) {
-    var src = c.props.Source ? assetUrl(c.props.Source) : '';
+    var src = pdfSource(c), style = pdfStyle(c);
     var bg = parseColor(c.props.BackgroundColor);
     c.el.style.background = bg === null ? '#e5e7eb' : css(bg);
-    if (c.pdfSrc === src) return;
+    c.frame.style.display = style === 'Scroll' ? 'block' : 'none';
+    c.book.style.display = style === 'Scroll' ? 'none' : 'block';
+    if (c.pdfSrc === src && c.pdfStyleShown === style) return;
+    var sameDoc = c.pdfSrc === src;
     c.pdfSrc = src;
+    c.pdfStyleShown = style;
+    c.sheets = {};
+    if (style === 'Scroll') {
+      c.frame.src = src ? src + (num(c.props.CurrentPage) > 1 ? '#page=' + num(c.props.CurrentPage) : '') : 'about:blank';
+    }
+    if (sameDoc) { pdfShow(c); return; }
+    c.pdfDoc = null;
     c.props.CurrentPage = src ? 1 : 0;
     c.props.PageCount = 0;
-    c.el.src = src || 'about:blank';
+    pdfShow(c);
     if (!src) return;
     fetch(src).then(function(r) { return r.arrayBuffer(); }).then(function(buf) {
-      var text = new TextDecoder('latin1').decode(new Uint8Array(buf));
-      if (text.slice(0, 5) !== '%PDF-') throw new Error('the file is not a PDF.');
-      var m = text.match(/\/Type\s*\/Page[^s]/g);
-      c.props.PageCount = m ? m.length : 1;
+      var head = new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0, 1024)));
+      if (head.indexOf('%PDF-') < 0) throw new Error('the file is not a PDF.');
+      return loadPdfjs().then(function(lib) {
+        return lib.getDocument({data: new Uint8Array(buf)}).promise;
+      }).then(function(doc) {
+        c.pdfDoc = doc;
+        c.props.PageCount = doc.numPages;
+      }, function() {
+        // Without pdf.js, count the pages in the file itself.
+        var text = new TextDecoder('latin1').decode(new Uint8Array(buf));
+        var m = text.match(/\/Type\s*\/Page[^s]/g);
+        c.props.PageCount = m ? m.length : 1;
+      });
+    }).then(function() {
+      pdfShow(c);
       fire(c, 'DocumentLoaded', [c.props.PageCount]);
     }).catch(function(e) { fire(c, 'ErrorOccurred', ['Could not open the PDF: ' + e.message]); });
+  }
+
+  // LatexViewer: KaTeX from the site draws the math, as the app's own copy does.
+  function renderLatex(c) {
+    var p = c.props;
+    var esc = function(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var body = String(p.Latex || '').split(/\r?\n/).map(function(l) { return l.trim(); })
+        .filter(Boolean).map(function(l) { return '<p>' + esc(l) + '</p>'; }).join('');
+    var tc = parseColor(p.TextColor), bc = parseColor(p.BackgroundColor);
+    var page = c.latexHtml || ('<!DOCTYPE html><html><head><meta charset="UTF-8">'
+        + '<script src="' + new URL('static/js/capforge-katex.js', location.href).href + '"><\/script>'
+        + '<style>html,body{margin:0;background:' + (bc === null ? '#fff' : css(bc)) + '}'
+        + 'body{font-family:sans-serif;font-size:' + (p.FontSize ? num(p.FontSize) : 16) + 'px;line-height:1.6;'
+        + 'color:' + (tc === null ? '#000' : css(tc)) + ';padding:8px 12px;text-align:'
+        + String(p.TextAlignment || 'Left').toLowerCase() + ';overflow-y:' + (p.Scrollable === undefined || bool(p.Scrollable) ? 'auto' : 'hidden')
+        + (p.CopyEnabled === undefined || bool(p.CopyEnabled) ? '' : ';user-select:none') + '}'
+        + 'p{margin:6px 0}.katex-display{overflow-x:auto;overflow-y:hidden}</style></head><body>' + body
+        + '</body></html>');
+    var script = '<script>(function(){var bad=0;function go(){if(!window.renderMathInElement){setTimeout(go,50);return;}'
+        + 'renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},'
+        + '{left:"$",right:"$",display:false}],errorCallback:function(m){bad++;parent.postMessage({cfLatex:"error",message:String(m)},"*");}});'
+        + 'parent.postMessage({cfLatex:"done",errors:bad},"*");}go();})();<\/script>';
+    page = page.indexOf('</body>') >= 0 ? page.replace('</body>', script + '</body>') : page + script;
+    if (c.latexShown === page) return;
+    c.latexShown = page;
+    if (!p.Height) c.el.style.height = '160px';
+    c.el.srcdoc = page;
+    if (!latexWatching) {
+      latexWatching = true;
+      window.addEventListener('message', function(e) {
+        var o = e.data;
+        if (!o || !o.cfLatex) return;
+        var frames = document.querySelectorAll('iframe');
+        for (var i = 0; i < frames.length; i++) {
+          if (frames[i].contentWindow === e.source && frames[i].latexComp) {
+            if (o.cfLatex === 'done') fire(frames[i].latexComp, 'Rendered', [o.errors]);
+            else fire(frames[i].latexComp, 'OnError', [o.message]);
+          }
+        }
+      });
+    }
+    c.el.latexComp = c;
+  }
+  var latexWatching = false;
+  function latexMethod(c, method, a) {
+    var p = c.props;
+    if (method === 'ShowHtml') { c.latexHtml = str(a[0]); renderLatex(c); return undefined; }
+    if (method === 'SetLoggingEnabled' || method === 'ClearContainer') return undefined;
+    var esc = function(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var disp = function(e) {
+      e = String(e).trim();
+      ['$$$', '$$', '$'].some(function(d) {
+        if (e.length >= 2 * d.length && e.slice(0, d.length) === d && e.slice(-d.length) === d) { e = e.slice(d.length, -d.length).trim(); return true; }
+        return false;
+      });
+      return e ? '$$' + esc(e) + '$$' : '';
+    };
+    var head = function(size) {
+      return '<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="'
+          + new URL('static/js/capforge-katex.js', location.href).href + '"><\/script><style>body{font-family:sans-serif;'
+          + 'font-size:' + (num(size) > 0 ? num(size) : 16) + 'px;line-height:1.6;padding:8px 12px}'
+          + '.resume{background:rgba(127,127,127,.12);padding:12px;border-radius:8px}</style></head><body>';
+    };
+    var end = '<script>renderMathInElement(document.body,{throwOnError:false});<\/script></body></html>';
+    if (method === 'GenerateHtmlFromLatex') {
+      fire(c, 'Progress', [0]);
+      var b = head(a[1]);
+      str(a[0]).split(/\r?\n/).forEach(function(l) {
+        l = l.trim();
+        if (l) b += l.charAt(0) === '$' ? '<div>' + disp(l) + '</div>' : '<p>' + esc(l) + '</p>';
+      });
+      fire(c, 'Progress', [100]);
+      fire(c, 'HtmlGenerated', [b + end]);
+      return undefined;
+    }
+    if (method === 'GenerateLatexHtml') {
+      fire(c, 'Progress', [0]);
+      var j;
+      try { j = JSON.parse(str(a[0])); } catch (e) { fire(c, 'Progress', [100]); fire(c, 'OnError', ['Error generating HTML: ' + e.message]); return undefined; }
+      var h = head(a[1]);
+      if (j.parameters) { h += '<h3>Parameters</h3>'; Object.keys(j.parameters).forEach(function(k) { h += '<div>' + disp(k + ' = ' + j.parameters[k]) + '</div>'; }); }
+      if (j.question !== undefined) h += '<h3>Question</h3><div>' + esc(j.question) + '</div>';
+      if (j.resume !== undefined) h += '<div class="resume">' + esc(j.resume) + '</div>';
+      if (j.solution) {
+        h += '<h3>Solution</h3>';
+        Object.keys(j.solution).forEach(function(k) {
+          var st = j.solution[k];
+          h += '<h4>' + esc(k.replace(/_/g, ' ')) + '</h4>';
+          if (st && typeof st === 'object') {
+            if (st.description !== undefined) h += '<div>' + esc(st.description) + '</div>';
+            ['equation', 'substitution', 'calculation'].forEach(function(x) { if (st[x] !== undefined) h += '<div>' + disp(st[x]) + '</div>'; });
+          } else h += '<div>' + esc(st) + '</div>';
+        });
+      }
+      fire(c, 'Progress', [100]);
+      fire(c, 'HtmlGenerated', [h + end]);
+      return undefined;
+    }
+    if (method === 'RenderHtmlContent') {
+      var w = a[1];
+      if (w && w.el) { w.el.removeAttribute('src'); w.el.srcdoc = str(a[0]); }
+      return undefined;
+    }
+    if (method === 'RenderHtmlInContainer') {
+      var box = a[1];
+      if (box && (box.inner || box.el)) {
+        var target = box.inner || box.el;
+        target.innerHTML = '';
+        var fr = document.createElement('iframe');
+        fr.style.cssText = 'border:0;width:100%;height:100%;min-height:200px';
+        fr.srcdoc = str(a[0]);
+        target.appendChild(fr);
+      }
+      return undefined;
+    }
+    return null;
   }
 
   function pdfMethod(c, method, a) {
@@ -949,7 +1221,12 @@
       if (!p.PageCount) return undefined;
       var page = method === 'GoToPage' ? num(a[0]) : num(p.CurrentPage) + (method === 'NextPage' ? 1 : -1);
       page = Math.max(1, Math.min(p.PageCount, Math.round(page)));
-      if (c.pdfSrc) c.el.src = c.pdfSrc + '#page=' + page;
+      if (pdfStyle(c) !== 'Scroll') {
+        if (Math.abs(page - num(p.CurrentPage)) === 1) { pdfTurn(c, page - num(p.CurrentPage)); return undefined; }
+        if (page !== p.CurrentPage) { p.CurrentPage = page; pdfShow(c); fire(c, 'PageChanged', [page]); }
+        return undefined;
+      }
+      if (c.pdfSrc) c.frame.src = c.pdfSrc + '#page=' + page;
       if (page !== p.CurrentPage) { p.CurrentPage = page; fire(c, 'PageChanged', [page]); }
       return undefined;
     }
@@ -1754,6 +2031,9 @@
       case 'PdfViewer':
         renderPdf(c);
         break;
+      case 'LatexViewer':
+        renderLatex(c);
+        break;
       case 'YouTubePlayer':
         renderYouTube(c);
         break;
@@ -1966,6 +2246,49 @@
     }, 0);
   }
 
+  // EnhancedDB keeps its tables in the browser, like TinyDB does here.
+  function enhancedDb(c, method, a) {
+    var p = c.props;
+    var dbName = String(p.DatabaseName || 'EnhancedDB'), table = String(p.Table || 'data');
+    var okName = function(n) { return /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(n); };
+    var key = function(t) { return 'capforge.sim.' + pid + '.edb.' + dbName + '.' + t; };
+    var read = function(t) { try { return JSON.parse(localStorage.getItem(key(t)) || '{}'); } catch (e) { return {}; } };
+    var write = function(t, o) { localStorage.setItem(key(t), JSON.stringify(o)); };
+    var tablesKey = 'capforge.sim.' + pid + '.edb.' + dbName + '.#tables';
+    var tables = function() { try { return JSON.parse(localStorage.getItem(tablesKey) || '[]'); } catch (e) { return []; } };
+    var touch = function(t) { var l = tables(); if (l.indexOf(t) < 0) { l.push(t); l.sort(); localStorage.setItem(tablesKey, JSON.stringify(l)); } };
+    var data;
+    switch (method) {
+      case 'InitializeDB': p.DatabaseName = str(a[0]).replace(/\.db$/, ''); touch(String(p.Table || 'data')); return undefined;
+      case 'SetTable':
+        if (!okName(str(a[0]))) { fire(c, 'ErrorOccurred', ['SetTable', 'The table name "' + str(a[0]) + '" can only have letters, digits and _ and cannot start with a digit.']); return undefined; }
+        p.Table = str(a[0]); touch(p.Table); return undefined;
+      case 'SetValue': data = read(table); data[str(a[0])] = a[1] === undefined ? '' : a[1]; write(table, data); touch(table); return undefined;
+      case 'GetValue': data = read(table); return Object.prototype.hasOwnProperty.call(data, str(a[0])) ? data[str(a[0])] : a[1];
+      case 'Exists': return Object.prototype.hasOwnProperty.call(read(table), str(a[0]));
+      case 'GetAllKeys': return Object.keys(read(table)).sort();
+      case 'Count': return Object.keys(read(table)).length;
+      case 'Remove': data = read(table); delete data[str(a[0])]; write(table, data); return undefined;
+      case 'ClearDB': write(table, {}); return undefined;
+      case 'GetTables': touch(table); return tables();
+      case 'DeleteTable':
+        localStorage.removeItem(key(str(a[0])));
+        localStorage.setItem(tablesKey, JSON.stringify(tables().filter(function(t) { return t !== str(a[0]); })));
+        return undefined;
+      case 'ExportDB': return JSON.stringify(read(table));
+      case 'ImportDB':
+        try {
+          var j = JSON.parse(str(a[0])), n = 0;
+          if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('The text is not a JSON object.');
+          data = read(table);
+          Object.keys(j).forEach(function(k) { data[k] = j[k]; n++; });
+          write(table, data); touch(table);
+          return n;
+        } catch (e) { fire(c, 'ErrorOccurred', ['ImportDB', e.message]); return 0; }
+    }
+    return undefined;
+  }
+
   function tinyKey(c, tag) {
     return 'capforge.sim.' + pid + '.' + (c.props.Namespace || 'TinyDB1') + '.' + tag;
   }
@@ -2050,6 +2373,8 @@
     'PdfViewer.DocumentLoaded': ['pageCount'],
     'PdfViewer.PageChanged': ['page'],
     'PdfViewer.ErrorOccurred': ['message'],
+    'LatexViewer.Rendered': ['errors'], 'LatexViewer.OnError': ['message'],
+    'LatexViewer.HtmlGenerated': ['html'], 'LatexViewer.Progress': ['progress'],
     'YouTubePlayer.StateChanged': ['state'],
     'DashboardChart.ItemClick': ['series', 'label', 'value', 'index'],
     'DashboardChart.ErrorOccurred': ['message'],
@@ -2058,6 +2383,8 @@
     'Imgur.ImageInfoReceived': ['imageId', 'link', 'title', 'description', 'width', 'height', 'views', 'response'],
     'Imgur.ErrorOccurred': ['method', 'message'],
     'AppTranslator.LanguageChanged': ['language'],
+    'Translator.GotTranslation': ['responseCode', 'translation'],
+    'EnhancedDB.ErrorOccurred': ['function', 'message'],
     'FirebaseDB.GotValue': ['tag', 'value'], 'FirebaseDB.DataChanged': ['tag', 'value'],
     'FirebaseDB.FirebaseError': ['message'], 'FirebaseDB.TagList': ['value'],
     'FirebaseDB.FirstRemoved': ['value'],
@@ -2839,6 +3166,7 @@
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
     else if (c.type === 'PdfViewer') special = pdfMethod(c, method, a);
+    else if (c.type === 'LatexViewer') special = latexMethod(c, method, a);
     else if (c.type === 'YouTubePlayer') special = youTubeMethod(c, method, a);
     else if (c.type === 'DashboardChart') special = dashboardMethod(c, method, a);
     else if (c.type === 'ImageBot') special = imageMethod(c, method, a);
@@ -2950,6 +3278,56 @@
         // The page runs in a sandboxed frame, so its result can't be read here.
         fire(c, 'JavaScriptResult', ['']);
         return undefined;
+      case 'Translator.RequestTranslation': {
+        // MyMemory, free and with no key, as the app uses by default.
+        var langs = str(a[0]).split('-'), from = langs.length === 2 ? langs[0] : 'Autodetect';
+        var to = langs.length === 2 ? langs[1] : langs[0];
+        var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(str(a[1]))
+            + '&langpair=' + encodeURIComponent(from + '|' + to)
+            + (c.props.Email ? '&de=' + encodeURIComponent(c.props.Email) : '');
+        fetch(url).then(function(r) { return r.json(); }).then(function(j) {
+          var code = Number(j.responseStatus) || 400;
+          var text = j.responseData && j.responseData.translatedText || '';
+          if (code === 200) {
+            var tmp = document.createElement('textarea');
+            tmp.innerHTML = text;
+            text = tmp.value;
+          }
+          fire(c, 'GotTranslation', [String(code), code === 200 ? text : (j.responseDetails || text)]);
+        }).catch(function(e) { fire(c, 'GotTranslation', ['400', 'Error Fetching Translation: ' + e.message]); });
+        return undefined;
+      }
+      case 'Regression.CalculateLineOfBestFitValue': {
+        var xs = (a[0] || []).map(toNum), ys = (a[1] || []).map(toNum), n = Math.min(xs.length, ys.length);
+        if (n < 2) return 0;
+        var sx = 0, sy = 0, sxy = 0, sxx = 0, syy = 0;
+        for (var ri = 0; ri < n; ri++) {
+          sx += xs[ri]; sy += ys[ri]; sxy += xs[ri] * ys[ri]; sxx += xs[ri] * xs[ri]; syy += ys[ri] * ys[ri];
+        }
+        var slope = (n * sxy - sx * sy) / (n * sxx - sx * sx), icpt = (sy - slope * sx) / n;
+        var corr = (n * sxy - sx * sy) / Math.sqrt((n * sxx - sx * sx) * (n * syy - sy * sy));
+        var preds = xs.slice(0, n).map(function(x) { return slope * x + icpt; });
+        var what = String(a[2]);
+        if (what === 'Slope') return slope;
+        if (what === 'Yintercept') return icpt;
+        if (what === 'CorCoef') return corr;
+        if (what === 'Predictions') return preds;
+        return {slope: slope, Yintercept: icpt, 'correlation coefficient': corr, predictions: preds};
+      }
+      case 'AnomalyDetection.DetectAnomalies': {
+        var vals = (a[0] || []).map(toNum), thr = toNum(a[1]);
+        var mean = vals.reduce(function(t, v) { return t + v; }, 0) / (vals.length || 1);
+        var sd = Math.sqrt(vals.reduce(function(t, v) { return t + (v - mean) * (v - mean); }, 0) / (vals.length || 1));
+        var out = [];
+        vals.forEach(function(v, i) { if (sd > 0 && Math.abs((v - mean) / sd) > thr) out.push([i + 1, v]); });
+        return out;
+      }
+      case 'EnhancedDB.InitializeDB': case 'EnhancedDB.SetTable': case 'EnhancedDB.SetValue':
+      case 'EnhancedDB.GetValue': case 'EnhancedDB.Exists': case 'EnhancedDB.GetAllKeys':
+      case 'EnhancedDB.Count': case 'EnhancedDB.Remove': case 'EnhancedDB.ClearDB':
+      case 'EnhancedDB.GetTables': case 'EnhancedDB.DeleteTable': case 'EnhancedDB.ExportDB':
+      case 'EnhancedDB.ImportDB':
+        return enhancedDb(c, method, a);
       case 'FirebaseDB.StoreValue':
         fbRequest(c, 'PUT', str(a[0]), JSON.stringify(a[1] === undefined ? '' : a[1]))
             .catch(function(e) { fbFail(c, e); });

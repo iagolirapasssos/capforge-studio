@@ -12,6 +12,8 @@ public let TRANSLATOR_SERVICE_URL = "https://tr.appinventor.mit.edu/tr/v1"
   private static let _rootCerts = [readCert("comodo_root")!, readCert("dst_root_x3")!] as NSArray
   private var _urlSession: URLSession! = nil
   private var _apiKey = ""
+  private var _provider = "MyMemory"
+  private var _email = ""
 
   public override init(_ container: ComponentContainer) {
     super.init(container)
@@ -30,9 +32,67 @@ public let TRANSLATOR_SERVICE_URL = "https://tr.appinventor.mit.edu/tr/v1"
     }
   }
 
+  /// MyMemory (free, no key) or MIT (needs ApiKey).
+  @objc open var Provider: String {
+    get {
+      return _provider
+    }
+    set {
+      if newValue == "MyMemory" || newValue == "MIT" {
+        _provider = newValue
+      }
+    }
+  }
+
+  @objc open var Email: String {
+    get {
+      return _email
+    }
+    set {
+      _email = newValue.trimmingCharacters(in: .whitespaces)
+    }
+  }
+
+  /// Free translations from MyMemory, as on Android.
+  private func myMemory(_ src: String, _ target: String, _ text: String) {
+    var c = URLComponents(string: "https://api.mymemory.translated.net/get")!
+    c.queryItems = [URLQueryItem(name: "q", value: text),
+                    URLQueryItem(name: "langpair", value: (src == "auto" ? "Autodetect" : src) + "|" + target)]
+    if !_email.isEmpty {
+      c.queryItems?.append(URLQueryItem(name: "de", value: _email))
+    }
+    guard let url = c.url else {
+      GotTranslation(400, "Error Fetching Translation")
+      return
+    }
+    URLSession.shared.dataTask(with: url) { data, response, error in
+      guard let data = data,
+            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+        self.GotTranslation(400, "Error Fetching Translation: " + (error?.localizedDescription ?? ""))
+        return
+      }
+      let status = (json["responseStatus"] as? Int) ?? Int((json["responseStatus"] as? String) ?? "") ?? 400
+      let translated = ((json["responseData"] as? [String: Any])?["translatedText"] as? String) ?? ""
+      if status == 200 {
+        self.GotTranslation(200, translated)
+      } else {
+        self.GotTranslation(Int32(status), (json["responseDetails"] as? String) ?? translated)
+      }
+    }.resume()
+  }
+
   // MARK: Methods
 
   @objc open func RequestTranslation(_ languageToTranslateTo: String, _ textToTranslate: String) {
+    if _provider != "MIT" || _apiKey.isEmpty {
+      let parts = languageToTranslateTo.split("-")
+      if parts.count == 2 {
+        myMemory(String(parts[0]), String(parts[1]), textToTranslate)
+      } else {
+        myMemory("auto", languageToTranslateTo, textToTranslate)
+      }
+      return
+    }
     guard let url = URL(string: TRANSLATOR_SERVICE_URL) else {
       showAlert(message: "Unable to parse translator service URL")
       return

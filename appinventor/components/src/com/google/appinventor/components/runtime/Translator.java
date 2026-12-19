@@ -51,8 +51,8 @@ import org.json.JSONException;
 @DesignerComponent(version = YaVersion.TRANSLATOR_COMPONENT_VERSION,
     description = "Use this component to translate words and sentences between different" +
                   "languages. This component needs Internet access, as it will request" +
-                  "translations from a server at MIT (which in turn will request" +
-                  "translations from a commercial translation service).  Specify the" +
+                  "translations from MyMemory (free, no key) or from a server at MIT." +
+                  "   Specify the" +
                   "source and target language in the form source-target using two letter" +
                   "language codes.  So \"en-es\" will translate from English to Spanish" +
                   "while \"es-ru\" will translate from Spanish to Russian. If you leave out" +
@@ -75,6 +75,8 @@ public class Translator extends AndroidNonvisibleComponent {
 
   private final Activity activity;
   private String apiKey;
+  private String provider = "MyMemory";
+  private String email = "";
   private static final String LOG_TAG = "Translator";
   private static final boolean DEBUG = false;
 
@@ -143,6 +145,10 @@ public class Translator extends AndroidNonvisibleComponent {
         targetLanguage = languages[1];
       }
 
+      if (!"MIT".equals(provider) || apiKey == null || apiKey.isEmpty()) {
+        myMemory(srcLanguage, targetLanguage, textToTranslate);
+        return;
+      }
       byte [] decodedToken = Base58Util.decode(apiKey);
       TranslatorToken.token token = TranslatorToken.token.parseFrom(decodedToken);
       TranslatorToken.request request = TranslatorToken.request.newBuilder()
@@ -174,6 +180,82 @@ public class Translator extends AndroidNonvisibleComponent {
     } catch (Exception e) {
       GotTranslation("400", "Error Fetching Translation");
     }
+  }
+
+  /**
+   * Free translations from MyMemory (mymemory.translated.net), with no key. It allows about
+   * 5000 words a day per phone, or 50000 when Email is set.
+   */
+  private void myMemory(String src, String target, String text) {
+    java.net.HttpURLConnection c = null;
+    try {
+      String from = "auto".equals(src) ? "Autodetect" : src;
+      String url = "https://api.mymemory.translated.net/get?q="
+          + java.net.URLEncoder.encode(text, "UTF-8") + "&langpair="
+          + java.net.URLEncoder.encode(from + "|" + target, "UTF-8")
+          + (email.isEmpty() ? "" : "&de=" + java.net.URLEncoder.encode(email, "UTF-8"));
+      c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+      c.setConnectTimeout(15000);
+      c.setReadTimeout(20000);
+      int code = c.getResponseCode();
+      java.io.InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+      java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+      byte[] buf = new byte[4096];
+      for (int n; in != null && (n = in.read(buf)) > 0; ) {
+        out.write(buf, 0, n);
+      }
+      org.json.JSONObject json = new org.json.JSONObject(out.toString("UTF-8"));
+      int status = json.optInt("responseStatus", code);
+      org.json.JSONObject data = json.optJSONObject("responseData");
+      String translated = data == null ? "" : data.optString("translatedText", "");
+      if (status == 200) {
+        GotTranslation("200", android.text.Html.fromHtml(translated).toString());
+      } else {
+        GotTranslation(Integer.toString(status), json.optString("responseDetails", translated));
+      }
+    } catch (Exception e) {
+      Log.e(LOG_TAG, "MyMemory", e);
+      GotTranslation("400", "Error Fetching Translation: " + e.getMessage());
+    } finally {
+      if (c != null) {
+        c.disconnect();
+      }
+    }
+  }
+
+  /**
+   * Where translations come from: MyMemory (free, no key) or MIT (needs the MIT key).
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_CHOICES,
+      defaultValue = "MyMemory", editorArgs = {"MyMemory", "MIT"})
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR,
+      description = "Where translations come from: MyMemory (free, no key needed, about 5000 "
+          + "words a day) or MIT (needs ApiKey from MIT App Inventor).")
+  public void Provider(String value) {
+    if ("MyMemory".equals(value) || "MIT".equals(value)) {
+      provider = value;
+    }
+  }
+
+  @SimpleProperty
+  public String Provider() {
+    return provider;
+  }
+
+  /**
+   * An e-mail address sent to MyMemory, which raises its free daily limit.
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING, defaultValue = "")
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR,
+      description = "An e-mail address for MyMemory, which raises its free limit to about "
+          + "50000 words a day.")
+  public void Email(String value) {
+    email = value == null ? "" : value.trim();
+  }
+
+  @SimpleProperty
+  public String Email() {
+    return email;
   }
 
   /**

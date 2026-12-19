@@ -35,11 +35,20 @@ public final class AdMobSdkFiles {
   public static final String BILLING_MARKER = "billing-sdk";
   /** Marker of the Computer Vision components, for Google ML Kit. */
   public static final String VISION_MARKER = "vision-sdk";
+  /** Marker of the StartIo ad components, for the Start.io SDK. */
+  public static final String STARTIO_MARKER = "startio-sdk";
+  /** Marker of the Unity ad components, for the Unity Ads SDK. */
+  public static final String UNITY_MARKER = "unity-sdk";
+  /** Every marker, in the order the build server checks them. */
+  public static final String[] MARKERS = {
+      "ads-sdk", "billing-sdk", "vision-sdk", "startio-sdk", "unity-sdk"};
   public static final String PREFIX = "ads-";
   /** Main artifact that each marker needs in the download. */
   public static final String ADS_ARTIFACT = "play-services-ads";
   public static final String BILLING_ARTIFACT = "billing";
   public static final String VISION_ARTIFACT = "text-recognition";
+  public static final String STARTIO_ARTIFACT = "inapp-sdk";
+  public static final String UNITY_ARTIFACT = "unity-ads";
 
   private AdMobSdkFiles() {
   }
@@ -129,6 +138,12 @@ public final class AdMobSdkFiles {
     }
     if (VISION_MARKER.equals(marker)) {
       return VISION_ARTIFACT;
+    }
+    if (STARTIO_MARKER.equals(marker)) {
+      return STARTIO_ARTIFACT;
+    }
+    if (UNITY_MARKER.equals(marker)) {
+      return UNITY_ARTIFACT;
     }
     return null;
   }

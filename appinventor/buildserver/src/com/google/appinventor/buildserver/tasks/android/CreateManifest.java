@@ -407,9 +407,42 @@ public class CreateManifest implements AndroidTask {
         String adMobAppId = adMobAppId(context);
         String billingVersion = com.google.appinventor.buildserver.util.AdMobSdkFiles.version(
             com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_ARTIFACT, "9.0.0");
+        // Several SDKs start through androidx.startup with one provider: write it once, with
+        // the meta-data of all of them (an app can have AdMob and Unity ads together).
+        java.util.LinkedHashSet<String> startupMeta = new java.util.LinkedHashSet<>();
+        String startupHead = null;
+        java.util.regex.Pattern metaPattern =
+            java.util.regex.Pattern.compile("<meta-data[^>]*/>");
+        for (Map.Entry<String, Set<String>> componentSubElSetPair : subelements) {
+          for (String subelement : componentSubElSetPair.getValue()) {
+            if (subelement.contains("<provider")
+                && subelement.contains("\"androidx.startup.InitializationProvider\"")) {
+              java.util.regex.Matcher m = metaPattern.matcher(subelement);
+              while (m.find()) {
+                startupMeta.add(m.group().trim());
+              }
+              if (startupHead == null) {
+                int end = subelement.indexOf('>', subelement.indexOf("<provider"));
+                startupHead = subelement.substring(0, end + 1)
+                    .replace("%packageName%", packageName).replace("/>", ">");
+              }
+            }
+          }
+        }
+        if (startupHead != null) {
+          out.write(startupHead + "\n");
+          for (String meta : startupMeta) {
+            out.write("        " + meta + "\n");
+          }
+          out.write("      </provider>\n");
+        }
         for (Map.Entry<String, Set<String>> componentSubElSetPair : subelements) {
           Set<String> subelementSet = componentSubElSetPair.getValue();
           for (String subelement : subelementSet) {
+            if (subelement.contains("<provider")
+                && subelement.contains("\"androidx.startup.InitializationProvider\"")) {
+              continue;
+            }
             if (context.isForCompanion() && !context.isIncludeDangerousPermissions()
                 && subelement.contains("android.provider.Telephony.SMS_RECEIVED")) {
               continue;

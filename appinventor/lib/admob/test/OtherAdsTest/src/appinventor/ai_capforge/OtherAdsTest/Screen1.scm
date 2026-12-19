@@ -1,0 +1,4 @@
+#|
+$JSON
+{"authURL":["localhost"],"YaVersion":"247","Source":"Form","Properties":{"$Name":"Screen1","$Type":"Form","$Version":"32","AppName":"OtherAdsTest","Title":"Start.io and Unity test","Uuid":"0","$Components":[{"$Name":"Label1","$Type":"Label","$Version":"6","Text":"Waiting for ads","Uuid":"11"},{"$Name":"StartIoBanner1","$Type":"StartIoBanner","$Version":"1","AppId":"200000000","Uuid":"12"},{"$Name":"UnityBanner1","$Type":"UnityBanner","$Version":"1","GameId":"1000000","Uuid":"13"},{"$Name":"StartIoInterstitial1","$Type":"StartIoInterstitial","$Version":"1","AppId":"200000000","Uuid":"14"},{"$Name":"UnityInterstitial1","$Type":"UnityInterstitial","$Version":"1","GameId":"1000000","AdType":"Rewarded","Uuid":"15"},{"$Name":"Notifier1","$Type":"Notifier","$Version":"7","Uuid":"16"}]}}
+|#

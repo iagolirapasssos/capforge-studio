@@ -16,6 +16,7 @@ import com.google.appinventor.client.editor.simple.components.MockChartData2D;
 import com.google.appinventor.client.editor.simple.components.MockCardView;
 import com.google.appinventor.client.editor.simple.components.MockChatBot;
 import com.google.appinventor.client.editor.simple.components.MockPdfViewer;
+import com.google.appinventor.client.editor.simple.components.MockLatexViewer;
 import com.google.appinventor.client.editor.simple.components.MockYouTubePlayer;
 import com.google.appinventor.client.editor.simple.components.MockDashboardChart;
 import com.google.appinventor.client.editor.simple.components.MockCheckBox;
@@ -202,6 +203,8 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockVideoPlayer(editor);
     } else if (name.equals(MockAdMobBanner.TYPE)) {
       return new MockAdMobBanner(editor);
+    } else if (name.equals(MockAdMobBanner.STARTIO_TYPE) || name.equals(MockAdMobBanner.UNITY_TYPE)) {
+      return new MockAdMobBanner(editor, name);
     } else if (name.equals(MockWebViewer.TYPE)) {
       return new MockWebViewer(editor);
     } else if (name.equals(MockSpinner.TYPE)) {
@@ -240,6 +243,8 @@ public class BaseComponentFactory implements ComponentFactory {
       return new MockCardView(editor);
     } else if (name.equals(MockPdfViewer.TYPE)) {
       return new MockPdfViewer(editor);
+    } else if (name.equals(MockLatexViewer.TYPE)) {
+      return new MockLatexViewer(editor);
     } else if (name.equals(MockDashboardChart.TYPE)) {
       return new MockDashboardChart(editor);
     } else if (name.equals(MockYouTubePlayer.TYPE)) {

@@ -663,7 +663,16 @@ public class YaVersion {
   // - The TileMap component was added.
   // For YOUNG_ANDROID_VERSION 246:
   // - The ParallaxLayer component was added.
-  public static final int YOUNG_ANDROID_VERSION = 246;
+  // For YOUNG_ANDROID_VERSION 247:
+  // - PDFVIEWER_COMPONENT_VERSION was incremented to 2.
+  // - The LatexViewer component was added.
+  // - CHATBOT_COMPONENT_VERSION was incremented to 8.
+  // - TRANSLATOR_COMPONENT_VERSION was incremented to 2.
+  // - The Arduino component was added.
+  // - The EnhancedDB component was added.
+  // - The StartIoBanner, StartIoInterstitial, UnityBanner and UnityInterstitial components
+  //   were added.
+  public static final int YOUNG_ANDROID_VERSION = 247;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -999,7 +1008,10 @@ public class YaVersion {
   // For CHATBOT_COMPONENT_VERSION 7:
   // - ChatBot became a visible chat window that calls ChatGPT, Claude, Gemini or DeepSeek
   //   directly with the app's own key. The Token property was removed.
-  public static final int CHATBOT_COMPONENT_VERSION = 7;
+  // For CHATBOT_COMPONENT_VERSION 8:
+  // - Pictures from the gallery (PickImage, the + button), copying texts, saving pictures,
+  //   the time and date of each message.
+  public static final int CHATBOT_COMPONENT_VERSION = 8;
 
   // For CHECKBOX_COMPONENT_VERSION 2:
   // - The Value property was renamed to Checked.
@@ -1581,7 +1593,13 @@ public class YaVersion {
 
   // For PDFVIEWER_COMPONENT_VERSION 1:
   // - Initial version (CapForge Studio): native PDF viewer (PdfRenderer on Android, PDFKit on iOS).
-  public static final int PDFVIEWER_COMPONENT_VERSION = 1;
+  // For PDFVIEWER_COMPONENT_VERSION 2:
+  // - Url and PageStyle (Scroll, Book with a page turn, Slide) were added.
+  public static final int PDFVIEWER_COMPONENT_VERSION = 2;
+
+  // For LATEXVIEWER_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio), from the LatexViewer extension: KaTeX in the app.
+  public static final int LATEXVIEWER_COMPONENT_VERSION = 1;
 
   // For YOUTUBEPLAYER_COMPONENT_VERSION 1:
   // - Initial version (CapForge Studio): YouTube player with the IFrame Player API.
@@ -1944,7 +1962,25 @@ public class YaVersion {
   public static final int MAGNETICFIELDSENSOR_COMPONENT_VERSION = 1;
 
   // For TRANSLATE_COMPONENT_VERSION: Initial Version
-  public static final int TRANSLATOR_COMPONENT_VERSION = 1;
+  // For TRANSLATOR_COMPONENT_VERSION 2:
+  // - Provider (MyMemory, free with no key, or MIT) and Email were added.
+  public static final int TRANSLATOR_COMPONENT_VERSION = 2;
+
+  // For ARDUINO_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio): an Arduino over Bluetooth with Firmata.
+  public static final int ARDUINO_COMPONENT_VERSION = 1;
+
+  // For ENHANCEDDB_COMPONENT_VERSION 1:
+  // - Initial version (CapForge Studio), from the EnhancedDB extension, with its errors fixed.
+  public static final int ENHANCEDDB_COMPONENT_VERSION = 1;
+
+  // For STARTIOBANNER_COMPONENT_VERSION, STARTIOINTERSTITIAL_COMPONENT_VERSION,
+  // UNITYBANNER_COMPONENT_VERSION and UNITYINTERSTITIAL_COMPONENT_VERSION:
+  // Initial version (CapForge Studio): Start.io and Unity Ads, downloaded by the user's build.
+  public static final int STARTIOBANNER_COMPONENT_VERSION = 1;
+  public static final int STARTIOINTERSTITIAL_COMPONENT_VERSION = 1;
+  public static final int UNITYBANNER_COMPONENT_VERSION = 1;
+  public static final int UNITYINTERSTITIAL_COMPONENT_VERSION = 1;
 
   // Rendezvous Server Location
   public static final String RENDEZVOUS_SERVER = "rendezvous.appinventor.mit.edu";

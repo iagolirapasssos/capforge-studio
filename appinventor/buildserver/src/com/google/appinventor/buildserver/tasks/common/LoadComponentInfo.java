@@ -345,10 +345,7 @@ public class LoadComponentInfo implements CommonTask {
       Set<String> libs = entry.getValue();
       String missing = null;
       boolean any = false;
-      for (String marker : new String[] {
-          com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKER,
-          com.google.appinventor.buildserver.util.AdMobSdkFiles.BILLING_MARKER,
-          com.google.appinventor.buildserver.util.AdMobSdkFiles.VISION_MARKER}) {
+      for (String marker : com.google.appinventor.buildserver.util.AdMobSdkFiles.MARKERS) {
         if (!libs.remove(marker)) {
           continue;
         }
@@ -378,6 +375,12 @@ public class LoadComponentInfo implements CommonTask {
         } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.VISION_MARKER
             .equals(missing)) {
           what = "Computer Vision components, but Google ML Kit";
+        } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.STARTIO_MARKER
+            .equals(missing)) {
+          what = "Start.io ads, but the Start.io SDK";
+        } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.UNITY_MARKER
+            .equals(missing)) {
+          what = "Unity ads, but the Unity Ads SDK";
         } else {
           what = "AdMob ads, but the Google Mobile Ads SDK";
         }

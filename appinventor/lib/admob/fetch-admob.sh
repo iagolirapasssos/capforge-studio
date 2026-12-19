@@ -4,7 +4,9 @@
 #   ads      the full Google Mobile Ads SDK (AdMob components)
 #   billing  the Google Play Billing Library (InAppBilling component)
 #   vision   Google ML Kit with its models inside (Computer Vision components)
-# usage: fetch-admob.sh [ads] [billing] [vision]   (no argument: ads)
+#   startio  the Start.io SDK (StartIo ad components)
+#   unity    the Unity Ads SDK (Unity ad components)
+# usage: fetch-admob.sh [ads] [billing] [vision] [startio] [unity]   (no argument: ads)
 # Both are resolved together, so a library that both use is kept once, at the
 # newest version either asks for. prepare.py then copies the ones CapForge
 # does not have yet as ads-*.aar / ads-*.jar and writes SDKS.txt. The files are
@@ -27,7 +29,9 @@ for kind in "$@"; do
     vision) for a in text-recognition face-detection barcode-scanning image-labeling; do
               COORDS+=("com.google.mlkit:$a:${VISION_VERSION:-latest}")
             done ;;
-    *) echo "Unknown SDK: $kind (use ads, billing or vision)" >&2; exit 2 ;;
+    startio) COORDS+=("com.startapp:inapp-sdk:${STARTIO_VERSION:-latest}") ;;
+    unity) COORDS+=("com.unity3d.ads:unity-ads:${UNITY_VERSION:-latest}") ;;
+    *) echo "Unknown SDK: $kind (use ads, billing, vision, startio or unity)" >&2; exit 2 ;;
   esac
 done
 rm -rf "$RAW"; mkdir -p "$RAW"

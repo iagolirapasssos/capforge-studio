@@ -16,6 +16,7 @@ Table of Contents:
 * [FloatingWindow](#FloatingWindow)
 * [Image](#Image)
 * [Label](#Label)
+* [LatexViewer](#LatexViewer)
 * [LinearProgress](#LinearProgress)
 * [ListPicker](#ListPicker)
 * [ListView](#ListView)
@@ -852,6 +853,124 @@ None
 None
 
 
+## LatexViewer  {#LatexViewer}
+
+Shows text with math written in LaTeX, drawn by KaTeX inside the app. KaTeX comes with the
+ app, so the formulas show without internet.
+
+
+
+### Properties  {#LatexViewer-Properties}
+
+{:.properties}
+
+{:id="LatexViewer.BackgroundColor" .color} *BackgroundColor*
+: The color behind the text.
+
+{:id="LatexViewer.BorderColor" .color} *BorderColor*
+: Specifies the color of the `LatexViewer`'s border.
+
+{:id="LatexViewer.BorderWidth" .number} *BorderWidth*
+: Specifies the width of the `LatexViewer`'s border, in pixels. 0 means no border.
+
+{:id="LatexViewer.CopyEnabled" .boolean} *CopyEnabled*
+: Whether the user can select and copy the text.
+
+{:id="LatexViewer.CornerRadius" .number} *CornerRadius*
+: Specifies the radius of the `LatexViewer`'s corners, in pixels. 0 means square corners.
+
+{:id="LatexViewer.Elevation" .number} *Elevation*
+: Specifies the shadow depth of the `LatexViewer`, in pixels. 0 means no shadow.
+
+{:id="LatexViewer.FontSize" .number} *FontSize*
+: The size of the text and the math.
+
+{:id="LatexViewer.Height" .number .bo} *Height*
+: Specifies the `LatexViewer`'s vertical height, measured in pixels.
+
+{:id="LatexViewer.HeightPercent" .number .wo .bo} *HeightPercent*
+: Specifies the `LatexViewer`'s vertical height as a percentage
+ of the [`Screen`'s `Height`](userinterface.html#Screen.Height).
+
+{:id="LatexViewer.Html" .text .ro .bo} *Html*
+: The HTML page that the viewer shows now.
+
+{:id="LatexViewer.Latex" .text} *Latex*
+: The text to show. Write math between $...$ or $$...$$.
+
+{:id="LatexViewer.Left" .number} *Left*
+: Specifies the position of the Left edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="LatexViewer.Scrollable" .boolean} *Scrollable*
+: Whether a long text can be scrolled inside the viewer.
+
+{:id="LatexViewer.TextAlignment" .text} *TextAlignment*
+: How the lines line up: Left, Center, Right or Justify.
+
+{:id="LatexViewer.TextColor" .color} *TextColor*
+: The color of the text and the math.
+
+{:id="LatexViewer.Top" .number} *Top*
+: Specifies the position of the Top edge of the component relative to an
+ AbsoluteArrangement.
+
+{:id="LatexViewer.Visible" .boolean} *Visible*
+: Specifies whether the `LatexViewer` should be visible on the screen.  Value is `true`{:.logic.block}
+ if the `LatexViewer` is showing and `false`{:.logic.block} if hidden.
+
+{:id="LatexViewer.Width" .number .bo} *Width*
+: Specifies the horizontal width of the `LatexViewer`, measured in pixels.
+
+{:id="LatexViewer.WidthPercent" .number .wo .bo} *WidthPercent*
+: Specifies the horizontal width of the `LatexViewer` as a percentage
+ of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
+
+{:id="LatexViewer.ZIndex" .number} *ZIndex*
+: Specifies the stacking order of the `LatexViewer`. A higher ZIndex is drawn on top where
+ components overlap; the same ZIndex keeps the order of the arrangement.
+
+### Events  {#LatexViewer-Events}
+
+{:.events}
+
+{:id="LatexViewer.HtmlGenerated"} HtmlGenerated(*html*{:.text})
+: The HTML page made by GenerateLatexHtml or GenerateHtmlFromLatex.
+
+{:id="LatexViewer.OnError"} OnError(*message*{:.text})
+: Something went wrong, for example a formula with a mistake.
+
+{:id="LatexViewer.Progress"} Progress(*progress*{:.number})
+: How far GenerateLatexHtml or GenerateHtmlFromLatex got, 0 to 100.
+
+{:id="LatexViewer.Rendered"} Rendered(*errors*{:.number})
+: The math was drawn. errors is how many formulas had mistakes.
+
+### Methods  {#LatexViewer-Methods}
+
+{:.methods}
+
+{:id="LatexViewer.ClearContainer" class="method"} <i/> ClearContainer(*container*{:.component})
+: Removes what RenderHtmlInContainer put in an arrangement.
+
+{:id="LatexViewer.GenerateHtmlFromLatex" class="method"} <i/> GenerateHtmlFromLatex(*latexInput*{:.text},*fontSize*{:.number})
+: Makes an HTML page from text with LaTeX: lines that start with $ or $$ are shown as math, the others as text. The page comes in HtmlGenerated.
+
+{:id="LatexViewer.GenerateLatexHtml" class="method"} <i/> GenerateLatexHtml(*jsonInput*{:.text},*fontSize*{:.number})
+: Makes an HTML page from JSON with the parts of a solved exercise: parameters (an object), question, resume and solution (an object of steps, each with description, equation, substitution and calculation). The page comes in HtmlGenerated.
+
+{:id="LatexViewer.RenderHtmlContent" class="method"} <i/> RenderHtmlContent(*page*{:.text},*webViewer*{:.component})
+: Shows an HTML page in a WebViewer.
+
+{:id="LatexViewer.RenderHtmlInContainer" class="method"} <i/> RenderHtmlInContainer(*page*{:.text},*container*{:.component})
+: Shows an HTML page inside an arrangement, in place of what it holds.
+
+{:id="LatexViewer.SetLoggingEnabled" class="method"} <i/> SetLoggingEnabled(*enabled*{:.boolean})
+: Turns logging to the Android log on or off.
+
+{:id="LatexViewer.ShowHtml" class="method"} <i/> ShowHtml(*page*{:.text})
+: Shows a whole HTML page in the viewer, for example one made by GenerateLatexHtml or GenerateHtmlFromLatex.
+
 ## LinearProgress  {#LinearProgress}
 
 Component for LinearProgress
@@ -1609,12 +1728,18 @@ Shows a PDF document inside the app, page by page, with no other app needed.
 {:id="PdfViewer.PageSpacing" .number} *PageSpacing*
 : The space between pages, in pixels.
 
+{:id="PdfViewer.PageStyle" .text} *PageStyle*
+: How the pages move: Scroll, Book or Slide.
+
 {:id="PdfViewer.Source" .text} *Source*
 : The PDF to show: a media file, a file on the device or a web address.
 
 {:id="PdfViewer.Top" .number} *Top*
 : Specifies the position of the Top edge of the component relative to an
  AbsoluteArrangement.
+
+{:id="PdfViewer.Url" .text} *Url*
+: A web address of a PDF to show. Setting it opens the document, like Source.
 
 {:id="PdfViewer.Visible" .boolean} *Visible*
 : Specifies whether the `PdfViewer` should be visible on the screen.  Value is `true`{:.logic.block}

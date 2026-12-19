@@ -46,6 +46,12 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 {:id="ChatBot.Conversation" .list .ro .bo} *Conversation*
 : The conversation as a list of [role, text] pairs, where role is user or assistant.
 
+{:id="ChatBot.CopiedMessage" .text} *CopiedMessage*
+: The short note shown after a text is copied. Empty shows none.
+
+{:id="ChatBot.CopyEnabled" .boolean} *CopyEnabled*
+: A long press on a message copies its text.
+
 {:id="ChatBot.CornerRadius" .number} *CornerRadius*
 : Specifies the radius of the `ChatBot`'s corners, in pixels. 0 means square corners.
 
@@ -75,14 +81,26 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 {:id="ChatBot.Provider" .text} *Provider*
 : Which AI to use: chatgpt, claude, gemini or deepseek.
 
+{:id="ChatBot.SaveImagesEnabled" .boolean} *SaveImagesEnabled*
+: A long press on a picture saves it in the gallery.
+
+{:id="ChatBot.SavedMessage" .text} *SavedMessage*
+: The short note shown after a picture is saved. Empty shows none.
+
 {:id="ChatBot.SendButtonText" .text} *SendButtonText*
 : The words on the send button.
 
 {:id="ChatBot.ServiceURL" .text} *ServiceURL*
 : Another address for the provider's API, such as your own proxy. DEFAULT uses the provider's own address.
 
+{:id="ChatBot.ShowAttachButton" .boolean} *ShowAttachButton*
+: Shows the + button that sends a picture from the gallery.
+
 {:id="ChatBot.ShowInput" .boolean} *ShowInput*
 : Shows the typing box and the send button.
+
+{:id="ChatBot.ShowTimestamps" .boolean} *ShowTimestamps*
+: Shows the time under each message and the date when the day changes.
 
 {:id="ChatBot.System" .text} *System*
 : Tells the AI how to behave, for example "You are a friendly math tutor".
@@ -134,8 +152,17 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 {:id="ChatBot.GotResponseWithImage"} GotResponseWithImage(*responseText*{:.text},*fileName*{:.text})
 : The AI made a picture. fileName is where it was saved.
 
+{:id="ChatBot.ImagePicked"} ImagePicked()
+: The user picked a picture with the + button or PickImage. It goes with the next message.
+
+{:id="ChatBot.ImageSaved"} ImageSaved(*path*{:.text})
+: A picture was saved in the gallery, by a long press on it or by SaveImage. path tells where.
+
 {:id="ChatBot.MessageSent"} MessageSent(*text*{:.text})
 : The person sent a message from the box at the bottom.
+
+{:id="ChatBot.TextCopied"} TextCopied(*text*{:.text})
+: A text was copied to the clipboard, by a long press on a message or by CopyText.
 
 ### Methods  {#ChatBot-Methods}
 
@@ -150,6 +177,9 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 {:id="ChatBot.ConverseWithImage" class="method"} <i/> ConverseWithImage(*question*{:.text},*source*{:.any})
 : Sends a question with a picture (an Image, a Canvas or a file path) to the AI. Works with ChatGPT, Claude and Gemini.
 
+{:id="ChatBot.CopyText" class="method"} <i/> CopyText(*text*{:.text})
+: Copies a text to the phone's clipboard.
+
 {:id="ChatBot.CreateImage" class="method"} <i/> CreateImage(*description*{:.text})
 : Makes a picture from a description. Works when Provider is chatgpt or gemini. The picture arrives in GotResponseWithImage. For more picture options use the ImageBot component.
 
@@ -159,8 +189,14 @@ A chat window that talks to ChatGPT, Claude, Gemini or DeepSeek with the
 {:id="ChatBot.GetProviders" class="method"} <i/> GetProviders()
 : Lists the providers: chatgpt, claude, gemini and deepseek. The list arrives in GotProviders.
 
+{:id="ChatBot.PickImage" class="method"} <i/> PickImage()
+: Opens the phone's gallery so the user can pick a picture to send with the next message, like the + button.
+
 {:id="ChatBot.ResetConversation" class="method"} <i/> ResetConversation()
 : Clears the chat and makes the AI forget the conversation.
+
+{:id="ChatBot.SaveImage" class="method"} <i/> SaveImage(*path*{:.text})
+: Saves a picture (a file path, such as the fileName of GotResponseWithImage) in the phone's gallery. ImageSaved tells where.
 
 {:id="ChatBot.Send" class="method"} <i/> Send()
 : Sends what is typed in the box, like pressing the button.

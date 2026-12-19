@@ -1919,6 +1919,9 @@ Blockly.Versioning.AllUpgradeMaps =
     6: "noUpgrade",
     // ChatBot became visible and calls the providers directly; Token was removed
     7: "noUpgrade",
+
+    // PickImage, CopyText, SaveImage and their events were added
+    8: "noUpgrade",
   }, // End ChatBot upgraders
 
   "CheckBox": {
@@ -2962,6 +2965,13 @@ Blockly.Versioning.AllUpgradeMaps =
 
   }, // End OrientationSensor upgraders
 
+  "PdfViewer": {
+
+    // Url and PageStyle were added.
+    2: "noUpgrade"
+
+  }, // End PdfViewer upgraders
+
   "PhysicsWorld": {
 
     // AddTileMap, RemoveTileMap and TileTouched were added.
@@ -3754,6 +3764,9 @@ Blockly.Versioning.AllUpgradeMaps =
 
   "Translator": {
     //This is initial version. Placeholder for future upgrades
-    1: "noUpgrade"
+    1: "noUpgrade",
+
+    // Provider and Email were added
+    2: "noUpgrade"
   }, // End Translate upgraders
 };
