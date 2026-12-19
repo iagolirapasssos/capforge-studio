@@ -6,6 +6,15 @@ name: Other ads check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [capforge-next]
+    paths:
+      - 'appinventor/lib/admob/**'
+      - 'appinventor/components/src/com/google/appinventor/components/runtime/StartIo*.java'
+      - 'appinventor/components/src/com/google/appinventor/components/runtime/Unity*.java'
+      - 'appinventor/components/src/com/google/appinventor/components/runtime/ads/**'
+      - 'appinventor/buildserver/src/com/google/appinventor/buildserver/tasks/android/CreateManifest.java'
+      - '.github/workflows/other-ads.yml'
 
 jobs:
   build:
