@@ -15,9 +15,14 @@ import com.google.appinventor.components.annotations.SimpleEvent;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
 import com.google.appinventor.components.annotations.SimpleProperty;
+import com.google.appinventor.components.annotations.UsesActivities;
 import com.google.appinventor.components.annotations.UsesApplicationMetadata;
+import com.google.appinventor.components.annotations.UsesContentProviders;
 import com.google.appinventor.components.annotations.UsesLibraries;
 import com.google.appinventor.components.annotations.UsesPermissions;
+import com.google.appinventor.components.annotations.UsesQueries;
+import com.google.appinventor.components.annotations.androidmanifest.ActivityElement;
+import com.google.appinventor.components.annotations.androidmanifest.ProviderElement;
 import com.google.appinventor.components.annotations.androidmanifest.MetaDataElement;
 import com.google.appinventor.components.common.ComponentCategory;
 import com.google.appinventor.components.common.PropertyTypeConstants;
@@ -36,7 +41,7 @@ import com.google.appinventor.components.runtime.util.OnInitializeListener;
         + "built app (APK or AAB) that you upload to the Play Console. Android only.</p>",
     category = ComponentCategory.SOCIAL,
     nonVisible = true,
-    androidMinSdk = 23,
+    androidMinSdk = 24,
     iconName = "images/playGames.svg")
 @SimpleObject
 @UsesLibraries(libraries = "games-sdk")
@@ -45,7 +50,23 @@ import com.google.appinventor.components.runtime.util.OnInitializeListener;
     @MetaDataElement(name = "com.google.android.gms.games.APP_ID",
         value = "@string/capforge_play_games_app_id"),
     @MetaDataElement(name = "com.google.android.gms.version",
-        value = "@integer/google_play_services_version")})
+        value = "@integer/google_play_services_version"),
+    @MetaDataElement(name = "com.google.android.gms.games.version",
+        value = "@string/play_games_sdk_version")})
+@UsesQueries(packageNames = {"com.google.android.gms", "com.android.vending"})
+@UsesActivities(activities = {
+    @ActivityElement(
+        name = "com.google.android.gms.games.internal.v2.resolution.GamesResolutionActivity",
+        exported = "false", theme = "@style/Theme.Games.Transparent"),
+    @ActivityElement(
+        name = "com.google.android.gms.games.internal.v2.appshortcuts.PlayGamesAppShortcutsActivity",
+        exported = "true", theme = "@style/Theme.Games.Transparent"),
+    @ActivityElement(name = "com.google.android.gms.common.api.GoogleApiActivity",
+        exported = "false", theme = "@android:style/Theme.Translucent.NoTitleBar")})
+@UsesContentProviders(providers = {
+    @ProviderElement(name = "com.google.android.gms.games.provider.PlayGamesInitProvider",
+        authorities = "%packageName%.playgamesinitprovider", exported = "false",
+        initOrder = "99")})
 public class PlayGames extends AndroidNonvisibleComponent
     implements OnInitializeListener, ActivityResultListener {
 

@@ -42,3 +42,7 @@ com.startapp.sdk.adsbase.remoteconfig.BootCompleteListener
 # Unity Ads SDK (Unity components)
 com.unity3d.ads.adplayer.FullScreenWebViewDisplay
 com.unity3d.ads.adplayer.AdTaskRemovalDetectionService
+# Google Play Games Services v2 (PlayGames component)
+com.google.android.gms.games.internal.v2.appshortcuts.PlayGamesAppShortcutsActivity
+com.google.android.gms.games.internal.v2.resolution.GamesResolutionActivity
+com.google.android.gms.games.provider.PlayGamesInitProvider

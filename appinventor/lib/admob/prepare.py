@@ -30,7 +30,7 @@ KNOWN = os.path.join(HERE, 'manifest-components.txt')
 MAIN = {'play-services-ads': 24, 'play-services-ads-lite': 24, 'billing': 23,
         'text-recognition': 23, 'face-detection': 23, 'barcode-scanning': 23,
         'image-labeling': 23, 'inapp-sdk': 23, 'unity-ads': 23,
-        'play-services-games-v2': 23}
+        'play-services-games-v2': 24}
 # SDK: androidMinSdk of its components
 A = '{http://schemas.android.com/apk/res/android}'
 

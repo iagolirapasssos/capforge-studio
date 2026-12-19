@@ -63,7 +63,10 @@ jobs:
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
           $AAPT dump xmltree "$APK" AndroidManifest.xml > manifest.txt
           cat manifest.txt | grep -E 'E: (activity|provider|service|receiver|meta-data)' -A2 | grep -E 'android:name|android:value' || true
-          grep -q 'com.google.android.gms.games.APP_ID' manifest.txt || { echo "::error::APP_ID is missing from the manifest"; exit 1; }
+          for want in com.google.android.gms.games.APP_ID com.google.android.gms.games.provider.PlayGamesInitProvider \
+              com.google.android.gms.games.internal.v2.resolution.GamesResolutionActivity com.google.android.gms.games.version; do
+            grep -q "$want" manifest.txt || { echo "::error::$want is missing from the manifest"; exit 1; }
+          done
           $AAPT dump --values resources "$APK" > res.txt
           grep -A1 'capforge_play_games_app_id' res.txt | grep -q '123456789012' \
             || { echo "::error::the Play Games project ID is not in the app's resources"; exit 1; }

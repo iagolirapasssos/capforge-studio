@@ -1278,4 +1278,46 @@ ex('NotesDB', 'data', 'database',
     event('EnhancedDB', 'EnhancedDB1', 'ErrorOccurred', call('Notifier', 'Notifier1', 'ShowAlert', lget('message')))])
 
 
+# 58. Google Play Games: sign-in, an achievement and a leaderboard in a tap game
+PG = ('PlayGames', 'PlayGames1')
+ex('PlayGamesTap', 'games', 'sports_esports',
+   [label('PlayerLabel', '{{notSignedIn}}', FontBold='True', Width=FILL, TextAlignment='1', HasMargins='True'),
+    btn('SignInButton', 'signInPlayGames', Width=FILL),
+    label('ScoreLabel', '0', FontSize='64', FontBold='True', Width=FILL, TextAlignment='1'),
+    btn('TapButton', 'tapFast', Width=FILL, Height='120', FontSize='24'),
+    label('TimeLabel', '10', FontSize='20', Width=FILL, TextAlignment='1'),
+    C(H, 'Boards', btn('AchievementsButton', 'achievements', Width=FILL),
+      btn('LeaderboardButton', 'leaderboard', Width=FILL), Width=FILL),
+    label('HelpLabel', '{{playGamesHelp}}', FontSize='12', Width=FILL, HasMargins='True'),
+    C('Clock', 'Clock1', TimerEnabled='False', TimerInterval='1000'),
+    C('PlayGames', 'PlayGames1', AppId=''), C('Notifier', 'Notifier1')],
+   [gdecl('score', num(0)), gdecl('time', num(0)),
+    gdecl('leaderboardId', text('CgkI_your_leaderboard_id')),
+    gdecl('achievementId', text('CgkI_your_achievement_id')),
+    event('PlayGames', 'PlayGames1', 'SignInResult',
+          if_(lget('signedIn'),
+              set_('Label', 'PlayerLabel', 'Text', join(T('helloPlayer'), text(', '), get(*PG, 'PlayerName'), text('!'))),
+              set_('Label', 'PlayerLabel', 'Text', T('notSignedIn'))),
+          set_('Button', 'SignInButton', 'Visible', not_(lget('signedIn')))),
+    event('Button', 'SignInButton', 'Click', call(*PG, 'SignIn')),
+    event('Button', 'TapButton', 'Click',
+          if_(eq(gget('time'), num(0)), _stmts([
+              gset('score', num(0)), gset('time', num(10)),
+              set_('Clock', 'Clock1', 'TimerEnabled', true())])),
+          gset('score', add(gget('score'), num(1))),
+          set_('Label', 'ScoreLabel', 'Text', gget('score'))),
+    event('Clock', 'Clock1', 'Timer',
+          gset('time', sub(gget('time'), num(1))),
+          set_('Label', 'TimeLabel', 'Text', gget('time')),
+          if_(eq(gget('time'), num(0)), _stmts([
+              set_('Clock', 'Clock1', 'TimerEnabled', false()),
+              if_(get(*PG, 'SignedIn'), _stmts([
+                  call(*PG, 'SubmitScore', gget('leaderboardId'), gget('score')),
+                  if_(cmp('GTE', gget('score'), num(50)), call(*PG, 'UnlockAchievement', gget('achievementId')))])),
+              call('Notifier', 'Notifier1', 'ShowAlert', join(T('yourScore'), text(': '), gget('score')))]))),
+    event('Button', 'AchievementsButton', 'Click', call(*PG, 'ShowAchievements')),
+    event('Button', 'LeaderboardButton', 'Click', call(*PG, 'ShowLeaderboard', gget('leaderboardId'))),
+    event('PlayGames', 'PlayGames1', 'ErrorOccurred', call('Notifier', 'Notifier1', 'ShowAlert', lget('message')))])
+
+
 import games  # noqa: E402,F401  complete multi-screen games
