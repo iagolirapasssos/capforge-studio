@@ -6,7 +6,8 @@
 #   vision   Google ML Kit with its models inside (Computer Vision components)
 #   startio  the Start.io SDK (StartIo ad components)
 #   unity    the Unity Ads SDK (Unity ad components)
-# usage: fetch-admob.sh [ads] [billing] [vision] [startio] [unity]   (no argument: ads)
+#   games    Google Play Games Services v2 (PlayGames component)
+# usage: fetch-admob.sh [ads] [billing] [vision] [startio] [unity] [games]   (no argument: ads)
 # Both are resolved together, so a library that both use is kept once, at the
 # newest version either asks for. prepare.py then copies the ones CapForge
 # does not have yet as ads-*.aar / ads-*.jar and writes SDKS.txt. The files are
@@ -31,7 +32,8 @@ for kind in "$@"; do
             done ;;
     startio) COORDS+=("com.startapp:inapp-sdk:${STARTIO_VERSION:-latest}") ;;
     unity) COORDS+=("com.unity3d.ads:unity-ads:${UNITY_VERSION:-latest}") ;;
-    *) echo "Unknown SDK: $kind (use ads, billing, vision, startio or unity)" >&2; exit 2 ;;
+    games) COORDS+=("com.google.android.gms:play-services-games-v2:${GAMES_VERSION:-latest}") ;;
+    *) echo "Unknown SDK: $kind (use ads, billing, vision, startio, unity or games)" >&2; exit 2 ;;
   esac
 done
 rm -rf "$RAW"; mkdir -p "$RAW"

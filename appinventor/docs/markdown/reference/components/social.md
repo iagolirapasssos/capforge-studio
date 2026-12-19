@@ -13,6 +13,7 @@ Table of Contents:
 * [Imgur](#Imgur)
 * [PhoneCall](#PhoneCall)
 * [PhoneNumberPicker](#PhoneNumberPicker)
+* [PlayGames](#PlayGames)
 * [Sharing](#Sharing)
 * [Texting](#Texting)
 
@@ -626,6 +627,81 @@ A button that, when clicked on, displays a list of the contacts' phone numbers t
 
 {:id="PhoneNumberPicker.ViewContact" class="method"} <i/> ViewContact(*uri*{:.text})
 : Opens the selected contact's entry in the device's default Contacts app.
+
+## PlayGames  {#PlayGames}
+
+Google Play Games Services v2: sign-in, achievements and leaderboards.
+
+
+
+### Properties  {#PlayGames-Properties}
+
+{:.properties}
+
+{:id="PlayGames.AppId" .text .do} *AppId*
+: The Play Games project ID from the Play Console (a number).
+
+{:id="PlayGames.AutoSignIn" .boolean .do} *AutoSignIn*
+: When true, the app checks the player's Play Games sign-in as the screen opens and fires SignInResult.
+
+{:id="PlayGames.PlayerId" .text .ro .bo} *PlayerId*
+: The player's Play Games ID, or empty text before sign-in.
+
+{:id="PlayGames.PlayerName" .text .ro .bo} *PlayerName*
+: The player's Play Games name, or empty text before sign-in.
+
+{:id="PlayGames.SignedIn" .boolean .ro .bo} *SignedIn*
+: True when the player is signed in to Play Games.
+
+### Events  {#PlayGames-Events}
+
+{:.events}
+
+{:id="PlayGames.ErrorOccurred"} ErrorOccurred(*function*{:.text},*message*{:.text})
+: Something went wrong. function names the block that failed.
+
+{:id="PlayGames.GotMyScore"} GotMyScore(*leaderboardId*{:.text},*score*{:.number},*rank*{:.text})
+: The player's score and rank on a leaderboard. score is -1 when the player has no score there yet.
+
+{:id="PlayGames.SignInResult"} SignInResult(*signedIn*{:.boolean})
+: The sign-in finished. When signedIn is true, PlayerName and PlayerId are ready.
+
+### Methods  {#PlayGames-Methods}
+
+{:.methods}
+
+{:id="PlayGames.CheckSignIn" class="method"} <i/> CheckSignIn()
+: Checks the player's sign-in again without asking. Fires SignInResult.
+
+{:id="PlayGames.GetMyScore" class="method"} <i/> GetMyScore(*leaderboardId*{:.text},*timeSpan*{:.text})
+: Gets the player's score and rank on a leaderboard. timeSpan is AllTime, Weekly or Daily. Fires GotMyScore.
+
+{:id="PlayGames.IncrementAchievement" class="method"} <i/> IncrementAchievement(*achievementId*{:.text},*steps*{:.number})
+: Adds steps to an incremental achievement.
+
+{:id="PlayGames.RevealAchievement" class="method"} <i/> RevealAchievement(*achievementId*{:.text})
+: Shows a hidden achievement to the player.
+
+{:id="PlayGames.SetAchievementSteps" class="method"} <i/> SetAchievementSteps(*achievementId*{:.text},*steps*{:.number})
+: Sets the steps of an incremental achievement (it never goes down).
+
+{:id="PlayGames.ShowAchievements" class="method"} <i/> ShowAchievements()
+: Opens Google's screen with the game's achievements.
+
+{:id="PlayGames.ShowAllLeaderboards" class="method"} <i/> ShowAllLeaderboards()
+: Opens Google's screen with all the game's leaderboards.
+
+{:id="PlayGames.ShowLeaderboard" class="method"} <i/> ShowLeaderboard(*leaderboardId*{:.text})
+: Opens Google's screen with one leaderboard.
+
+{:id="PlayGames.SignIn" class="method"} <i/> SignIn()
+: Asks the player to sign in to Play Games. Fires SignInResult.
+
+{:id="PlayGames.SubmitScore" class="method"} <i/> SubmitScore(*leaderboardId*{:.text},*score*{:.number})
+: Sends a score to a leaderboard. Play Games keeps the player's best one.
+
+{:id="PlayGames.UnlockAchievement" class="method"} <i/> UnlockAchievement(*achievementId*{:.text})
+: Unlocks an achievement.
 
 ## Sharing  {#Sharing}
 

@@ -39,9 +39,11 @@ public final class AdMobSdkFiles {
   public static final String STARTIO_MARKER = "startio-sdk";
   /** Marker of the Unity ad components, for the Unity Ads SDK. */
   public static final String UNITY_MARKER = "unity-sdk";
+  /** Marker of the PlayGames component, for Google Play Games Services v2. */
+  public static final String GAMES_MARKER = "games-sdk";
   /** Every marker, in the order the build server checks them. */
   public static final String[] MARKERS = {
-      "ads-sdk", "billing-sdk", "vision-sdk", "startio-sdk", "unity-sdk"};
+      "ads-sdk", "billing-sdk", "vision-sdk", "startio-sdk", "unity-sdk", "games-sdk"};
   public static final String PREFIX = "ads-";
   /** Main artifact that each marker needs in the download. */
   public static final String ADS_ARTIFACT = "play-services-ads";
@@ -49,6 +51,7 @@ public final class AdMobSdkFiles {
   public static final String VISION_ARTIFACT = "text-recognition";
   public static final String STARTIO_ARTIFACT = "inapp-sdk";
   public static final String UNITY_ARTIFACT = "unity-ads";
+  public static final String GAMES_ARTIFACT = "play-services-games-v2";
 
   private AdMobSdkFiles() {
   }
@@ -144,6 +147,9 @@ public final class AdMobSdkFiles {
     }
     if (UNITY_MARKER.equals(marker)) {
       return UNITY_ARTIFACT;
+    }
+    if (GAMES_MARKER.equals(marker)) {
+      return GAMES_ARTIFACT;
     }
     return null;
   }

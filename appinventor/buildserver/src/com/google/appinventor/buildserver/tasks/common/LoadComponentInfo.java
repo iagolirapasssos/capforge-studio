@@ -381,6 +381,9 @@ public class LoadComponentInfo implements CommonTask {
         } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.UNITY_MARKER
             .equals(missing)) {
           what = "Unity ads, but the Unity Ads SDK";
+        } else if (com.google.appinventor.buildserver.util.AdMobSdkFiles.GAMES_MARKER
+            .equals(missing)) {
+          what = "Google Play Games, but the Play Games Services SDK";
         } else {
           what = "AdMob ads, but the Google Mobile Ads SDK";
         }

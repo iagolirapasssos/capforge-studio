@@ -1,0 +1,38 @@
+#|
+$Source $Yail
+|#
+
+(define-form appinventor.ai_capforge.PlayGamesTest.Screen1 Screen1 #t)
+(require <com.google.youngandroid.runtime>)
+
+;;; Screen1
+
+(do-after-form-creation (set-and-coerce-property! 'Screen1 'AppName "PlayGamesTest" 'text)
+ (set-and-coerce-property! 'Screen1 'Title "Play Games test" 'text)
+)
+
+;;; Label1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Label Label1
+(set-and-coerce-property! 'Label1 'Text "Play Games" 'text)
+)
+
+;;; PlayGames1
+
+(add-component Screen1 com.google.appinventor.components.runtime.PlayGames PlayGames1
+(set-and-coerce-property! 'PlayGames1 'AppId "123456789012" 'text)
+)
+
+(define-event PlayGames1 SignInResult($signedIn)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* "CAPFORGE_GAMES signed in") '(text))
+    (call-component-method 'PlayGames1 'SubmitScore (*list-for-runtime* "CgkI_leaderboard" 100) '(text number)))
+
+(define-event PlayGames1 ErrorOccurred($function $message)(set-this-form)
+    (call-component-method 'Notifier1 'LogInfo (*list-for-runtime* (lexical-value $message)) '(text)))
+
+;;; Notifier1
+
+(add-component Screen1 com.google.appinventor.components.runtime.Notifier Notifier1
+)
+
+(init-runtime)

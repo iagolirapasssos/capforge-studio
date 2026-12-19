@@ -73,6 +73,16 @@ public class XmlConfig implements AndroidTask {
       }
     }
 
+    // The PlayGames component's manifest entry reads its project ID from a string resource.
+    String gamesId = com.google.appinventor.buildserver.util.PlayGamesConfig.appId(
+        context.getProject());
+    if (!writeXmlFile(new File(styleDir, "capforge_games.xml"),
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <string name=\""
+        + com.google.appinventor.buildserver.util.PlayGamesConfig.RESOURCE
+        + "\" translatable=\"false\">" + gamesId + "</string>\n</resources>\n")) {
+      return generateError("There was an error creating the Play Games xml");
+    }
+
     context.getReporter().info("Creating provider_path xml");
     File providerDir = createDir(context.getPaths().getResDir(), "xml");
     if (!this.createProviderXml(providerDir)) {

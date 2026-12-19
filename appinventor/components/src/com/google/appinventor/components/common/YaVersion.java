@@ -672,7 +672,9 @@ public class YaVersion {
   // - The EnhancedDB component was added.
   // - The StartIoBanner, StartIoInterstitial, UnityBanner and UnityInterstitial components
   //   were added.
-  public static final int YOUNG_ANDROID_VERSION = 247;
+  // For YOUNG_ANDROID_VERSION 248:
+  // - The PlayGames component was added.
+  public static final int YOUNG_ANDROID_VERSION = 248;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1981,6 +1983,10 @@ public class YaVersion {
   public static final int STARTIOINTERSTITIAL_COMPONENT_VERSION = 1;
   public static final int UNITYBANNER_COMPONENT_VERSION = 1;
   public static final int UNITYINTERSTITIAL_COMPONENT_VERSION = 1;
+
+  // For PLAYGAMES_COMPONENT_VERSION 1:
+  // Initial version (CapForge Studio): Google Play Games Services v2, downloaded by the build.
+  public static final int PLAYGAMES_COMPONENT_VERSION = 1;
 
   // Rendezvous Server Location
   public static final String RENDEZVOUS_SERVER = "rendezvous.appinventor.mit.edu";
