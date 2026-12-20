@@ -150,12 +150,21 @@ public class Translator extends AndroidNonvisibleComponent {
         return;
       }
       byte [] decodedToken = Base58Util.decode(apiKey);
-      TranslatorToken.token token = TranslatorToken.token.parseFrom(decodedToken);
-      TranslatorToken.request request = TranslatorToken.request.newBuilder()
-        .setToken(token)
-        .setTotranslate(textToTranslate)
-        .setSourcelanguage(srcLanguage)
-        .setTargetlanguage(targetLanguage).build();
+      TranslatorToken.request request;
+      try {
+        TranslatorToken.token token = TranslatorToken.token.parseFrom(decodedToken);
+        request = TranslatorToken.request.newBuilder()
+          .setToken(token)
+          .setTotranslate(textToTranslate)
+          .setSourcelanguage(srcLanguage)
+          .setTargetlanguage(targetLanguage).build();
+      } catch (LinkageError e) {
+        // An app with an SDK that brings the lite protocol buffers (such as Unity Ads)
+        // has no room for the full ones the MIT service needs, so use MyMemory there.
+        Log.w(LOG_TAG, "The MIT translator is not available in this app, using MyMemory", e);
+        myMemory(srcLanguage, targetLanguage, textToTranslate);
+        return;
+      }
 
       HttpUtil.post(LOG_TAG, TRANSLATOR_SERVICE_URL, request.toByteArray(), new HttpUtil.HttpCallback() {
         @Override

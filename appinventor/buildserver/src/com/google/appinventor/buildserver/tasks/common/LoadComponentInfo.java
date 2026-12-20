@@ -397,6 +397,21 @@ public class LoadComponentInfo implements CommonTask {
     }
     if (!used.isEmpty()) {
       context.getReporter().log("Google SDKs " + used + ", files: " + files.size());
+      // A downloaded SDK can bring a newer copy of a library that CapForge ships with some
+      // components. Keep one copy, or the app's code holds the same classes twice.
+      Map<String, String> replaced = new java.util.LinkedHashMap<>();
+      replaced.put("ads-guava.jar", "guava.jar");
+      replaced.put("ads-protobuf-javalite.jar", "protobuf-java-3.0.0.jar");
+      for (Map.Entry<String, String> r : replaced.entrySet()) {
+        if (!files.contains(r.getKey())) {
+          continue;
+        }
+        for (Set<String> libs : context.getComponentInfo().getLibsNeeded().values()) {
+          if (libs.remove(r.getValue())) {
+            context.getReporter().log("Using " + r.getKey() + " in place of " + r.getValue());
+          }
+        }
+      }
     }
     return true;
   }

@@ -21,6 +21,7 @@
 - [Features](#features)
 - [Using CapForge Studio](#using-capforge-studio)
 - [How it works](#how-it-works)
+- [How apps are built without an external server](#how-apps-are-built-without-an-external-server)
 - [Building from source](#building-from-source)
 - [Self-hosting on your own web server](#self-hosting-on-your-own-web-server)
 - [Security checklist](#security-checklist)
@@ -70,6 +71,22 @@ The signing key (`android.keystore`) is kept in the private build repository. Ne
 - There is **no backend to run**. A self-hosted copy is a folder of static files.
 - Builds are started through the GitHub REST API with the user's token. Nothing passes through your server.
 - The Companion connects over WebRTC. The two sides find each other through a rendezvous server and, when needed, a TURN relay (see [Companion app](#companion-app)).
+
+## How apps are built without an external server
+
+CapForge Studio has no build server of its own. Every APK, AAB or IPA is compiled on GitHub Actions, inside a private repository in the user's own GitHub account, and the editor talks to GitHub straight from the browser. This is what happens when you press **Build**:
+
+1. **Your token stays in the browser.** The Build with CapForge dialog asks once for a classic GitHub token with the `repo` and `workflow` scopes. It is saved only in that browser's `localStorage` and is sent only to `api.github.com`.
+2. **A private build repository is created.** On the first build of a project, the editor calls the GitHub REST API to create a private repository in your account (named with the prefix from the dialog, `ai-app-` by default).
+3. **The project and the workflow are pushed.** The editor exports the project as an `.aia` file (screens, blocks, media and extensions, read from IndexedDB) and commits it, together with the CapForge build workflow (`.github/workflows/appinventor-build.yml`), through the Git Data API. No Git client is needed.
+4. **The signing key is your own.** For Android, the app is signed with the `android.keystore` that the editor keeps for you (Project Properties shows its SHA-1, SHA-256 and MD5). It travels only to your private repository, so every new version installs over the old one. For iOS, the editor makes the certificate signing request (CSR) in the browser, and the build uses your Apple certificate and `.mobileprovision` profile.
+5. **The build runs on GitHub's computers.** The editor starts the workflow with `workflow_dispatch`. The runner downloads the CapForge Studio build server (`BuildServer.tar.gz`, built from this repository and published in the [CapForge](https://github.com/iagolirapasssos/capforge) releases) and compiles the project with Java, the Android SDK and, for iOS, the newest Xcode on a macOS runner. The same build server that MIT runs on its servers runs here, on a runner of your account.
+6. **Big SDKs are fetched only when the app needs them.** If the project has AdMob, Start.io, Unity Ads, In App Billing, Computer Vision or Google Play Games components, the workflow downloads the newest version of that SDK from Google's Maven repository or the vendor's for that build only. They never pass through CapForge Studio.
+7. **The file comes back to the browser.** The workflow saves the APK, AAB or IPA on a branch of the private repository. The editor follows the run through the API, reads the file from that branch with the same token and offers it as a download. The build log stays in the repository's Actions tab.
+
+**What this costs.** GitHub Actions minutes are free for public repositories and have a free monthly quota for private ones on every GitHub plan. An Android build usually takes a few minutes of a Linux runner. macOS runners (iOS builds) count more minutes per minute in private repositories.
+
+**What never leaves your account.** Projects stay in the browser, the token stays in the browser, and the keystore, the build logs and the built apps stay in your private repository. Whoever hosts the site (GitHub Pages here, or your own web server) only serves static files and never sees any of it.
 
 ## Building from source
 

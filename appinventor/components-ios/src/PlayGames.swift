@@ -106,7 +106,7 @@ import GameKit
 
   // MARK: Achievements
 
-  fileprivate func report(_ function: String, _ id: String, percent: (Double) -> Double) {
+  fileprivate func report(_ function: String, _ id: String, percent: @escaping (Double) -> Double) {
     GKAchievement.loadAchievements { [weak self] achievements, error in
       guard let self = self else {
         return
