@@ -1171,10 +1171,43 @@
   }
   var latexWatching = false;
 
+  /* A text block in the app reads \n, \t and \r as a line break, a tab and a return, and
+     any other backslash as itself, so the simulator does the same. */
+  function textEscapes(t) {
+    if (t.indexOf('\\') < 0) return t;
+    var out = '';
+    for (var i = 0; i < t.length; i++) {
+      var c = t.charAt(i), d = t.charAt(i + 1);
+      if (c === '\\' && (d === 'n' || d === 't' || d === 'r')) {
+        out += d === 'n' ? '\n' : d === 't' ? '\t' : '\r';
+        i++;
+      } else {
+        out += c;
+      }
+    }
+    return out;
+  }
+
+  /* Puts back the backslashes a text block took from LaTeX, as the app does: \times and \rho
+     arrive as a tab or a return before a letter, \nabla as a line break before "abla". */
+  var N_COMMANDS = ('nabla natural ne nearrow neg negmedspace negthickspace negthinspace neq newline '
+      + 'nexists ngeq ngeqq ngeqslant ngtr ni nleftarrow nLeftarrow nleftrightarrow nLeftrightarrow '
+      + 'nleq nleqq nleqslant nless nmid nobreakspace nolimits nonumber normalsize not notag notin '
+      + 'notni nparallel nprec npreceq nrightarrow nRightarrow nshortmid nshortparallel nsim '
+      + 'nsubseteq nsubseteqq nsucc nsucceq nsupseteq nsupseteqq ntriangleleft ntrianglelefteq '
+      + 'ntriangleright ntrianglerighteq nu nvdash nvDash nVdash nVDash nwarrow').split(' ');
+  function restoreEscapes(s) {
+    s = String(s == null ? '' : s);
+    return s.replace(/[\t\r](?=[A-Za-z])/g, function(c) { return c === '\t' ? '\\t' : '\\r'; })
+        .replace(/\n([A-Za-z]+)/g, function(m, w) {
+          return N_COMMANDS.indexOf('n' + w) >= 0 ? '\\n' + w : m;
+        });
+  }
+
   /* Same rules as the app: a $$...$$ block may run over several lines, and LaTeX with no
      $, \( or \[ around it (a formula pasted alone) is shown as one math block. */
   function latexBody(text, esc) {
-    var all = String(text || '').trim();
+    var all = restoreEscapes(text).trim();
     if (!all) return '';
     var bare = all.indexOf('$') < 0 && all.indexOf('\\(') < 0 && !/(^|[^\\])\\\[/.test(all)
         && /[\\^_]/.test(all);
@@ -1201,7 +1234,7 @@
         if (e.length >= 2 * d.length && e.slice(0, d.length) === d && e.slice(-d.length) === d) { e = e.slice(d.length, -d.length).trim(); return true; }
         return false;
       });
-      return e ? '$$' + esc(e) + '$$' : '';
+      return e ? '$$' + esc(restoreEscapes(e)) + '$$' : '';
     };
     var head = function(size) {
       return '<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="'
@@ -1214,7 +1247,7 @@
       fire(c, 'Progress', [0]);
       var b = head(a[1]);
       if (latexBody(str(a[0]), esc).indexOf('<div>$$') === 0) b += latexBody(str(a[0]), esc);
-      else str(a[0]).split(/\r?\n/).forEach(function(l) {
+      else restoreEscapes(str(a[0])).split(/\r?\n/).forEach(function(l) {
         l = l.trim();
         if (l) b += l.charAt(0) === '$' ? '<div>' + disp(l) + '</div>' : '<p>' + esc(l) + '</p>';
       });
@@ -3091,7 +3124,7 @@
         return 0;
       }
       // text
-      case 'text': return field(b, 'TEXT') || '';
+      case 'text': return textEscapes(field(b, 'TEXT') || '');
       case 'text_join': return repeated(st, b, 'ADD', env).map(str).join('');
       case 'text_length': return str(V(st, b, 'VALUE', env)).length;
       case 'text_isEmpty': return str(V(st, b, 'VALUE', env)).length === 0;

@@ -61,6 +61,86 @@ import WebKit
       .replacingOccurrences(of: ">", with: "&gt;")
   }
 
+  /// LaTeX commands that start with n, whose \n a text block turns into a line break.
+  fileprivate static let nCommands: Set<String> = ["nabla", "natural", "ne", "nearrow", "neg",
+    "negmedspace", "negthickspace", "negthinspace", "neq", "newline", "nexists", "ngeq", "ngeqq",
+    "ngeqslant", "ngtr", "ni", "nleftarrow", "nLeftarrow", "nleftrightarrow", "nLeftrightarrow",
+    "nleq", "nleqq", "nleqslant", "nless", "nmid", "nobreakspace", "nolimits", "nonumber",
+    "normalsize", "not", "notag", "notin", "notni", "nparallel", "nprec", "npreceq",
+    "nrightarrow", "nRightarrow", "nshortmid", "nshortparallel", "nsim", "nsubseteq",
+    "nsubseteqq", "nsucc", "nsucceq", "nsupseteq", "nsupseteqq", "ntriangleleft",
+    "ntrianglelefteq", "ntriangleright", "ntrianglerighteq", "nu", "nvdash", "nvDash", "nVdash",
+    "nVDash", "nwarrow"]
+
+  /// Puts back the backslashes a text block took: in blocks \n, \t and \r are a line break, a
+  /// tab and a return, so \nabla, \times and \rho would lose their first letters.
+  static func restoreEscapes(_ s: String) -> String {
+    let u = Array(s.unicodeScalars)
+    var out = String.UnicodeScalarView()
+    var i = 0
+    func isLetter(_ k: Int) -> Bool {
+      return k < u.count && CharacterSet.letters.contains(u[k])
+    }
+    while i < u.count {
+      let c = u[i]
+      if (c == "\t" || c == "\r") && isLetter(i + 1) {
+        out.append("\\")
+        out.append(c == "\t" ? "t" : "r")
+      } else if c == "\n" && isLetter(i + 1) {
+        var j = i + 1
+        while isLetter(j) { j += 1 }
+        var w = "n"
+        w.unicodeScalars.append(contentsOf: u[(i + 1)..<j])
+        if nCommands.contains(w) {
+          out.append("\\")
+          out.append("n")
+        } else {
+          out.append(c)
+        }
+      } else {
+        out.append(c)
+      }
+      i += 1
+    }
+    return String(out)
+  }
+
+  /// True for LaTeX written with no $, \( or \[ around it, like a formula pasted alone.
+  static func isBareLatex(_ t: String) -> Bool {
+    if t.contains("$") || t.contains("\\(") { return false }
+    let u = Array(t.unicodeScalars)
+    for k in 0..<u.count where u[k] == "\\" && k + 1 < u.count && u[k + 1] == "[" {
+      if k == 0 || u[k - 1] != "\\" { return false }
+    }
+    return t.contains("\\") || t.contains("^") || t.contains("_")
+  }
+
+  /// Text with math, as on Android: a $$...$$ block may run over several lines, and bare LaTeX
+  /// is one math block.
+  static func body(_ text: String) -> String {
+    let all = restoreEscapes(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    if all.isEmpty { return "" }
+    if isBareLatex(all) { return "<div>$$" + escape(all) + "$$</div>" }
+    var b = ""
+    var open = ""
+    for line in all.components(separatedBy: "\n") {
+      let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
+      if !open.isEmpty {
+        open += "\n" + t
+      } else if t.isEmpty {
+        continue
+      } else {
+        open = t
+      }
+      if (open.components(separatedBy: "$$").count - 1) % 2 == 0 {
+        b += "<p>" + escape(open) + "</p>"
+        open = ""
+      }
+    }
+    if !open.isEmpty { b += "<p>" + escape(open) + "</p>" }
+    return b
+  }
+
   fileprivate func page(_ body: String) -> String {
     let c = LatexViewer.cdn
     return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
@@ -74,20 +154,15 @@ import WebKit
       + ".katex-display{overflow-x:auto;overflow-y:hidden}</style></head><body>" + body
       + "<script>(function(){var bad=0;function go(){if(!window.renderMathInElement){setTimeout(go,50);return;}"
       + "renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:'$$',right:'$$',display:true},"
-      + "{left:'$',right:'$',display:false}],errorCallback:function(m){bad++;"
+      + "{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false},"
+      + "{left:'\\\\(',right:'\\\\)',display:false}],errorCallback:function(m){bad++;"
       + "window.webkit.messageHandlers.capforgeLatex.postMessage({error:String(m)});}});"
       + "window.webkit.messageHandlers.capforgeLatex.postMessage({done:bad});}go();})();</script>"
       + "</body></html>"
   }
 
   fileprivate func render() {
-    var body = ""
-    for line in _latex.components(separatedBy: .newlines) {
-      let t = line.trimmingCharacters(in: .whitespaces)
-      if !t.isEmpty {
-        body += "<p>" + LatexViewer.escape(t) + "</p>"
-      }
-    }
+    let body = LatexViewer.body(_latex)
     _html = page(body)
     _view.scrollView.isScrollEnabled = _scrollable
     _view.loadHTMLString(_html, baseURL: nil)
@@ -145,7 +220,7 @@ import WebKit
   @objc open func SetLoggingEnabled(_ enabled: Bool) {}
 
   fileprivate func display(_ expr: String) -> String {
-    var e = expr.trimmingCharacters(in: .whitespaces)
+    var e = LatexViewer.restoreEscapes(expr).trimmingCharacters(in: .whitespaces)
     for d in ["$$$", "$$", "$"] where e.hasPrefix(d) && e.hasSuffix(d) && e.count >= 2 * d.count {
       e = String(e.dropFirst(d.count).dropLast(d.count)).trimmingCharacters(in: .whitespaces)
       break
@@ -204,7 +279,11 @@ import WebKit
   @objc open func GenerateHtmlFromLatex(_ latexInput: String, _ fontSize: Float) {
     Progress(0)
     var b = ""
-    for line in latexInput.components(separatedBy: .newlines) {
+    let input = LatexViewer.restoreEscapes(latexInput)
+    if LatexViewer.isBareLatex(input.trimmingCharacters(in: .whitespacesAndNewlines)) {
+      b = LatexViewer.body(input)
+    }
+    for line in (b.isEmpty ? input : "").components(separatedBy: .newlines) {
       let t = line.trimmingCharacters(in: .whitespaces)
       if t.isEmpty { continue }
       b += t.hasPrefix("$") ? "<div>" + display(t) + "</div>" : "<p>" + LatexViewer.escape(t) + "</p>"

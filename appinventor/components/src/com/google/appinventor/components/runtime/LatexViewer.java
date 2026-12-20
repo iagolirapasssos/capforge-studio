@@ -163,6 +163,53 @@ public class LatexViewer extends AndroidViewComponent {
       + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);"
       + "else go();})();</script>";
 
+  /** LaTeX commands that start with n, whose \n a text block turns into a line break. */
+  static final java.util.Set<String> N_COMMANDS = new java.util.HashSet<String>(
+      java.util.Arrays.asList("nabla", "natural", "ne", "nearrow", "neg", "negmedspace",
+      "negthickspace", "negthinspace", "neq", "newline", "nexists", "ngeq", "ngeqq",
+      "ngeqslant", "ngtr", "ni", "nleftarrow", "nLeftarrow", "nleftrightarrow",
+      "nLeftrightarrow", "nleq", "nleqq", "nleqslant", "nless", "nmid", "nobreakspace",
+      "nolimits", "nonumber", "normalsize", "not", "notag", "notin", "notni", "nparallel",
+      "nprec", "npreceq", "nrightarrow", "nRightarrow", "nshortmid", "nshortparallel", "nsim",
+      "nsubseteq", "nsubseteqq", "nsucc", "nsucceq", "nsupseteq", "nsupseteqq",
+      "ntriangleleft", "ntrianglelefteq", "ntriangleright", "ntrianglerighteq", "nu", "nvdash",
+      "nvDash", "nVdash", "nVDash", "nwarrow"));
+
+  /**
+   * Gives back the backslashes that a text block took. In blocks, \n, \t and \r in a text
+   * are a line break, a tab and a return, so \nabla, \times and \rho arrive as a line break
+   * and "abla", a tab and "imes", a return and "ho". A tab or a return just before a letter,
+   * and a line break just before the rest of a LaTeX command that starts with n, are put
+   * back as \t, \r and \n.
+   */
+  static String restoreEscapes(String s) {
+    if (s == null || (s.indexOf('\t') < 0 && s.indexOf('\r') < 0 && s.indexOf('\n') < 0)) {
+      return s == null ? "" : s;
+    }
+    StringBuilder b = new StringBuilder(s.length() + 8);
+    int n = s.length();
+    for (int i = 0; i < n; i++) {
+      char c = s.charAt(i);
+      boolean letterNext = i + 1 < n && Character.isLetter(s.charAt(i + 1));
+      if ((c == '\t' || c == '\r') && letterNext) {
+        b.append('\\').append(c == '\t' ? 't' : 'r');
+      } else if (c == '\n' && letterNext) {
+        int j = i + 1;
+        while (j < n && Character.isLetter(s.charAt(j))) {
+          j++;
+        }
+        if (N_COMMANDS.contains("n" + s.substring(i + 1, j))) {
+          b.append("\\n");
+        } else {
+          b.append(c);
+        }
+      } else {
+        b.append(c);
+      }
+    }
+    return b.toString();
+  }
+
   /**
    * Text with math. Each line is a paragraph, but a $$...$$ block may run over several lines.
    * Text with no $, \( or \[ at all that looks like LaTeX is shown as one math block, so a
@@ -243,7 +290,7 @@ public class LatexViewer extends AndroidViewComponent {
   @SimpleProperty(description = "The text to show. Write math in LaTeX between $...$ (in the "
       + "line) or $$...$$ (on its own line). Each line of the text is a paragraph.")
   public void Latex(String value) {
-    latex = value == null ? "" : value;
+    latex = restoreEscapes(value);
     render();
   }
 
@@ -359,7 +406,7 @@ public class LatexViewer extends AndroidViewComponent {
     if (expr == null) {
       return "";
     }
-    String e = expr.trim();
+    String e = restoreEscapes(expr).trim();
     if (e.isEmpty()) {
       return "";
     }
@@ -448,7 +495,7 @@ public class LatexViewer extends AndroidViewComponent {
       Progress(0);
       StringBuilder b = new StringBuilder(head(fontSize > 0 ? fontSize : this.fontSize,
           textColor, backgroundColor, textAlignment, null));
-      String input = latexInput == null ? "" : latexInput;
+      String input = restoreEscapes(latexInput);
       if (isBareLatex(input.trim())) {
         b.append(body(input));
       } else {
