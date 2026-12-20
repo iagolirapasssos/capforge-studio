@@ -7,19 +7,32 @@ usage: resolve.py OUTDIR group:artifact:version [...]
 The version can be "latest" for the newest stable release.
 Prints one line per library: group:artifact:version file
 """
-import os, re, sys, urllib.request, xml.etree.ElementTree as ET
+import os, re, sys, time, urllib.error, urllib.request, xml.etree.ElementTree as ET
 
 REPOS = ['https://maven.google.com/', 'https://repo.maven.apache.org/maven2/']
 NS = '{http://maven.apache.org/POM/4.0.0}'
 
 
 def fetch(path):
-    for r in REPOS:
-        try:
-            with urllib.request.urlopen(r + path, timeout=60) as f:
-                return f.read()
-        except Exception:
-            continue
+    """Reads path from the first repository that has it. A repository that answers
+    "not found" is skipped; any other failure (a busy server, a dropped connection) is
+    tried again a few times, waiting longer each time."""
+    missing = set()
+    for attempt in range(5):
+        for r in REPOS:
+            if r in missing:
+                continue
+            try:
+                with urllib.request.urlopen(r + path, timeout=60) as f:
+                    return f.read()
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 404, 410):
+                    missing.add(r)
+            except Exception:
+                pass
+        if len(missing) == len(REPOS):
+            return None
+        time.sleep(2 ** attempt * 3)
     return None
 
 
