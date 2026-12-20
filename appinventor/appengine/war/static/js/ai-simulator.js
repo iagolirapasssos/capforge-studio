@@ -1146,7 +1146,9 @@
         + '{left:"\\\\[",right:"\\\\]",display:true},{left:"$",right:"$",display:false},'
         + '{left:"\\\\(",right:"\\\\)",display:false}],errorCallback:function(m){bad++;parent.postMessage({cfLatex:"error",message:String(m)},"*");}});'
         + 'parent.postMessage({cfLatex:"done",errors:bad},"*");}go();})();<\/script>';
-    page = page.indexOf('</body>') >= 0 ? page.replace('</body>', script + '</body>') : page + script;
+    // Not String.replace: its "$$" means "$" there, which broke the $$ delimiters.
+    var at = page.lastIndexOf('</body>');
+    page = at >= 0 ? page.slice(0, at) + script + page.slice(at) : page + script;
     if (c.latexShown === page) return;
     c.latexShown = page;
     if (!p.Height) c.el.style.height = '160px';
