@@ -163,17 +163,60 @@ public class LatexViewer extends AndroidViewComponent {
       + "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);"
       + "else go();})();</script>";
 
-  /** Text with math: each line is a paragraph; $$...$$ lines are shown on their own. */
+  /**
+   * Text with math. Each line is a paragraph, but a $$...$$ block may run over several lines.
+   * Text with no $, \( or \[ at all that looks like LaTeX is shown as one math block, so a
+   * formula such as \begin{aligned} ... \end{aligned} works without $$.
+   */
   static String body(String text) {
+    String all = text == null ? "" : text.trim();
+    if (all.isEmpty()) {
+      return "";
+    }
+    if (isBareLatex(all)) {
+      return "<div>$$" + escapeHtml(all) + "$$</div>";
+    }
     StringBuilder b = new StringBuilder();
-    for (String line : text.split("\\r?\\n")) {
+    StringBuilder open = new StringBuilder();
+    for (String line : all.split("\\r?\\n")) {
       String t = line.trim();
-      if (t.isEmpty()) {
+      if (open.length() > 0) {
+        open.append('\n').append(t);
+      } else if (t.isEmpty()) {
         continue;
+      } else {
+        open.append(t);
       }
-      b.append("<p>").append(escapeHtml(t)).append("</p>");
+      if (count(open.toString(), "$$") % 2 == 0) {
+        b.append("<p>").append(escapeHtml(open.toString())).append("</p>");
+        open.setLength(0);
+      }
+    }
+    if (open.length() > 0) {
+      b.append("<p>").append(escapeHtml(open.toString())).append("</p>");
     }
     return b.toString();
+  }
+
+  /** True for LaTeX written with no $, \( or \[ around it, like a formula pasted alone. */
+  static boolean isBareLatex(String t) {
+    if (t.indexOf('$') >= 0 || t.contains("\\(")) {
+      return false;
+    }
+    for (int i = t.indexOf("\\["); i >= 0; i = t.indexOf("\\[", i + 1)) {
+      if (i == 0 || t.charAt(i - 1) != '\\') {
+        return false;
+      }
+    }
+    return t.indexOf('\\') >= 0 || t.indexOf('^') >= 0 || t.indexOf('_') >= 0;
+  }
+
+  static int count(String s, String part) {
+    int n = 0;
+    for (int i = s.indexOf(part); i >= 0; i = s.indexOf(part, i + part.length())) {
+      n++;
+    }
+    return n;
   }
 
   private void render() {
@@ -405,15 +448,20 @@ public class LatexViewer extends AndroidViewComponent {
       Progress(0);
       StringBuilder b = new StringBuilder(head(fontSize > 0 ? fontSize : this.fontSize,
           textColor, backgroundColor, textAlignment, null));
-      for (String line : (latexInput == null ? "" : latexInput).split("\\r?\\n")) {
-        String t = line.trim();
-        if (t.isEmpty()) {
-          continue;
-        }
-        if (t.startsWith("$")) {
-          b.append("<div>").append(display(t)).append("</div>");
-        } else {
-          b.append("<p>").append(escapeHtml(t)).append("</p>");
+      String input = latexInput == null ? "" : latexInput;
+      if (isBareLatex(input.trim())) {
+        b.append(body(input));
+      } else {
+        for (String line : input.split("\\r?\\n")) {
+          String t = line.trim();
+          if (t.isEmpty()) {
+            continue;
+          }
+          if (t.startsWith("$")) {
+            b.append("<div>").append(display(t)).append("</div>");
+          } else {
+            b.append("<p>").append(escapeHtml(t)).append("</p>");
+          }
         }
       }
       b.append(RENDER_SCRIPT).append("</body></html>");

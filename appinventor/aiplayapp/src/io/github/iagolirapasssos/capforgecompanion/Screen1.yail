@@ -321,6 +321,34 @@ $Source $Yail
 
 (define-event LibraryButton Click()(set-this-form)
     (call-component-method 'PhoneStatus1 'loadProjects (*list-for-runtime*) '()))
+;;; Spacer5
+
+(add-component PhonePanel com.google.appinventor.components.runtime.Label Spacer5 
+(set-and-coerce-property! 'Spacer5 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'Spacer5 'Height 8 'number)
+
+)
+
+;;; StudioButton
+
+(add-component PhonePanel com.google.appinventor.components.runtime.Button StudioButton 
+(set-and-coerce-property! 'StudioButton 'BackgroundColor #xFF4F46E5 'number)
+
+(set-and-coerce-property! 'StudioButton 'FontBold #t 'boolean)
+
+(set-and-coerce-property! 'StudioButton 'FontSize 18 'number)
+
+(set-and-coerce-property! 'StudioButton 'Shape 1 'number)
+
+(set-and-coerce-property! 'StudioButton 'Text "Open CapForge Studio" 'text)
+
+(set-and-coerce-property! 'StudioButton 'TextColor #xFFFFFFFF 'number)
+
+)
+
+(define-event StudioButton Click()(set-this-form)
+    (set-and-coerce-property! 'StudioStarter 'DataUri "https://iagolirapasssos.github.io/capforge-studio" 'text)(call-component-method 'StudioStarter 'StartActivity (*list-for-runtime*) '()))
 ;;; IPContainer
 
 (add-component MainPanel com.google.appinventor.components.runtime.HorizontalArrangement IPContainer 
@@ -438,6 +466,14 @@ $Source $Yail
 ;;; TinyDB1
 
 (add-component Screen1 com.google.appinventor.components.runtime.TinyDB TinyDB1 
+)
+;;; StudioStarter
+
+(add-component Screen1 com.google.appinventor.components.runtime.ActivityStarter StudioStarter 
+(set-and-coerce-property! 'StudioStarter 'Action "android.intent.action.VIEW" 'text)
+
+(set-and-coerce-property! 'StudioStarter 'DataUri "https://iagolirapasssos.github.io/capforge-studio" 'text)
+
 )
 
 (init-runtime)

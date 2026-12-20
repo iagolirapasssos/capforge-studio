@@ -31,21 +31,17 @@ public final class MockLatexViewer extends MockVisibleComponent {
   }
 
   private void render() {
-    StringBuilder body = new StringBuilder();
     String text = latex.trim().isEmpty() ? "$E = mc^2$ \u2014 $$\\int_0^1 x^2\\,dx = \\frac{1}{3}$$"
         : latex;
-    for (String line : text.split("\\r?\\n")) {
-      if (!line.trim().isEmpty()) {
-        body.append("<p>").append(SafeHtmlUtils.htmlEscape(line.trim())).append("</p>");
-      }
-    }
+    String body = body(text);
     String doc = "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
         + "<script src='static/js/capforge-katex.js'></script>"
         + "<style>html,body{margin:0;background:" + background + "}body{padding:6px 10px;"
         + "font:" + fontSize + "px sans-serif;line-height:1.6;color:" + color + ";text-align:"
         + align + ";overflow:hidden}p{margin:4px 0}</style></head><body>" + body
         + "<script>renderMathInElement(document.body,{throwOnError:false,delimiters:["
-        + "{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});</script>"
+        + "{left:'$$',right:'$$',display:true},{left:'\\\\[',right:'\\\\]',display:true},{left:'$',right:'$',display:false},"
+        + "{left:'\\\\(',right:'\\\\)',display:false}]});</script>"
         + "</body></html>";
     view.setHTML("<iframe style=\"border:0;width:100%;height:100%;min-height:60px;"
         + "pointer-events:none;display:block\"></iframe>");
@@ -55,16 +51,96 @@ public final class MockLatexViewer extends MockVisibleComponent {
     }
   }
 
+  /**
+   * Text with math. Each line is a paragraph, but a $$...$$ block may run over several lines.
+   * Text with no $, \( or \[ at all that looks like LaTeX is shown as one math block, so a
+   * formula such as \begin{aligned} ... \end{aligned} works without $$.
+   */
+  private static String body(String text) {
+    String all = text == null ? "" : text.trim();
+    if (all.isEmpty()) {
+      return "";
+    }
+    if (isBareLatex(all)) {
+      return "<div>$$" + SafeHtmlUtils.htmlEscape(all) + "$$</div>";
+    }
+    StringBuilder b = new StringBuilder();
+    StringBuilder open = new StringBuilder();
+    for (String line : all.split("\\r?\\n")) {
+      String t = line.trim();
+      if (open.length() > 0) {
+        open.append('\n').append(t);
+      } else if (t.isEmpty()) {
+        continue;
+      } else {
+        open.append(t);
+      }
+      if (count(open.toString(), "$$") % 2 == 0) {
+        b.append("<p>").append(SafeHtmlUtils.htmlEscape(open.toString())).append("</p>");
+        open.setLength(0);
+      }
+    }
+    if (open.length() > 0) {
+      b.append("<p>").append(SafeHtmlUtils.htmlEscape(open.toString())).append("</p>");
+    }
+    return b.toString();
+  }
+
+  /** True for LaTeX written with no $, \( or \[ around it, like a formula pasted alone. */
+  private static boolean isBareLatex(String t) {
+    if (t.indexOf('$') >= 0 || t.contains("\\(")) {
+      return false;
+    }
+    for (int i = t.indexOf("\\["); i >= 0; i = t.indexOf("\\[", i + 1)) {
+      if (i == 0 || t.charAt(i - 1) != '\\') {
+        return false;
+      }
+    }
+    return t.indexOf('\\') >= 0 || t.indexOf('^') >= 0 || t.indexOf('_') >= 0;
+  }
+
+  private static int count(String s, String part) {
+    int n = 0;
+    for (int i = s.indexOf(part); i >= 0; i = s.indexOf(part, i + part.length())) {
+      n++;
+    }
+    return n;
+  }
+
   @Override
   int getWidthHint() {
     int widthHint = super.getWidthHint();
     return widthHint == LENGTH_PREFERRED ? LENGTH_FILL_PARENT : widthHint;
   }
 
+  /** About the height the text needs: one row per line of text or per LaTeX line break. */
+  private int preferredHeight() {
+    String text = latex.trim();
+    if (text.isEmpty()) {
+      return 120;
+    }
+    int breaks = count(text, "\\\\") + 1;
+    int lines = 0;
+    for (String line : text.split("\\r?\\n")) {
+      String t = line.trim();
+      if (!t.isEmpty() && !t.startsWith("\\begin") && !t.startsWith("\\end")) {
+        lines++;
+      }
+    }
+    int rows = Math.max(breaks, lines);
+    int size = 16;
+    try {
+      size = (int) Math.round(Double.parseDouble(fontSize));
+    } catch (NumberFormatException e) {
+      // keep 16
+    }
+    return Math.max(60, Math.min(600, rows * size * 22 / 10 + 32));
+  }
+
   @Override
   int getHeightHint() {
     int heightHint = super.getHeightHint();
-    return heightHint == LENGTH_PREFERRED ? 120 : heightHint;
+    return heightHint == LENGTH_PREFERRED ? preferredHeight() : heightHint;
   }
 
   @Override

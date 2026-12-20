@@ -1130,8 +1130,7 @@
   function renderLatex(c) {
     var p = c.props;
     var esc = function(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
-    var body = String(p.Latex || '').split(/\r?\n/).map(function(l) { return l.trim(); })
-        .filter(Boolean).map(function(l) { return '<p>' + esc(l) + '</p>'; }).join('');
+    var body = latexBody(p.Latex, esc);
     var tc = parseColor(p.TextColor), bc = parseColor(p.BackgroundColor);
     var page = c.latexHtml || ('<!DOCTYPE html><html><head><meta charset="UTF-8">'
         + '<script src="' + new URL('static/js/capforge-katex.js', location.href).href + '"><\/script>'
@@ -1144,7 +1143,8 @@
         + '</body></html>');
     var script = '<script>(function(){var bad=0;function go(){if(!window.renderMathInElement){setTimeout(go,50);return;}'
         + 'renderMathInElement(document.body,{throwOnError:false,delimiters:[{left:"$$",right:"$$",display:true},'
-        + '{left:"$",right:"$",display:false}],errorCallback:function(m){bad++;parent.postMessage({cfLatex:"error",message:String(m)},"*");}});'
+        + '{left:"\\\\[",right:"\\\\]",display:true},{left:"$",right:"$",display:false},'
+        + '{left:"\\\\(",right:"\\\\)",display:false}],errorCallback:function(m){bad++;parent.postMessage({cfLatex:"error",message:String(m)},"*");}});'
         + 'parent.postMessage({cfLatex:"done",errors:bad},"*");}go();})();<\/script>';
     page = page.indexOf('</body>') >= 0 ? page.replace('</body>', script + '</body>') : page + script;
     if (c.latexShown === page) return;
@@ -1168,6 +1168,26 @@
     c.el.latexComp = c;
   }
   var latexWatching = false;
+
+  /* Same rules as the app: a $$...$$ block may run over several lines, and LaTeX with no
+     $, \( or \[ around it (a formula pasted alone) is shown as one math block. */
+  function latexBody(text, esc) {
+    var all = String(text || '').trim();
+    if (!all) return '';
+    var bare = all.indexOf('$') < 0 && all.indexOf('\\(') < 0 && !/(^|[^\\])\\\[/.test(all)
+        && /[\\^_]/.test(all);
+    if (bare) return '<div>$$' + esc(all) + '$$</div>';
+    var out = '', open = '';
+    all.split(/\r?\n/).forEach(function(line) {
+      var t = line.trim();
+      if (open) open += '\n' + t;
+      else if (!t) return;
+      else open = t;
+      if ((open.split('$$').length - 1) % 2 === 0) { out += '<p>' + esc(open) + '</p>'; open = ''; }
+    });
+    if (open) out += '<p>' + esc(open) + '</p>';
+    return out;
+  }
   function latexMethod(c, method, a) {
     var p = c.props;
     if (method === 'ShowHtml') { c.latexHtml = str(a[0]); renderLatex(c); return undefined; }
@@ -1191,7 +1211,8 @@
     if (method === 'GenerateHtmlFromLatex') {
       fire(c, 'Progress', [0]);
       var b = head(a[1]);
-      str(a[0]).split(/\r?\n/).forEach(function(l) {
+      if (latexBody(str(a[0]), esc).indexOf('<div>$$') === 0) b += latexBody(str(a[0]), esc);
+      else str(a[0]).split(/\r?\n/).forEach(function(l) {
         l = l.trim();
         if (l) b += l.charAt(0) === '$' ? '<div>' + disp(l) + '</div>' : '<p>' + esc(l) + '</p>';
       });
