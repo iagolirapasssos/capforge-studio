@@ -193,9 +193,15 @@ public class RunD8 extends DexTask implements AndroidTask {
     }
     javaArgs.add("--output");
     javaArgs.add(outputDir);
+    int minApi = AndroidBuildUtils.computeMinSdk(context);
+    if (intermediateFileName == null) {
+      context.getReporter().log("d8 min-api " + minApi);
+    }
     javaArgs.add("--min-api");
-    javaArgs.add(Integer.toString(AndroidBuildUtils.computeMinSdk(context)));
-    if (mainDexClasses != null) {
+    javaArgs.add(Integer.toString(minApi));
+    // From Android 5 (API 21) the phone loads every dex file itself, so the main dex
+    // needs no list, and a big app (such as the Companion with the ad SDKs) fits.
+    if (mainDexClasses != null && minApi < 21) {
       if (USE_D8_PROGUARD_RULES) {
         javaArgs.add("--main-dex-rules");
         javaArgs.add(writeClassRules(context.getPaths().getClassesDir(), mainDexClasses));
