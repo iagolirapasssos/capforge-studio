@@ -36,7 +36,7 @@
       loopLimit: 'Um laço passou de 100 mil repetições e foi interrompido.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciado na tela %s.', none: 'Nenhum aviso.',
       vision: 'A visão computacional roda no app compilado (APK, AAB ou IPA), não no simulador.',
-      chatImage: 'Imagens no ChatBot funcionam no app compilado (APK, AAB ou IPA), não no simulador.',
+      chatImage: 'Criar imagens no ChatBot funciona no app compilado (APK, AAB ou IPA), não no simulador.',
       imageEdit: 'Editar imagens com o ImageBot funciona no app compilado (APK, AAB ou IPA). No simulador, só CreateImage.'
     },
     es: {
@@ -52,7 +52,7 @@
       loopLimit: 'Un bucle superó 100 mil repeticiones y se detuvo.',
       ok: 'OK', cancel: 'Cancelar', started: 'App iniciada en la pantalla %s.', none: 'Sin avisos.',
       vision: 'La visión artificial funciona en la app compilada (APK, AAB o IPA), no en el simulador.',
-      chatImage: 'Las imágenes del ChatBot funcionan en la app compilada (APK, AAB o IPA), no en el simulador.',
+      chatImage: 'Crear imágenes con el ChatBot funciona en la app compilada (APK, AAB o IPA), no en el simulador.',
       imageEdit: 'Editar imágenes con ImageBot funciona en la app compilada (APK, AAB o IPA). En el simulador, solo CreateImage.'
     },
     en: {
@@ -68,7 +68,7 @@
       loopLimit: 'A loop went past 100,000 repetitions and was stopped.',
       ok: 'OK', cancel: 'Cancel', started: 'App started on screen %s.', none: 'No notes.',
       vision: 'Computer Vision runs in the built app (APK, AAB or IPA), not in the simulator.',
-      chatImage: 'ChatBot pictures work in the built app (APK, AAB or IPA), not in the simulator.',
+      chatImage: 'Making pictures with ChatBot works in the built app (APK, AAB or IPA), not in the simulator.',
       imageEdit: 'Editing pictures with ImageBot works in the built app (APK, AAB or IPA). The simulator only runs CreateImage.'
     }
   }[LANG];
@@ -417,7 +417,7 @@
     TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1, DynamicComponents: 1,
     ImageBot: 1, Internet: 1, DeviceInfo: 1, Imgur: 1, AppTranslator: 1, FloatingWindow: 1, TileMap: 1,
     ParallaxLayer: 1, FirebaseDB: 1, Translator: 1, EnhancedDB: 1,
-    Regression: 1, AnomalyDetection: 1};
+    Regression: 1, AnomalyDetection: 1, Arduino: 1, PlayGames: 1};
   var VISION = {TextRecognizer: 1, FaceDetector: 1, BarcodeDetector: 1, ImageLabeler: 1};
   var MENUS = {OptionsMenu: 1, PopupMenu: 1, BottomSheetMenu: 1, SideMenu: 1, MenuBar: 1, DropdownMenu: 1};
 
@@ -713,7 +713,11 @@
   function addChild(st, parent, def) {
     var c = makeComponent(st, def, parent);
     var type = c.type;
-    if (NONVISIBLE[type]) { setupNonVisible(st, c); return c; }
+    if (NONVISIBLE[type]) {
+      setupNonVisible(st, c);
+      if (type === 'Arduino' && c.el) (parent.inner || parent.el).appendChild(c.el);
+      return c;
+    }
     if (SPRITES[type] && parent.type === 'Canvas') { setupSprite(st, c, parent); return c; }
     if (!VISIBLE[type]) {
       var u = document.createElement('div');
@@ -862,9 +866,32 @@
         c.sendBtn.style.borderRadius = '20px';
         c.sendBtn.addEventListener('click', function() { chatSend(c); });
         c.input.addEventListener('keydown', function(e) { if (e.key === 'Enter') chatSend(c); });
+        c.attach = document.createElement('button');
+        c.attach.className = 'btn';
+        c.attach.textContent = '+';
+        c.attach.title = 'Image';
+        c.attach.style.cssText = 'border-radius:20px;min-width:38px;font-size:20px;padding:0 10px';
+        c.file = document.createElement('input');
+        c.file.type = 'file';
+        c.file.accept = 'image/*';
+        c.file.style.display = 'none';
+        c.attach.addEventListener('click', function() { c.file.click(); });
+        c.file.addEventListener('change', function() {
+          var f = c.file.files && c.file.files[0];
+          c.file.value = '';
+          if (!f) return;
+          var rd = new FileReader();
+          rd.onload = function() { chatSetPicked(c, rd.result); fire(c, 'ImagePicked', []); };
+          rd.readAsDataURL(f);
+        });
+        c.preview = document.createElement('div');
+        c.preview.style.cssText = 'display:none;padding:6px 8px 0;align-items:center;gap:8px';
+        c.row.appendChild(c.attach);
+        c.row.appendChild(c.file);
         c.row.appendChild(c.input);
         c.row.appendChild(c.sendBtn);
         el.appendChild(c.log);
+        el.appendChild(c.preview);
         el.appendChild(c.row);
         c.turns = [];
         c.props.Busy = false;
@@ -1384,8 +1411,70 @@
     return p;
   }
   function chatColor(v, d) { var x = parseColor(v); return css(x === null ? (d | 0) : x); }
-  function chatBubble(c, text, fromUser) {
+  function chatOn(v) { return v === undefined || bool(v); }
+  function chatPress(el, fn) {
+    // A long press (or a right click) acts, like on the phone.
+    var t = null;
+    el.addEventListener('contextmenu', function(e) { e.preventDefault(); fn(); });
+    el.addEventListener('pointerdown', function(e) {
+      if (e.pointerType === 'mouse') return;
+      t = setTimeout(function() { t = null; fn(); }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(n) {
+      el.addEventListener(n, function() { if (t) { clearTimeout(t); t = null; } });
+    });
+  }
+  function chatCopy(c, text) {
+    var done = function() {
+      toast(c.props.CopiedMessage === undefined ? 'Copied' : str(c.props.CopiedMessage));
+      fire(c, 'TextCopied', [text]);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      done();
+    }
+  }
+  function chatSave(c, src) {
+    var name = 'ChatBot_' + Date.now() + '.png';
+    var a = document.createElement('a');
+    a.href = src;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(c.props.SavedMessage === undefined ? 'Saved in the gallery' : str(c.props.SavedMessage));
+    fire(c, 'ImageSaved', ['Pictures/ChatBot/' + name]);
+  }
+  function chatSetPicked(c, dataUrl) {
+    c.picked = dataUrl || null;
+    c.preview.innerHTML = '';
+    c.preview.style.display = c.picked ? 'flex' : 'none';
+    if (!c.picked) return;
+    var im = document.createElement('img');
+    im.src = c.picked;
+    im.alt = '';
+    im.title = 'Tap to remove';
+    im.style.cssText = 'width:56px;height:56px;object-fit:cover;border-radius:10px;cursor:pointer';
+    im.addEventListener('click', function() { chatSetPicked(c, null); });
+    c.preview.appendChild(im);
+  }
+  function chatDay(at) {
+    return new Date(at).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  }
+  function chatBubble(c, text, fromUser, turn) {
     var p = c.props, row = document.createElement('div');
+    turn = turn || {};
+    if (turn.at && chatOn(p.ShowTimestamps)) {
+      var day = chatDay(turn.at);
+      if (day !== c.lastDay) {
+        c.lastDay = day;
+        var sep = document.createElement('div');
+        sep.style.cssText = 'align-self:center;font-size:11px;opacity:.65;padding:2px 10px;border-radius:10px;background:rgba(100,116,139,.15)';
+        sep.textContent = day;
+        c.log.appendChild(sep);
+      }
+    }
     row.style.cssText = 'display:flex;justify-content:' + (fromUser ? 'flex-end' : 'flex-start');
     var b = document.createElement('div');
     b.style.cssText = 'max-width:78%;padding:8px 12px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word;' +
@@ -1393,7 +1482,22 @@
         ';font-size:' + (p.FontSize ? num(p.FontSize) : 15) + 'px;background:' +
         (fromUser ? chatColor(p.UserBubbleColor, 0xFF4F46E5) : chatColor(p.BotBubbleColor, 0xFFF1F5F9)) +
         ';color:' + (fromUser ? chatColor(p.UserTextColor, 0xFFFFFFFF) : chatColor(p.BotTextColor, 0xFF0F172A));
-    b.textContent = str(text);
+    if (turn.img) {
+      var im = document.createElement('img');
+      im.src = turn.img;
+      im.alt = '';
+      im.style.cssText = 'display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:' + (text ? '6px' : '0');
+      if (chatOn(p.SaveImagesEnabled)) chatPress(im, function() { chatSave(c, turn.img); });
+      b.appendChild(im);
+    }
+    if (text) b.appendChild(document.createTextNode(str(text)));
+    if (turn.at && chatOn(p.ShowTimestamps)) {
+      var tm = document.createElement('div');
+      tm.style.cssText = 'font-size:11px;opacity:.7;text-align:right;margin-top:2px';
+      tm.textContent = new Date(turn.at).toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
+      b.appendChild(tm);
+    }
+    if (text && chatOn(p.CopyEnabled)) chatPress(b, function() { chatCopy(c, str(text)); });
     row.appendChild(b);
     c.log.appendChild(row);
     c.log.scrollTop = c.log.scrollHeight;
@@ -1407,18 +1511,46 @@
     c.sendBtn.style.background = chatColor(p.UserBubbleColor, 0xFF4F46E5);
     c.sendBtn.style.color = chatColor(p.UserTextColor, 0xFFFFFFFF);
     c.row.style.display = p.ShowInput === undefined || bool(p.ShowInput) ? 'flex' : 'none';
+    c.attach.style.display = chatOn(p.ShowAttachButton) ? '' : 'none';
+    c.attach.style.background = chatColor(p.BotBubbleColor, 0xFFF1F5F9);
+    c.attach.style.color = chatColor(p.BotTextColor, 0xFF0F172A);
     c.log.innerHTML = '';
+    c.lastDay = null;
     if (!c.turns.length && p.WelcomeMessage) chatBubble(c, p.WelcomeMessage, false);
-    c.turns.forEach(function(t) { chatBubble(c, t.text, t.fromUser); });
+    c.turns.forEach(function(t) { chatBubble(c, t.text, t.fromUser, t); });
   }
   function chatSend(c) {
     var text = c.input.value.trim();
-    if (!text || c.props.Busy) return;
+    if ((!text && !c.picked) || c.props.Busy) return;
     c.input.value = '';
+    var img = c.picked;
+    chatSetPicked(c, null);
     fire(c, 'MessageSent', [text]);
-    chatAsk(c, text);
+    chatAsk(c, text, img);
   }
-  function chatRequest(c, provider, model, key, system, history, q) {
+  // Turns a picture (asset name, link or data URL) into a data URL for the request.
+  function chatLoadImage(src) {
+    src = str(src);
+    if (/^data:/.test(src)) return Promise.resolve(src);
+    var url = /^(https?:|blob:)/.test(src) ? src : assetUrl(src.replace(/^.*\//, ''));
+    return fetch(url).then(function(r) {
+      if (!r.ok) throw new Error('Could not read the picture ' + src);
+      return r.blob();
+    }).then(function(blob) {
+      return new Promise(function(ok, bad) {
+        var rd = new FileReader();
+        rd.onload = function() { ok(rd.result); };
+        rd.onerror = function() { bad(new Error('Could not read the picture ' + src)); };
+        rd.readAsDataURL(blob);
+      });
+    });
+  }
+  function chatRequest(c, provider, model, key, system, history, q, img) {
+    var mime = 'image/png', b64 = '';
+    if (img) {
+      var m = /^data:([^;]+);base64,(.*)$/.exec(img);
+      if (m) { mime = m[1]; b64 = m[2]; } else { img = null; }
+    }
     var base = String(c.props.ServiceURL || 'DEFAULT').trim();
     var custom = base && base !== 'DEFAULT' ? base.replace(/\/+$/, '') : '';
     var url, headers = {'Content-Type': 'application/json'}, body, read;
@@ -1429,7 +1561,8 @@
       headers['anthropic-dangerous-direct-browser-access'] = 'true';
       body = {model: model, max_tokens: 8192, messages: history.map(function(t) {
         return {role: t.fromUser ? 'user' : 'assistant', content: [{type: 'text', text: t.text}]};
-      }).concat([{role: 'user', content: [{type: 'text', text: q}]}])};
+      }).concat([{role: 'user', content: (img ? [{type: 'image', source: {type: 'base64', media_type: mime, data: b64}}] : [])
+          .concat([{type: 'text', text: q || 'Describe this picture.'}])}])};
       if (system) body.system = system;
       if (/^claude-(opus-5-5|sonnet-5-5|fable-5)/.test(model)) {
         body.fallbacks = 'default';
@@ -1446,7 +1579,8 @@
       headers['x-goog-api-key'] = key;
       body = {contents: history.map(function(t) {
         return {role: t.fromUser ? 'user' : 'model', parts: [{text: t.text}]};
-      }).concat([{role: 'user', parts: [{text: q}]}])};
+      }).concat([{role: 'user', parts: (img ? [{inline_data: {mime_type: mime, data: b64}}] : [])
+          .concat([{text: q || 'Describe this picture.'}])}])};
       if (system) body.systemInstruction = {parts: [{text: system}]};
       read = function(r) {
         var cand = (r.candidates || [])[0];
@@ -1467,7 +1601,8 @@
       headers.Authorization = 'Bearer ' + key;
       body = {model: model, store: false, input: history.map(function(t) {
         return {role: t.fromUser ? 'user' : 'assistant', content: [{type: t.fromUser ? 'input_text' : 'output_text', text: t.text}]};
-      }).concat([{role: 'user', content: [{type: 'input_text', text: q}]}])};
+      }).concat([{role: 'user', content: [{type: 'input_text', text: q || 'Describe this picture.'}]
+          .concat(img ? [{type: 'input_image', image_url: img}] : [])}])};
       if (system) body.instructions = system;
       read = function(r) {
         if (r.output_text) return r.output_text;
@@ -1496,13 +1631,14 @@
       });
     });
   }
-  function chatAsk(c, q) {
+  function chatAsk(c, q, img) {
     var p = c.props, provider = chatProvider(c);
     var key = String(p.ApiKey || '').trim();
     var models = CHAT_MODELS[provider] || CHAT_MODELS.chatgpt;
     var model = String(p.Model || '').trim() || models[0];
-    c.turns.push({fromUser: true, text: q});
-    if (!p.WelcomeMessage || c.turns.length > 1) renderChat(c); else chatBubble(c, q, true);
+    var mine = {fromUser: true, text: q, at: Date.now(), img: img || null};
+    c.turns.push(mine);
+    if (!p.WelcomeMessage || c.turns.length > 1) renderChat(c); else chatBubble(c, q, true, mine);
     if (!key) {
       c.turns.pop(); renderChat(c);
       fire(c, 'ErrorOccurred', [401, 'Set the ApiKey property to your API key.']);
@@ -1511,14 +1647,15 @@
     var gen = c.gen = (c.gen || 0) + 1;
     p.Busy = true;
     var typing = chatBubble(c, '...', false);
-    chatRequest(c, provider, model, key, String(p.System || ''), c.turns.slice(0, -1).slice(-40), q).then(function(answer) {
+    chatRequest(c, provider, model, key, String(p.System || ''), c.turns.slice(0, -1).slice(-40), q, img).then(function(answer) {
       if (gen !== c.gen) return;
       p.Busy = false;
       typing.remove();
-      c.turns.push({fromUser: false, text: answer});
+      var reply = {fromUser: false, text: answer, at: Date.now()};
+      c.turns.push(reply);
       if (c.turns.length > 40) c.turns.splice(0, c.turns.length - 40);
       p.Conversation = c.turns.map(function(t) { return [t.fromUser ? 'user' : 'assistant', t.text]; });
-      chatBubble(c, answer, false);
+      chatBubble(c, answer, false, reply);
       fire(c, 'GotResponse', [answer]);
     }, function(err) {
       if (gen !== c.gen) return;
@@ -1832,7 +1969,7 @@
       case 'Converse': chatAsk(c, str(a[0])); return undefined;
       case 'Send': chatSend(c); return undefined;
       case 'AddMessage':
-        c.turns.push({fromUser: bool(a[1]), text: str(a[0])});
+        c.turns.push({fromUser: bool(a[1]), text: str(a[0]), at: Date.now()});
         renderChat(c);
         return undefined;
       case 'ResetConversation':
@@ -1848,7 +1985,21 @@
         var pv = String(a[0] || '').toLowerCase();
         return (CHAT_MODELS[pv === 'openai' ? 'chatgpt' : pv === 'anthropic' ? 'claude' : pv === 'google' ? 'gemini' : pv] || CHAT_MODELS.chatgpt).slice();
       }
-      case 'ConverseWithImage': case 'CreateImage':
+      case 'ConverseWithImage': {
+        var question = str(a[0]);
+        chatLoadImage(a[1]).then(function(img) { chatAsk(c, question, img); }, function(e) {
+          fire(c, 'ErrorOccurred', [0, e.message]);
+        });
+        return undefined;
+      }
+      case 'PickImage': c.file.click(); return undefined;
+      case 'CopyText': chatCopy(c, str(a[0])); return undefined;
+      case 'SaveImage':
+        chatLoadImage(a[0]).then(function(img) { chatSave(c, img); }, function(e) {
+          fire(c, 'ErrorOccurred', [0, e.message]);
+        });
+        return undefined;
+      case 'CreateImage':
         toast(T.chatImage);
         fire(c, 'ErrorOccurred', [0, T.chatImage]);
         return undefined;
@@ -2131,6 +2282,190 @@
   }
 
   // ---------------------------------------------------------------- non-visible
+  // Arduino: a virtual board in the screen. Connect stands in for the Bluetooth link,
+  // outputs show what the blocks write and the inputs can be moved by hand.
+  function setupArduino(st, c) {
+    c.pins = {}; c.modes = {}; c.analog = {}; c.digital = {}; c.reading = {}; c.readingDigital = {};
+    var el = document.createElement('div');
+    el.className = 'c';
+    el.style.cssText = 'width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:12px;' +
+        'background:#0b6e75;color:#fff;font:13px system-ui,sans-serif';
+    c.el = el;
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:6px';
+    var title = document.createElement('b');
+    title.textContent = c.name + ' · Arduino (Firmata)';
+    title.style.flex = '1';
+    c.connectBtn = document.createElement('button');
+    c.connectBtn.className = 'btn';
+    c.connectBtn.style.cssText = 'padding:4px 10px;border-radius:14px;background:#fff;color:#0b6e75';
+    c.connectBtn.addEventListener('click', function() {
+      c.connected = !c.connected;
+      c.props.FirmataVersion = c.connected ? '2.5' : '';
+      arduinoDraw(c);
+      if (c.connected) fire(c, 'Connected', ['2.5']);
+    });
+    head.appendChild(title);
+    head.appendChild(c.connectBtn);
+    el.appendChild(head);
+    c.outBox = document.createElement('div');
+    c.outBox.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    c.inBox = document.createElement('div');
+    c.inBox.style.cssText = 'margin-top:6px';
+    el.appendChild(c.outBox);
+    el.appendChild(c.inBox);
+    arduinoDraw(c);
+  }
+  function arduinoDraw(c) {
+    if (!c.el) return;
+    c.connectBtn.textContent = c.connected ? 'Disconnect' : 'Connect';
+    c.outBox.innerHTML = '';
+    Object.keys(c.pins).sort(function(x, y) { return x - y; }).forEach(function(pin) {
+      var v = c.pins[pin], chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.15)';
+      var dot = document.createElement('span');
+      var level = v.kind === 'digital' ? (v.value ? 1 : 0) : v.kind === 'pwm' ? v.value / 255 : 1;
+      dot.style.cssText = 'width:10px;height:10px;border-radius:50%;background:rgba(255,210,60,' + (0.15 + 0.85 * level) + ')';
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode('D' + pin + ': ' + (v.kind === 'digital' ? (v.value ? 'HIGH' : 'LOW')
+          : v.kind === 'pwm' ? 'PWM ' + v.value : 'servo ' + v.value + '°')));
+      c.outBox.appendChild(chip);
+    });
+    c.inBox.innerHTML = '';
+    Object.keys(c.reading).forEach(function(pin) {
+      if (!c.reading[pin]) return;
+      var row = document.createElement('label');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px';
+      var r = document.createElement('input');
+      r.type = 'range'; r.min = 0; r.max = 1023; r.value = c.analog[pin] || 0; r.style.flex = '1';
+      var out = document.createElement('span');
+      out.textContent = 'A' + pin + ': ' + (c.analog[pin] || 0);
+      out.style.minWidth = '70px';
+      r.addEventListener('input', function() {
+        c.analog[pin] = Number(r.value);
+        out.textContent = 'A' + pin + ': ' + r.value;
+        if (c.connected) fire(c, 'AnalogChanged', [Number(pin), Number(r.value)]);
+      });
+      row.appendChild(out);
+      row.appendChild(r);
+      c.inBox.appendChild(row);
+    });
+    Object.keys(c.readingDigital).forEach(function(pin) {
+      if (!c.readingDigital[pin]) return;
+      var row = document.createElement('label');
+      row.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-right:10px';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = !!c.digital[pin];
+      cb.addEventListener('change', function() {
+        c.digital[pin] = cb.checked;
+        if (c.connected) fire(c, 'DigitalChanged', [Number(pin), cb.checked]);
+      });
+      row.appendChild(cb);
+      row.appendChild(document.createTextNode('D' + pin));
+      c.inBox.appendChild(row);
+    });
+  }
+  function arduinoMethod(c, method, a) {
+    var pin = Math.round(num(a[0]));
+    var need = function() {
+      if (c.connected) return true;
+      fire(c, 'ErrorOccurred', [method, 'The Arduino is not connected. Tap Connect on the board.']);
+      return false;
+    };
+    switch (method) {
+      case 'PinMode': c.modes[pin] = str(a[1]).toUpperCase(); return undefined;
+      case 'DigitalWrite': if (need()) { c.pins[pin] = {kind: 'digital', value: bool(a[1])}; arduinoDraw(c); } return undefined;
+      case 'AnalogWrite':
+        if (need()) { c.pins[pin] = {kind: 'pwm', value: Math.max(0, Math.min(255, Math.round(num(a[1]))))}; arduinoDraw(c); }
+        return undefined;
+      case 'ServoWrite':
+        if (need()) { c.pins[pin] = {kind: 'servo', value: Math.max(0, Math.min(180, Math.round(num(a[1]))))}; arduinoDraw(c); }
+        return undefined;
+      case 'ReadAnalog':
+        c.reading[pin] = bool(a[1]);
+        arduinoDraw(c);
+        if (c.reading[pin] && c.connected) fire(c, 'AnalogChanged', [pin, c.analog[pin] || 0]);
+        return undefined;
+      case 'ReadDigital':
+        c.readingDigital[pin] = bool(a[1]);
+        if (c.digital[pin] === undefined) c.digital[pin] = bool(a[2]);
+        arduinoDraw(c);
+        if (c.readingDigital[pin] && c.connected) fire(c, 'DigitalChanged', [pin, !!c.digital[pin]]);
+        return undefined;
+      case 'AnalogValue': return c.analog[pin] || 0;
+      case 'DigitalValue': return !!c.digital[pin];
+      case 'Reset':
+        c.pins = {}; c.reading = {}; c.readingDigital = {};
+        arduinoDraw(c);
+        return undefined;
+    }
+    return null;
+  }
+
+  // PlayGames: a pretend Play Games / Game Center account that lives while the app runs.
+  function setupPlayGames(st, c) {
+    c.props.SignedIn = false;
+    c.props.PlayerName = '';
+    c.props.PlayerId = '';
+    c.achievements = {};
+    c.scores = {};
+    if (c.props.AutoSignIn === undefined || bool(c.props.AutoSignIn)) {
+      setTimeout(function() { fire(c, 'SignInResult', [false]); }, 0);
+    }
+  }
+  function playGamesMethod(c, method, a) {
+    var p = c.props;
+    var signed = function() {
+      if (p.SignedIn) return true;
+      fire(c, 'ErrorOccurred', [method, 'The player is not signed in.']);
+      return false;
+    };
+    switch (method) {
+      case 'SignIn':
+        p.SignedIn = true; p.PlayerName = 'Player'; p.PlayerId = 'sim-player';
+        toast('Play Games: Player');
+        fire(c, 'SignInResult', [true]);
+        return undefined;
+      case 'CheckSignIn': fire(c, 'SignInResult', [!!p.SignedIn]); return undefined;
+      case 'UnlockAchievement':
+        if (signed()) { c.achievements[str(a[0])] = 100; toast('Achievement unlocked: ' + str(a[0])); }
+        return undefined;
+      case 'IncrementAchievement': case 'SetAchievementSteps':
+        if (signed()) {
+          var id = str(a[0]), now = c.achievements[id] || 0;
+          c.achievements[id] = method === 'IncrementAchievement' ? now + num(a[1]) : Math.max(now, num(a[1]));
+        }
+        return undefined;
+      case 'RevealAchievement': return undefined;
+      case 'SubmitScore':
+        if (signed()) {
+          var lb = str(a[0]), sc = num(a[1]);
+          if (c.scores[lb] === undefined || sc > c.scores[lb]) c.scores[lb] = sc;
+        }
+        return undefined;
+      case 'ShowAchievements': {
+        var ids = Object.keys(c.achievements);
+        dialog({title: 'Achievements', message: ids.length ? ids.map(function(k) {
+          return k + ': ' + (c.achievements[k] >= 100 ? 'unlocked' : c.achievements[k] + ' steps');
+        }).join('\n') : 'No achievements yet.', buttons: [{label: T.ok, action: function() {}}]});
+        return undefined;
+      }
+      case 'ShowLeaderboard': case 'ShowAllLeaderboards': {
+        var boards = method === 'ShowLeaderboard' ? [str(a[0])] : Object.keys(c.scores);
+        dialog({title: 'Leaderboard', message: boards.length ? boards.map(function(k) {
+          return k + ': ' + (c.scores[k] === undefined ? '-' : '#1 ' + p.PlayerName + ' ' + c.scores[k]);
+        }).join('\n') : 'No scores yet.', buttons: [{label: T.ok, action: function() {}}]});
+        return undefined;
+      }
+      case 'GetMyScore': {
+        var b = str(a[0]);
+        fire(c, 'GotMyScore', [b, c.scores[b] === undefined ? -1 : c.scores[b], c.scores[b] === undefined ? '' : '1']);
+        return undefined;
+      }
+    }
+    return null;
+  }
+
   function setupNonVisible(st, c) {
     var p = c.props;
     if (c.type === 'OptionsMenu') {
@@ -2154,6 +2489,10 @@
       setupTileMap(st, c);
     } else if (c.type === 'FirebaseDB') {
       setupFirebase(st, c);
+    } else if (c.type === 'Arduino') {
+      setupArduino(st, c);
+    } else if (c.type === 'PlayGames') {
+      setupPlayGames(st, c);
     } else if (c.type === 'Sound' || c.type === 'Player') {
       c.audio = new Audio();
       c.audio.loop = String(c.props.Loop) === 'True';
@@ -2365,6 +2704,11 @@
     'ChatBot.GotResponse': ['responseText'], 'ChatBot.GotResponseWithImage': ['responseText', 'fileName'],
     'ChatBot.MessageSent': ['text'], 'ChatBot.GotModels': ['models'], 'ChatBot.GotProviders': ['providers'],
     'ChatBot.ErrorOccurred': ['responseCode', 'responseText'],
+    'ChatBot.TextCopied': ['text'], 'ChatBot.ImageSaved': ['path'],
+    'Arduino.Connected': ['firmataVersion'], 'Arduino.AnalogChanged': ['analogPin', 'value'],
+    'Arduino.DigitalChanged': ['pin', 'value'], 'Arduino.ErrorOccurred': ['function', 'message'],
+    'PlayGames.SignInResult': ['signedIn'], 'PlayGames.GotMyScore': ['leaderboardId', 'score', 'rank'],
+    'PlayGames.ErrorOccurred': ['function', 'message'],
     'ImageBot.ImageCreated': ['fileName'], 'ImageBot.ImageEdited': ['fileName'],
     'ImageBot.ErrorOccurred': ['responseCode', 'responseText'],
     'Internet.ConnectionChanged': ['isConnected', 'connectionType'],
@@ -3165,6 +3509,8 @@
     else if (MENUS[c.type]) special = menuMethod(st, c, method, a);
     else if (c.type === 'DynamicComponents') special = dynamicMethod(st, c, method, a);
     else if (c.type === 'ChatBot') special = chatMethod(c, method, a);
+    else if (c.type === 'Arduino') special = arduinoMethod(c, method, a);
+    else if (c.type === 'PlayGames') special = playGamesMethod(c, method, a);
     else if (c.type === 'PdfViewer') special = pdfMethod(c, method, a);
     else if (c.type === 'LatexViewer') special = latexMethod(c, method, a);
     else if (c.type === 'YouTubePlayer') special = youTubeMethod(c, method, a);

@@ -202,7 +202,9 @@ public final class AdMobBanner extends AndroidViewComponent
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_BOOLEAN, defaultValue = "True")
   @SimpleProperty(category = PropertyCategory.BEHAVIOR)
   public void TestMode(boolean test) {
-    testMode = test;
+    // The Companion always shows test ads, because real ads there would break the ad
+    // networks' rules (the Companion is not the app that owns the ad unit).
+    testMode = test || container.$form() instanceof ReplForm;
   }
 
   @SimpleProperty(description = "When true, Google's test ads are shown instead of your own ad "

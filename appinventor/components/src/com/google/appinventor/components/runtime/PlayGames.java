@@ -38,7 +38,9 @@ import com.google.appinventor.components.runtime.util.OnInitializeListener;
         + "Play Games profile, unlocks achievements and sends scores to leaderboards.</p>"
         + "<p>Set AppId to the project ID that the Play Console shows under Play Games Services "
         + "(a number). Achievement and leaderboard IDs come from the same page. Works in the "
-        + "built app (APK or AAB) that you upload to the Play Console. Android only.</p>",
+        + "built app (APK or AAB) that you upload to the Play Console.</p>"
+        + "<p>On iPhone the same blocks use Apple's Game Center, with the achievement and "
+        + "leaderboard IDs from App Store Connect; achievement steps count as percent there.</p>",
     category = ComponentCategory.SOCIAL,
     nonVisible = true,
     androidMinSdk = 24,

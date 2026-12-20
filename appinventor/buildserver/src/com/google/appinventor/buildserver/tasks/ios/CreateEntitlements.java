@@ -32,6 +32,29 @@ public class CreateEntitlements implements IosTask {
         NSObject.fromJavaObject(context.getAppId())
     );
     root.put("keychain-access-groups", keychainGroups);
+    // The PlayGames component uses Game Center on iOS, which needs its entitlement. The
+    // signature only holds when the provisioning profile allows Game Center too.
+    boolean usesGameCenter = false;
+    for (String type : context.getCompTypes()) {
+      if (type.equals("PlayGames") || type.endsWith(".PlayGames")) {
+        usesGameCenter = true;
+      }
+    }
+    if (usesGameCenter) {
+      NSDictionary profile = context.getProfile();
+      NSObject allowed = null;
+      if (profile != null && profile.get("Entitlements") instanceof NSDictionary) {
+        allowed = ((NSDictionary) profile.get("Entitlements"))
+            .get("com.apple.developer.game-center");
+      }
+      if (allowed != null) {
+        root.put("com.apple.developer.game-center", true);
+      } else {
+        context.getReporter().warn("This app uses Game Center (the PlayGames component), but "
+            + "its provisioning profile does not allow it. Turn on Game Center for the App ID "
+            + "in the Apple Developer site, download the profile again and add it to Media.", true);
+      }
+    }
     try (PrintStream out = new PrintStream(new FileOutputStream(entitlements))) {
       out.print(root.toXMLPropertyList());
       return TaskResult.generateSuccess();

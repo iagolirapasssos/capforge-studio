@@ -47,6 +47,14 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ant
           ant BuildServer
+      - name: Fetch the newest AdMob, Start.io and Unity Ads SDKs
+        # The Companion carries the three ad SDKs, so the ad components show test ads
+        # there without building an APK. The components always use test mode in it.
+        run: |
+          set -euo pipefail
+          ADMOB_OUT="$RUNNER_TEMP/admob" bash appinventor/lib/admob/fetch-admob.sh ads startio unity
+          echo "CAPFORGE_ADMOB_DIR=$RUNNER_TEMP/admob" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/admob/SDKS.txt"
       - name: Build the Companion APK
         run: |
           set -euo pipefail

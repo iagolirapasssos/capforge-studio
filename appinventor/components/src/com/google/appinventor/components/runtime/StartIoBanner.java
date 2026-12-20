@@ -137,7 +137,9 @@ public final class StartIoBanner extends AndroidViewComponent
   @SimpleProperty(category = PropertyCategory.BEHAVIOR,
       description = "When true, Start.io sends test ads. Keep it on while you build and test the app.")
   public void TestMode(boolean test) {
-    testMode = test;
+    // The Companion always shows test ads, because real ads there would break the ad
+    // networks' rules (the Companion is not the app that owns the ad unit).
+    testMode = test || container.$form() instanceof ReplForm;
   }
 
   @SimpleProperty

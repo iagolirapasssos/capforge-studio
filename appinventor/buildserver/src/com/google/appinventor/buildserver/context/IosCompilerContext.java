@@ -97,6 +97,11 @@ public class IosCompilerContext extends CompilerContext<IosPaths> {
     return shortName;
   }
 
+  /** The provisioning profile this build signs with, or null before it is read. */
+  public NSDictionary getProfile() {
+    return adhocProfile != null ? adhocProfile : appstoreProfile;
+  }
+
   public boolean isAdHoc() {
     return adhocProfile != null;
   }

@@ -180,7 +180,9 @@ public final class UnityInterstitial extends AndroidNonvisibleComponent {
   @SimpleProperty(category = PropertyCategory.BEHAVIOR,
       description = "When true, test ads are shown. Keep it on while you build and test the app.")
   public void TestMode(boolean test) {
-    testMode = test;
+    // The Companion always shows test ads, because real ads there would break the ad
+    // networks' rules (the Companion is not the app that owns the ad unit).
+    testMode = test || form instanceof ReplForm;
   }
 
   @SimpleProperty

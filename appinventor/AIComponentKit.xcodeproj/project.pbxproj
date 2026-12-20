@@ -54,6 +54,7 @@
 		062B743B2BC06AD9002E221F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 062B743A2BC06AD9002E221F /* PrivacyInfo.xcprivacy */; };
 		0633F360297D0AD700C3C3E9 /* tr.pb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0633F35F297D0AD700C3C3E9 /* tr.pb.swift */; };
 		0633F362297D0B1400C3C3E9 /* Translator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0633F361297D0B1400C3C3E9 /* Translator.swift */; };
+		E0758AF5F011B729564D7DC0 /* PlayGames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B768D1A451A7F137A81341 /* PlayGames.swift */; };
 		0641605C2EA752A600FF5BD7 /* ColorSensorMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0641605B2EA7529F00FF5BD7 /* ColorSensorMode.swift */; };
 		0641605E2EA7557500FF5BD7 /* GyroSensorMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0641605D2EA7556F00FF5BD7 /* GyroSensorMode.swift */; };
 		064160612EA7588000FF5BD7 /* UltrasonicSensorUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0641605F2EA7574C00FF5BD7 /* UltrasonicSensorUnit.swift */; };
@@ -504,6 +505,7 @@
 		062B743A2BC06AD9002E221F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = "components-ios/src/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
 		0633F35F297D0AD700C3C3E9 /* tr.pb.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = tr.pb.swift; sourceTree = "<group>"; };
 		0633F361297D0B1400C3C3E9 /* Translator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Translator.swift; sourceTree = "<group>"; };
+		25B768D1A451A7F137A81341 /* PlayGames.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PlayGames.swift; sourceTree = "<group>"; };
 		0641605B2EA7529F00FF5BD7 /* ColorSensorMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSensorMode.swift; sourceTree = "<group>"; };
 		0641605D2EA7556F00FF5BD7 /* GyroSensorMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GyroSensorMode.swift; sourceTree = "<group>"; };
 		0641605F2EA7574C00FF5BD7 /* UltrasonicSensorUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UltrasonicSensorUnit.swift; sourceTree = "<group>"; };
@@ -1465,6 +1467,7 @@
 				E4E19EC078AC10B691B46396 /* EnhancedDB.swift */,
 				CB9660841F69BC8C009746C3 /* TinyWebDB.swift */,
 				0633F361297D0B1400C3C3E9 /* Translator.swift */,
+				25B768D1A451A7F137A81341 /* PlayGames.swift */,
 				DED39C2E2005537D0054B646 /* Camcorder.swift */,
 				06B215FD1DB95116000B3366 /* Web.swift */,
 				CB96609B1F95489F009746C3 /* LocationSensor.swift */,
@@ -2058,6 +2061,7 @@
 				5F7ED10D2C35C987004418C5 /* FaceExtension.swift in Sources */,
 				DE033B4320179A9300544E5F /* PermissionHandler.swift in Sources */,
 				0633F362297D0B1400C3C3E9 /* Translator.swift in Sources */,
+				E0758AF5F011B729564D7DC0 /* PlayGames.swift in Sources */,
 				159AC1772BB4C174002906B7 /* TrendlineCalculator.swift in Sources */,
 				064160692EA75B5F00FF5BD7 /* Sensitivity.swift in Sources */,
 				062300A81DCE409D0035E4A4 /* BluetoothClient.swift in Sources */,
