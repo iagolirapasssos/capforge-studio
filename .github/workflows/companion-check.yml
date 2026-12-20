@@ -11,6 +11,7 @@ on:
       - ".github/workflows/companion-check.yml"
       - "appinventor/components-ios/**"
       - "appinventor/lib/admob/**"
+      - "appinventor/aiplayapp/**"
       - "appinventor/buildserver/src/**"
       - "appinventor/components/src/com/google/appinventor/components/runtime/AdMob*.java"
       - "appinventor/components/src/com/google/appinventor/components/runtime/StartIo*.java"
