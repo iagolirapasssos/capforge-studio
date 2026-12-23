@@ -1355,6 +1355,7 @@
     var st = document.createElement('style');
     st.id = 'cf-ab-css';
     st.textContent = [
+      '.cf-ab [hidden]{display:none!important}',
       '.cf-ab-ov{position:fixed;inset:0;z-index:100000;background:rgba(10,12,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
       '.cf-ab{--bg:#fff;--fg:#1d2130;--mut:#5b6275;--card:#f6f7fb;--bd:#e3e6ef;background:var(--bg);color:var(--fg);border-radius:14px;width:min(760px,100%);max-height:min(92vh,960px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit;overflow:hidden}',
       '.cf-ab.dark{--bg:#1b1e27;--fg:#eef0f6;--mut:#a9afc2;--card:#252935;--bd:#343949}',
