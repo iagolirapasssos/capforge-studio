@@ -70,7 +70,6 @@ public class TopToolbar extends Composite {
   private static final String WIDGET_NAME_HELP = "Help";
   private static final String WIDGET_NAME_ABOUT = "About";
   private static final String WIDGET_NAME_IMPORTPROJECT = "ImportProject";
-  private static final String WIDGET_NAME_IMPORTTEMPLATE = "ImportTemplate";
   private static final String WIDGET_NAME_EXPORTPROJECT = "ExportProject";
   private static final String WIDGET_NAME_PROJECTPROPERTIES = "ProjectProperties";
 

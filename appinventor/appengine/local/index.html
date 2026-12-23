@@ -11,6 +11,30 @@
     <link rel="icon" type="image/svg+xml" href="static/images/capforge-icon.svg">
     <link rel="apple-touch-icon" href="static/images/capforge-icon-192.png">
     <meta name="theme-color" content="#4F46E5">
+    <style>
+      /* Loading screen: shown until the editor is ready (Ode calls cfLoadStep). */
+      #cf-loading{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;
+        justify-content:center;background:radial-gradient(1200px 600px at 50% 0%,#eef0ff 0%,#f7f8fc 55%,#ffffff 100%);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2340;transition:opacity .45s ease}
+      #cf-loading.cf-done{opacity:0;pointer-events:none}
+      @media (prefers-color-scheme: dark){#cf-loading{background:radial-gradient(1200px 600px at 50% 0%,#24264a 0%,#14152b 60%,#0e0f1f 100%);color:#e8e9ff}}
+      .cf-load-card{width:min(420px,86vw);text-align:center}
+      .cf-load-logo{width:76px;height:76px;margin:0 auto 18px;display:block;animation:cfPulse 1.8s ease-in-out infinite}
+      .cf-load-title{font-size:24px;font-weight:700;letter-spacing:.2px;margin:0 0 6px}
+      .cf-load-sub{font-size:14px;opacity:.72;margin:0 0 22px;min-height:20px}
+      .cf-load-track{position:relative;height:10px;border-radius:999px;background:rgba(79,70,229,.14);overflow:hidden}
+      .cf-load-bar{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;
+        background:linear-gradient(90deg,#4f46e5,#7c3aed 55%,#f97316);transition:width .5s ease}
+      .cf-load-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+        transform:translateX(-100%);animation:cfShine 1.4s linear infinite}
+      .cf-load-row{display:flex;justify-content:space-between;font-size:12px;opacity:.65;margin-top:8px}
+      .cf-load-slow{display:none;margin-top:18px;font-size:13px;line-height:1.45}
+      .cf-load-slow button{margin-top:10px;border:0;border-radius:999px;padding:8px 18px;font-weight:600;
+        background:#4f46e5;color:#fff;cursor:pointer}
+      @keyframes cfShine{to{transform:translateX(100%)}}
+      @keyframes cfPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+      @media (prefers-reduced-motion: reduce){.cf-load-logo,.cf-load-bar::after{animation:none}}
+    </style>
     <link type="text/css" rel="stylesheet" href="static/css/gwt.css">
     <link type="text/css" rel="stylesheet" href="static/css/blockly.css">
     <link type="text/css" rel="stylesheet" href="static/css/ai2blockly.css">
@@ -73,6 +97,79 @@
   </head>
 
   <body class="gwt-bodyRob">
+    <div id="cf-loading" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="cf-load-card">
+        <img class="cf-load-logo" src="static/images/capforge-icon.svg" alt="">
+        <div class="cf-load-title">CapForge Studio</div>
+        <div class="cf-load-sub" id="cf-load-msg"></div>
+        <div class="cf-load-track"><div class="cf-load-bar" id="cf-load-bar"></div></div>
+        <div class="cf-load-row"><span id="cf-load-tip"></span><span id="cf-load-pct">0%</span></div>
+        <div class="cf-load-slow" id="cf-load-slow"><span id="cf-load-slowtext"></span><br>
+          <button type="button" onclick="location.reload()" id="cf-load-retry"></button></div>
+      </div>
+    </div>
+    <script type="text/javascript">
+      // Loading screen. The page moves the bar as each part arrives, Ode moves it once the
+      // editor runs (70), has the projects (90) and is ready (100). Between steps the bar
+      // creeps forward so it never looks stuck.
+      (function() {
+        var m = /[?&]locale=([A-Za-z_]+)/.exec(location.search);
+        var lang = ((m && m[1]) || navigator.language || 'en').toLowerCase().slice(0, 2);
+        var T = {
+          pt: {start: 'Preparando o editor...', blocks: 'Carregando os blocos...', libs: 'Carregando as ferramentas...',
+               code: 'Carregando o editor...', ui: 'Montando a tela...', projects: 'Abrindo seus projetos...',
+               ready: 'Pronto!', tip: 'Na primeira visita demora um pouco mais.',
+               slow: 'Está demorando mais que o normal. Confira sua conexão com a internet.', retry: 'Tentar de novo'},
+          es: {start: 'Preparando el editor...', blocks: 'Cargando los bloques...', libs: 'Cargando las herramientas...',
+               code: 'Cargando el editor...', ui: 'Armando la pantalla...', projects: 'Abriendo tus proyectos...',
+               ready: '¡Listo!', tip: 'La primera visita tarda un poco más.',
+               slow: 'Está tardando más de lo normal. Revisa tu conexión a internet.', retry: 'Intentar de nuevo'},
+          en: {start: 'Getting the editor ready...', blocks: 'Loading the blocks...', libs: 'Loading the tools...',
+               code: 'Loading the editor...', ui: 'Building the screen...', projects: 'Opening your projects...',
+               ready: 'Ready!', tip: 'The first visit takes a little longer.',
+               slow: 'This is taking longer than usual. Check your internet connection.', retry: 'Try again'}
+        };
+        var t = T[lang] || T.en;
+        var box = document.getElementById('cf-loading');
+        var bar = document.getElementById('cf-load-bar');
+        var pctEl = document.getElementById('cf-load-pct');
+        var msg = document.getElementById('cf-load-msg');
+        document.getElementById('cf-load-tip').textContent = t.tip;
+        document.getElementById('cf-load-slowtext').textContent = t.slow;
+        document.getElementById('cf-load-retry').textContent = t.retry;
+        var shown = 0, target = 5, done = false;
+        function paint() {
+          bar.style.width = shown + '%';
+          pctEl.textContent = Math.round(shown) + '%';
+          box.setAttribute('aria-valuenow', String(Math.round(shown)));
+        }
+        window.cfLoadStep = function(percent, stage) {
+          if (done) return;
+          if (t[stage]) msg.textContent = t[stage];
+          target = Math.max(target, percent);
+          if (percent >= 100) {
+            done = true;
+            shown = 100;
+            paint();
+            setTimeout(function() {
+              box.className = 'cf-done';
+              setTimeout(function() { if (box.parentNode) box.parentNode.removeChild(box); }, 600);
+            }, 250);
+          }
+        };
+        msg.textContent = t.start;
+        var timer = setInterval(function() {
+          if (done) { clearInterval(timer); return; }
+          // Move toward the target, then keep creeping a little past it until the next step.
+          if (shown < target) shown = Math.min(target, shown + Math.max(0.6, (target - shown) * 0.18));
+          else if (shown < target + 8 && shown < 97) shown += 0.08;
+          paint();
+        }, 120);
+        setTimeout(function() {
+          if (!done) document.getElementById('cf-load-slow').style.display = 'block';
+        }, 90000);
+      })();
+    </script>
     <div class="floatingBox" style="display:none" id="unsupported">
       <h2> Your browser might not be compatible. </h2>
       To use CapForge Studio, you must use a compatible browser.<br>
@@ -85,13 +182,16 @@
     </div>
     <script src="static/js/tutorial.js"></script>
     <script type="text/javascript" src="static/closure-compiler/base.js"></script>
+    <script>cfLoadStep(15, 'blocks');</script>
     <script type="text/javascript" src="ode/aiblockly-@BLOCKLY@.js"></script>
+    <script>cfLoadStep(40, 'libs');</script>
     <script type="text/javascript" src="static/js/scroll-options-13.5.1.min.js"></script>
     <script type="text/javascript" src="static/js/workspace-search-13.5.1.min.js"></script>
     <script type="text/javascript" src="static/js/block-dynamic-connection-13.5.1.min.js"></script>
     <script type="text/javascript" src="static/js/pickr.min.js"></script>
     <script type="text/javascript" src="static/js/workspace-multiselect-pr154-4ae05c1.min.js"></script>
     <script type="text/javascript" src="ode/cdnok.js"></script>
+    <script>cfLoadStep(50, 'code');</script>
     <script type="text/javascript" src="ode/ode.nocache.js"></script>
     <script type="text/javascript" src="static/js/blockly-field-colour-13.5.1.min.js"></script>
     <script type="text/javascript">

@@ -23,10 +23,6 @@
                     styleName="ode-ProjectListButton bcenter" tooltip="{messages.importProjectMenuItem}">
       <actions:ImportProjectAction/>
     </ai:ToolbarItem>
-    <ai:ToolbarItem name="ImportTemplate" icon="cloud_download" align="left"
-                    styleName="ode-ProjectListButton bcenter" tooltip="{messages.importTemplateButton}">
-      <actions:ImportTemplateAction/>
-    </ai:ToolbarItem>
     <ai:ToolbarItem name="Folder" icon="create_new_folder" ui:field="newFolderItem" align="left"
                     styleName="ode-ProjectListButton bright" tooltip="{messages.newProjectFolderMenuItem}">
       <actions:NewFolderAction/>

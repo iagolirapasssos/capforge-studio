@@ -628,6 +628,14 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Menu item that opens the web simulator in a new browser tab")
   String simulatorTabMenuItem();
 
+  @DefaultMessage("Community")
+  @Description("Button in the top bar that opens the CapForge community forum")
+  String communityButton();
+
+  @DefaultMessage("Ask questions and share apps in the CapForge community forum")
+  @Description("Tooltip of the button in the top bar that opens the CapForge community forum")
+  String communityButtonTitle();
+
   @DefaultMessage("Donate")
   @Description("Button in the top bar that opens the donation page")
   String donateButton();

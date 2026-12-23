@@ -85,7 +85,6 @@ public class ProjectToolbar extends Toolbar {
     //TODO: This needs to be refactored to be configurable
     setButtonVisible("Folder", visible);
     setButtonVisible("ImportProject", visible);
-    setButtonVisible("ImportTemplate", visible);
     setButtonVisible("Move", visible);
     setButtonVisible(WIDGET_NAME_SENDTONG, visible && galleryEnabled && !isGalleryReadyOnly);
     setButtonVisible(WIDGET_NAME_LOGINTOGALLERY, visible && galleryEnabled);

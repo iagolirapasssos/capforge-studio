@@ -715,6 +715,7 @@ public class Ode implements EntryPoint {
    */
   @Override
   public void onModuleLoad() {
+    loadingStep(70, "ui");
     // The browser-only dialogs (CapForge builds, extension editor, help) read the
     // interface language from <html lang>, also when ?locale= is absent (English).
     String uiLocale = com.google.gwt.i18n.client.LocaleInfo.getCurrentLocale().getLocaleName();
@@ -837,11 +838,13 @@ public class Ode implements EntryPoint {
         .then(projects -> {
           folderManager.loadFolders();
           ProjectListBox.getProjectListBox().getProjectList().onProjectsLoaded();
+          loadingStep(90, "projects");
           return resolve(projects);
         })
         .then0(this::retrieveTemplateData)
         .then0(this::maybeOpenLastProject)
         .error(caught -> {
+          loadingStep(100, "ready");
           if (caught == null) {
             // previous step rejected without an actual error
             return null;
@@ -931,7 +934,7 @@ public class Ode implements EntryPoint {
     if (!handleQueryString() && shouldAutoloadLastProject()) {
       openPreviousProject();
     }
-
+    loadingStep(100, "ready");
     return null;
   }
 
@@ -2960,6 +2963,16 @@ public class Ode implements EntryPoint {
    * @param inclQRcode true to indicate that the rendezvous server domain name should be included in the QR Code
    *
    */
+  /**
+   * Moves the progress bar of the page that loads the editor (local/index.html), if the
+   * page has one. At 100 the bar goes away.
+   */
+  private static native void loadingStep(int percent, String stage) /*-{
+    if ($wnd.cfLoadStep) {
+      $wnd.cfLoadStep(percent, stage);
+    }
+  }-*/;
+
   private native void setRendezvousServer(String server, boolean inclQRcode) /*-{
     top.rendezvousServer = server;
     top.includeQRcode = inclQRcode;
