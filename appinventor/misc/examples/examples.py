@@ -1320,4 +1320,36 @@ ex('PlayGamesTap', 'games', 'sports_esports',
     event('PlayGames', 'PlayGames1', 'ErrorOccurred', call('Notifier', 'Notifier1', 'ShowAlert', lget('message')))])
 
 
+# RoboForge Remote: the phone controls a robot in RoboForge Arena and sends its sensors.
+# The RoboForge page inside the WebViewer has the joystick and the A-D buttons; the app adds
+# tilt, light and shake from the phone sensors through WebViewString (JSON).
+RF_URL = 'https://iagolirapasssos.github.io/roboforge-arena/#/remote/'
+ex('RoboForgeRemote', 'robots', 'stadia_controller',
+   [label('Intro', '{{rfIntro}}', Width=FILL, HasMargins='True'),
+    C(H, 'CodeBar', C('TextBox', 'CodeBox', Hint='{{rfCodeHint}}', NumbersOnly='True', FontSize='20', Width=FILL),
+      btn('ConnectButton', 'rfConnect'), Width=FILL, AlignVertical='2'),
+    C('CheckBox', 'TiltBox', Text='{{rfTilt}}', Width=FILL),
+    C('WebViewer', 'RemoteView', Width=FILL, Height=FILL, HomeUrl=RF_URL),
+    C('OrientationSensor', 'OrientationSensor1'),
+    C('AccelerometerSensor', 'AccelerometerSensor1'),
+    C('LightSensor', 'LightSensor1'),
+    C('Clock', 'SendClock', TimerInterval='100')],
+   [gdecl('tiltX', num(0)), gdecl('tiltY', num(0)), gdecl('light', num(0)), gdecl('shake', num(0)),
+    event('Button', 'ConnectButton', 'Click',
+          call('WebViewer', 'RemoteView', 'GoToUrl', join(text(RF_URL), get('TextBox', 'CodeBox', 'Text')))),
+    event('OrientationSensor', 'OrientationSensor1', 'OrientationChanged',
+          gset('tiltX', round_(mul(lget('roll'), num(-2)))),
+          gset('tiltY', round_(mul(lget('pitch'), num(2))))),
+    event('AccelerometerSensor', 'AccelerometerSensor1', 'Shaking', gset('shake', num(100))),
+    event('LightSensor', 'LightSensor1', 'LightChanged', gset('light', round_(lget('lux')))),
+    event('Clock', 'SendClock', 'Timer',
+          set_('WebViewer', 'RemoteView', 'WebViewString',
+               join(text('{"tiltX":'), gget('tiltX'), text(',"tiltY":'), gget('tiltY'),
+                    text(',"light":'), gget('light'), text(',"shake":'), gget('shake'),
+                    choose(get('CheckBox', 'TiltBox', 'Checked'),
+                           join(text(',"x":'), gget('tiltX'), text(',"y":'), gget('tiltY')), text('')),
+                    text('}'))),
+          gset('shake', round_(mul(gget('shake'), num(0.8)))))])
+
+
 import games  # noqa: E402,F401  complete multi-screen games
