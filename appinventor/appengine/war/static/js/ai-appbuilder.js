@@ -22,6 +22,10 @@
   // Extensions (.aix) the user added in the dialog. Each one is
   // {file, files: {path in the .aix: Uint8Array}, comps: {name: catalog entry}}.
   var exts = [];
+  // The app being improved ("Improve an app I already have"), or null for a new app.
+  // {id, name, props, files: {path: Uint8Array}, screens: [{name, scm, bky}], assets: [name],
+  //  comps: {name: catalog entry}, theme}
+  var base = null;
 
   // ---------------------------------------------------------------- i18n
   var S = {
@@ -40,7 +44,8 @@
       empty: 'Describe the app first.', noJson: 'Paste the JSON first.',
       badJson: 'This is not valid JSON:', done: 'App created.', warnings: 'Notes:',
       error: 'Could not create the app:', close: 'Close', loadFail: 'Could not load the component list:',
-      extTitle: 'Extensions (optional)', extHint: 'Add .aix files so the AI can use them. They are put in the new project.', extAdd: 'Add .aix', extRemove: 'Remove', extBad: 'Not a valid extension:', extMissing: 'not a built-in component. Add its .aix file under Extensions and create the app again.'
+      extTitle: 'Extensions (optional)', extHint: 'Add .aix files so the AI can use them. They are put in the new project.', extAdd: 'Add .aix', extRemove: 'Remove', extBad: 'Not a valid extension:', extMissing: 'not a built-in component. Add its .aix file under Extensions and create the app again.',
+      modeNew: 'Create a new app', modeImprove: 'Improve an app I already have', pick: 'App to improve', noProjects: 'You have no projects yet. Create a new app first.', step1i: '1. Say what to improve', step1ih: 'Say what to change or add: looks, new screens, new features, fixes. The AI gets your whole app and gives back an improved copy. Your app stays as it is.', phI: 'Example: make the look more modern with rounded cards, add a score that is saved on the phone and a sound when the player wins.', buildI: 'Create improved copy', doneI: 'Improved copy created as', copyNote: 'The improved copy is created as a new project; the original is not changed.'
     },
     pt_BR: {
       title: 'Criar app com IA', menu: 'Criar app com IA',
@@ -57,7 +62,8 @@
       empty: 'Descreva o app primeiro.', noJson: 'Cole o JSON primeiro.',
       badJson: 'Este JSON não é válido:', done: 'App criado.', warnings: 'Observações:',
       error: 'Não foi possível criar o app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:',
-      extTitle: 'Extensões (opcional)', extHint: 'Adicione arquivos .aix para a IA poder usá-los. Eles vão junto no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o arquivo .aix dele em Extensões e crie o app de novo.'
+      extTitle: 'Extensões (opcional)', extHint: 'Adicione arquivos .aix para a IA poder usá-los. Eles vão junto no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o arquivo .aix dele em Extensões e crie o app de novo.',
+      modeNew: 'Criar um app novo', modeImprove: 'Melhorar um app que já tenho', pick: 'App para melhorar', noProjects: 'Você ainda não tem projetos. Crie um app novo primeiro.', step1i: '1. Diga o que melhorar', step1ih: 'Diga o que mudar ou acrescentar: visual, telas novas, funções novas, correções. A IA recebe o app inteiro e devolve uma cópia melhorada. O seu app continua como está.', phI: 'Exemplo: deixe o visual mais moderno com cartões arredondados, coloque um placar salvo no celular e um som quando o jogador vencer.', buildI: 'Criar cópia melhorada', doneI: 'Cópia melhorada criada como', copyNote: 'A cópia melhorada é criada como um projeto novo; o original não muda.'
     },
     pt: {
       title: 'Criar app com IA', menu: 'Criar app com IA',
@@ -74,7 +80,8 @@
       empty: 'Descreva a app primeiro.', noJson: 'Cole o JSON primeiro.',
       badJson: 'Este JSON não é válido:', done: 'App criada.', warnings: 'Observações:',
       error: 'Não foi possível criar a app:', close: 'Fechar', loadFail: 'Não foi possível carregar a lista de componentes:',
-      extTitle: 'Extensões (opcional)', extHint: 'Adicione ficheiros .aix para a IA os poder usar. Vão no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o ficheiro .aix em Extensões e crie a app de novo.'
+      extTitle: 'Extensões (opcional)', extHint: 'Adicione ficheiros .aix para a IA os poder usar. Vão no novo projeto.', extAdd: 'Adicionar .aix', extRemove: 'Remover', extBad: 'Extensão inválida:', extMissing: 'não é um componente nativo. Adicione o ficheiro .aix em Extensões e crie a app de novo.',
+      modeNew: 'Criar uma app nova', modeImprove: 'Melhorar uma app que já tenho', pick: 'App a melhorar', noProjects: 'Ainda não tem projetos. Crie primeiro uma app nova.', step1i: '1. Diga o que melhorar', step1ih: 'Diga o que mudar ou acrescentar: aspeto, ecrãs novos, funções novas, correções. A IA recebe a app inteira e devolve uma cópia melhorada. A sua app fica como está.', phI: 'Exemplo: deixe o aspeto mais moderno com cartões arredondados, junte uma pontuação guardada no telemóvel e um som quando o jogador ganha.', buildI: 'Criar cópia melhorada', doneI: 'Cópia melhorada criada como', copyNote: 'A cópia melhorada é criada como um projeto novo; o original não muda.'
     },
     es: {
       title: 'Crear app con IA', menu: 'Crear app con IA',
@@ -91,7 +98,8 @@
       empty: 'Primero describe la app.', noJson: 'Primero pega el JSON.',
       badJson: 'Este JSON no es válido:', done: 'App creada.', warnings: 'Notas:',
       error: 'No se pudo crear la app:', close: 'Cerrar', loadFail: 'No se pudo cargar la lista de componentes:',
-      extTitle: 'Extensiones (opcional)', extHint: 'Añade archivos .aix para que la IA pueda usarlos. Se incluyen en el nuevo proyecto.', extAdd: 'Añadir .aix', extRemove: 'Quitar', extBad: 'Extensión no válida:', extMissing: 'no es un componente integrado. Añade su archivo .aix en Extensiones y vuelve a crear la app.'
+      extTitle: 'Extensiones (opcional)', extHint: 'Añade archivos .aix para que la IA pueda usarlos. Se incluyen en el nuevo proyecto.', extAdd: 'Añadir .aix', extRemove: 'Quitar', extBad: 'Extensión no válida:', extMissing: 'no es un componente integrado. Añade su archivo .aix en Extensiones y vuelve a crear la app.',
+      modeNew: 'Crear una app nueva', modeImprove: 'Mejorar una app que ya tengo', pick: 'App para mejorar', noProjects: 'Aún no tienes proyectos. Crea primero una app nueva.', step1i: '1. Di qué mejorar', step1ih: 'Di qué cambiar o añadir: aspecto, pantallas nuevas, funciones nuevas, correcciones. La IA recibe toda la app y devuelve una copia mejorada. Tu app queda como está.', phI: 'Ejemplo: haz el aspecto más moderno con tarjetas redondeadas, añade una puntuación guardada en el teléfono y un sonido cuando el jugador gana.', buildI: 'Crear copia mejorada', doneI: 'Copia mejorada creada como', copyNote: 'La copia mejorada se crea como un proyecto nuevo; el original no cambia.'
     },
     ca: {
       title: 'Crea una app amb IA', menu: 'Crea una app amb IA',
@@ -108,7 +116,8 @@
       empty: 'Primer descriu l\'app.', noJson: 'Primer enganxa el JSON.',
       badJson: 'Aquest JSON no és vàlid:', done: 'App creada.', warnings: 'Notes:',
       error: 'No s\'ha pogut crear l\'app:', close: 'Tanca', loadFail: 'No s\'ha pogut carregar la llista de components:',
-      extTitle: 'Extensions (opcional)', extHint: 'Afegeix fitxers .aix perquè la IA els pugui fer servir. S\'inclouen al projecte nou.', extAdd: 'Afegeix .aix', extRemove: 'Treu', extBad: 'Extensió no vàlida:', extMissing: 'no és un component integrat. Afegeix el seu fitxer .aix a Extensions i torna a crear l\'app.'
+      extTitle: 'Extensions (opcional)', extHint: 'Afegeix fitxers .aix perquè la IA els pugui fer servir. S\'inclouen al projecte nou.', extAdd: 'Afegeix .aix', extRemove: 'Treu', extBad: 'Extensió no vàlida:', extMissing: 'no és un component integrat. Afegeix el seu fitxer .aix a Extensions i torna a crear l\'app.',
+      modeNew: 'Crear una app nova', modeImprove: 'Millorar una app que ja tinc', pick: 'App per millorar', noProjects: 'Encara no tens projectes. Crea primer una app nova.', step1i: '1. Digues què millorar', step1ih: 'Digues què canviar o afegir: aspecte, pantalles noves, funcions noves, correccions. La IA rep tota l\'app i torna una còpia millorada. La teva app queda com està.', phI: 'Exemple: fes l\'aspecte més modern amb targetes arrodonides, afegeix una puntuació desada al telèfon i un so quan el jugador guanya.', buildI: 'Crear còpia millorada', doneI: 'Còpia millorada creada com', copyNote: 'La còpia millorada es crea com un projecte nou; l\'original no canvia.'
     },
     de: {
       title: 'App mit KI erstellen', menu: 'App mit KI erstellen',
@@ -125,7 +134,8 @@
       empty: 'Beschreibe zuerst die App.', noJson: 'Füge zuerst das JSON ein.',
       badJson: 'Dieses JSON ist ungültig:', done: 'App erstellt.', warnings: 'Hinweise:',
       error: 'Die App konnte nicht erstellt werden:', close: 'Schließen', loadFail: 'Die Komponentenliste konnte nicht geladen werden:',
-      extTitle: 'Erweiterungen (optional)', extHint: 'Füge .aix-Dateien hinzu, damit die KI sie nutzen kann. Sie kommen ins neue Projekt.', extAdd: '.aix hinzufügen', extRemove: 'Entfernen', extBad: 'Keine gültige Erweiterung:', extMissing: 'ist keine eingebaute Komponente. Füge ihre .aix-Datei unter Erweiterungen hinzu und erstelle die App erneut.'
+      extTitle: 'Erweiterungen (optional)', extHint: 'Füge .aix-Dateien hinzu, damit die KI sie nutzen kann. Sie kommen ins neue Projekt.', extAdd: '.aix hinzufügen', extRemove: 'Entfernen', extBad: 'Keine gültige Erweiterung:', extMissing: 'ist keine eingebaute Komponente. Füge ihre .aix-Datei unter Erweiterungen hinzu und erstelle die App erneut.',
+      modeNew: 'Neue App erstellen', modeImprove: 'Eine vorhandene App verbessern', pick: 'Zu verbessernde App', noProjects: 'Du hast noch keine Projekte. Erstelle zuerst eine neue App.', step1i: '1. Sag, was verbessert werden soll', step1ih: 'Sag, was geändert oder ergänzt werden soll: Aussehen, neue Bildschirme, neue Funktionen, Korrekturen. Die KI bekommt die ganze App und gibt eine verbesserte Kopie zurück. Deine App bleibt unverändert.', phI: 'Beispiel: moderneres Aussehen mit abgerundeten Karten, ein Punktestand, der auf dem Handy gespeichert wird, und ein Ton, wenn der Spieler gewinnt.', buildI: 'Verbesserte Kopie erstellen', doneI: 'Verbesserte Kopie erstellt als', copyNote: 'Die verbesserte Kopie wird als neues Projekt erstellt; das Original bleibt unverändert.'
     },
     fr: {
       title: 'Créer une app avec l\'IA', menu: 'Créer une app avec l\'IA',
@@ -142,7 +152,8 @@
       empty: 'Décrivez d\'abord l\'app.', noJson: 'Collez d\'abord le JSON.',
       badJson: 'Ce JSON n\'est pas valide :', done: 'App créée.', warnings: 'Remarques :',
       error: 'Impossible de créer l\'app :', close: 'Fermer', loadFail: 'Impossible de charger la liste des composants :',
-      extTitle: 'Extensions (facultatif)', extHint: 'Ajoutez des fichiers .aix pour que l\'IA puisse les utiliser. Ils sont ajoutés au nouveau projet.', extAdd: 'Ajouter un .aix', extRemove: 'Retirer', extBad: 'Extension non valide :', extMissing: 'n\'est pas un composant intégré. Ajoutez son fichier .aix dans Extensions et recréez l\'app.'
+      extTitle: 'Extensions (facultatif)', extHint: 'Ajoutez des fichiers .aix pour que l\'IA puisse les utiliser. Ils sont ajoutés au nouveau projet.', extAdd: 'Ajouter un .aix', extRemove: 'Retirer', extBad: 'Extension non valide :', extMissing: 'n\'est pas un composant intégré. Ajoutez son fichier .aix dans Extensions et recréez l\'app.',
+      modeNew: 'Créer une nouvelle app', modeImprove: 'Améliorer une app que j\'ai déjà', pick: 'App à améliorer', noProjects: 'Vous n\'avez pas encore de projet. Créez d\'abord une nouvelle app.', step1i: '1. Dites quoi améliorer', step1ih: 'Dites quoi changer ou ajouter : apparence, nouveaux écrans, nouvelles fonctions, corrections. L\'IA reçoit toute l\'app et rend une copie améliorée. Votre app reste telle quelle.', phI: 'Exemple : rendez l\'apparence plus moderne avec des cartes arrondies, ajoutez un score enregistré sur le téléphone et un son quand le joueur gagne.', buildI: 'Créer la copie améliorée', doneI: 'Copie améliorée créée sous le nom', copyNote: 'La copie améliorée est créée comme un nouveau projet ; l\'original ne change pas.'
     },
     hu: {
       title: 'Alkalmazás készítése MI-vel', menu: 'Alkalmazás készítése MI-vel',
@@ -193,7 +204,8 @@
       empty: 'Prima descrivi l\'app.', noJson: 'Prima incolla il JSON.',
       badJson: 'Questo JSON non è valido:', done: 'App creata.', warnings: 'Note:',
       error: 'Impossibile creare l\'app:', close: 'Chiudi', loadFail: 'Impossibile caricare l\'elenco dei componenti:',
-      extTitle: 'Estensioni (facoltative)', extHint: 'Aggiungi file .aix perché l\'IA possa usarli. Vengono inclusi nel nuovo progetto.', extAdd: 'Aggiungi .aix', extRemove: 'Rimuovi', extBad: 'Estensione non valida:', extMissing: 'non è un componente integrato. Aggiungi il suo file .aix in Estensioni e crea di nuovo l\'app.'
+      extTitle: 'Estensioni (facoltative)', extHint: 'Aggiungi file .aix perché l\'IA possa usarli. Vengono inclusi nel nuovo progetto.', extAdd: 'Aggiungi .aix', extRemove: 'Rimuovi', extBad: 'Estensione non valida:', extMissing: 'non è un componente integrato. Aggiungi il suo file .aix in Estensioni e crea di nuovo l\'app.',
+      modeNew: 'Crea una nuova app', modeImprove: 'Migliora un\'app che ho già', pick: 'App da migliorare', noProjects: 'Non hai ancora progetti. Crea prima una nuova app.', step1i: '1. Di\' cosa migliorare', step1ih: 'Di\' cosa cambiare o aggiungere: aspetto, nuove schermate, nuove funzioni, correzioni. L\'IA riceve tutta l\'app e restituisce una copia migliorata. La tua app resta com\'è.', phI: 'Esempio: rendi l\'aspetto più moderno con schede arrotondate, aggiungi un punteggio salvato sul telefono e un suono quando il giocatore vince.', buildI: 'Crea copia migliorata', doneI: 'Copia migliorata creata come', copyNote: 'La copia migliorata viene creata come nuovo progetto; l\'originale non cambia.'
     },
     ja: {
       title: 'AIでアプリを作成', menu: 'AIでアプリを作成',
@@ -469,13 +481,137 @@
   }
 
   function activeCatalog() {
-    if (!exts.length) return catalog;
+    if (!exts.length && !(base && Object.keys(base.comps).length)) return catalog;
     var all = {};
     Object.keys(catalog).forEach(function(k) { all[k] = catalog[k]; });
     exts.forEach(function(x) {
       Object.keys(x.comps).forEach(function(k) { if (!catalog[k]) all[k] = x.comps[k]; });
     });
+    if (base) Object.keys(base.comps).forEach(function(k) { if (!all[k]) all[k] = base.comps[k]; });
     return all;
+  }
+
+  // ---------------------------------------------------------------- improving an app
+  // Projects the user can improve, newest first.
+  function userProjects() {
+    var L = global.AILocal;
+    if (!L || !L.listProjects) return [];
+    return L.listProjects().filter(function(p) { return !p.trash; })
+      .sort(function(a, b) { return (b.modified || 0) - (a.modified || 0); });
+  }
+
+  // The project open in the editor (its id is in the address after #), if any.
+  function openProjectId() {
+    var m = /#(\d+)/.exec(String(location.hash || ''));
+    return m ? Number(m[1]) : 0;
+  }
+
+  // Reads a project from browser storage.
+  function loadBase(id) {
+    var L = global.AILocal;
+    var proj = L.getProject(id);
+    if (!proj) return null;
+    var b = {id: id, name: proj.name, props: L.getText(id, 'youngandroidproject/project.properties') || '',
+      files: {}, screens: [], assets: [], comps: {}, theme: {}};
+    L.listFiles(id).forEach(function(path) {
+      var m = /^src\/.+\/([^\/]+)\.scm$/.exec(path);
+      if (m) {
+        var bkyPath = path.replace(/\.scm$/, '.bky');
+        b.screens.push({name: m[1], scm: L.getText(id, path) || '', bky: L.getText(id, bkyPath) || ''});
+        return;
+      }
+      if (path.indexOf('assets/') !== 0) return;
+      b.files[path] = L.getBytes(id, path);
+      if (path.indexOf('assets/external_comps/') === 0) {
+        if (/\/components\.json$/.test(path)) {
+          try {
+            var list = JSON.parse(L.getText(id, path));
+            (Array.isArray(list) ? list : [list]).forEach(function(c) {
+              if (c && c.name && c.type) b.comps[c.name] = entryFromDescriptor(c);
+            });
+          } catch (e) {}
+        }
+      } else {
+        b.assets.push(path.slice('assets/'.length));
+      }
+    });
+    b.screens.sort(function(x, y) { return x.name === 'Screen1' ? -1 : y.name === 'Screen1' ? 1 : x.name < y.name ? -1 : 1; });
+    var s1 = b.screens[0] && parseScm(b.screens[0].scm);
+    if (s1 && s1.Properties) {
+      var f = s1.Properties;
+      b.theme = {primary: toHex(f.PrimaryColor), primaryDark: toHex(f.PrimaryColorDark), accent: toHex(f.AccentColor)};
+      var th = {'AppTheme.Light': 'light', 'AppTheme': 'dark', 'AppTheme.Light.DarkActionBar': 'light-actionbar', 'Classic': 'classic'};
+      if (f.Theme && th[f.Theme]) b.theme.style = th[f.Theme];
+      if (f.BackgroundColor) b.theme.background = toHex(f.BackgroundColor);
+      Object.keys(b.theme).forEach(function(k) { if (!b.theme[k]) delete b.theme[k]; });
+    }
+    return b;
+  }
+
+  function parseScm(text) {
+    var a = String(text || '').indexOf('{'), z = String(text || '').lastIndexOf('}');
+    if (a < 0 || z < a) return null;
+    try { return JSON.parse(text.slice(a, z + 1)); } catch (e) { return null; }
+  }
+
+  // A designer tree in the same shape the AI writes ("type", "name", "properties", "children").
+  function designTree(c) {
+    var props = {};
+    Object.keys(c).forEach(function(k) {
+      if (k.charAt(0) === '$' || k === 'Uuid') return;
+      var v = c[k];
+      if (/^&H[0-9A-F]{8}$/i.test(v)) v = '#' + (v.slice(2, 4).toUpperCase() === 'FF' ? v.slice(4) : v.slice(4) + v.slice(2, 4));
+      else if ((k === 'Width' || k === 'Height') && v === '-2') v = 'fill';
+      else if ((k === 'Width' || k === 'Height') && v === '-1') v = 'automatic';
+      else if ((k === 'Width' || k === 'Height') && /^-1\d{3}$/.test(v)) v = (-Number(v) - 1000) + '%';
+      props[k] = v;
+    });
+    var o = {type: c.$Type, name: c.$Name};
+    if (Object.keys(props).length) o.properties = props;
+    if (c.$Components && c.$Components.length) o.children = c.$Components.map(designTree);
+    return o;
+  }
+
+  // Blockly XML without positions and ids, so the AI reads less.
+  function slimBlocks(xml) {
+    return String(xml || '')
+      .replace(/\s(?:id|x|y)="[^"]*"/g, '')
+      .replace(/\sxmlns(?::\w+)?="[^"]*"/g, '')
+      .replace(/<yacodeblocks[^>]*><\/yacodeblocks>/g, '')
+      .replace(/>\s+</g, '><').trim();
+  }
+
+  function describeBase(b) {
+    var out = ['CURRENT APP',
+      'Project: ' + b.name,
+      'Theme: ' + JSON.stringify(b.theme),
+      'Asset files already in the project (use their exact names in Image, Picture, BackgroundImage, Source, Icon and other file properties): ' +
+        (b.assets.length ? b.assets.join(', ') : 'none')];
+    b.screens.forEach(function(sc) {
+      var j = parseScm(sc.scm);
+      var form = j && j.Properties ? j.Properties : {};
+      var tree = designTree(form);
+      out.push('');
+      out.push('--- Screen ' + sc.name);
+      out.push('Screen properties: ' + JSON.stringify(tree.properties || {}));
+      out.push('Components: ' + JSON.stringify(tree.children || []));
+      out.push('Blocks today (App Inventor Blockly XML; rewrite them in the JSON blocks format): ' + (slimBlocks(sc.bky) || 'none'));
+    });
+    return out.join('\n');
+  }
+
+  function uniqueName(want) {
+    var taken = {};
+    userProjects().forEach(function(p) { taken[String(p.name).toLowerCase()] = true; });
+    (global.AILocal && global.AILocal.listProjects ? global.AILocal.listProjects() : []).forEach(function(p) {
+      taken[String(p.name).toLowerCase()] = true;
+    });
+    var root = safeName(want, 'App').replace(/_v\d+$/, '');
+    for (var n = 2; n < 1000; n++) {
+      var name = root + '_v' + n;
+      if (!taken[name.toLowerCase()]) return name;
+    }
+    return root + '_v' + Date.now();
   }
 
   // ---------------------------------------------------------------- prompt
@@ -610,6 +746,16 @@
     'CATALOG (component: designer properties with value types; block-only properties (r = read, w = write, rw); events(params); methods(params) -> return type)'
   ].join('\n');
 
+  function buildImprovePrompt(desc, cat, b) {
+    return 'IMPROVEMENT REQUEST\n' + desc.trim() + '\n\n' + describeBase(b) + '\n\n' + SPEC + '\n' + catalogText(cat || activeCatalog()) +
+      '\n\nIMPROVING AN APP' +
+      '\n- The APP DESCRIPTION is the CURRENT APP above with the changes in the IMPROVEMENT REQUEST.' +
+      '\n- Keep everything that works: screens, component names, texts, data saved on the phone and logic, unless the request changes them. Fix bugs you find.' +
+      '\n- The asset files listed above can be used; no other files can be added.' +
+      '\n- Keep the texts in the language the app already uses, unless the request asks otherwise.' +
+      '\n\nAnswer only with the JSON for the WHOLE improved app (every screen, every component and every block, not only the changes), with "name": "' + b.name + '".';
+  }
+
   function buildPrompt(desc, cat) {
     return 'APP DESCRIPTION\n' + desc.trim() + '\n\n' + SPEC + '\n' + catalogText(cat || activeCatalog()) +
       '\n\nAnswer only with the JSON for the app in the APP DESCRIPTION.';
@@ -717,9 +863,13 @@
         return isNaN(+value) ? null : String(Math.round(+value));
       case 'float': case 'non_negative_float':
         return isNaN(+value) ? null : String(+value);
-      case 'asset':
-        warn(where + ': files can\'t be added');
+      case 'asset': {
+        var file = String(value).trim().replace(/^assets\//, '');
+        if (!file) return null;
+        if (base && base.assets.indexOf(file) >= 0) return file;
+        warn(where + ': ' + (base ? file + ' ?' : 'files can\'t be added'));
         return null;
+      }
       default:
         if (Array.isArray(value)) return value.join(', ');
         if (typeof value === 'object') return JSON.stringify(value);
@@ -1152,10 +1302,32 @@
     ].join('\n');
   }
 
+  // The new project's settings, keeping the improved app's own ones (icon, version, ...).
+  function mergedProperties(p, old) {
+    var fresh = {}, order = [];
+    properties(p).split('\n').forEach(function(l) {
+      var i = l.indexOf('=');
+      if (i > 0) { fresh[l.slice(0, i)] = l.slice(i + 1); order.push(l.slice(0, i)); }
+    });
+    var own = /^(main|name|source|assets|build|theme|color\.primary|color\.primary\.dark|color\.accent)$/;
+    String(old || '').split('\n').forEach(function(l) {
+      var i = l.indexOf('=');
+      if (i <= 0 || l.charAt(0) === '#') return;
+      var k = l.slice(0, i);
+      if (own.test(k)) return;
+      if (!(k in fresh)) order.push(k);
+      fresh[k] = l.slice(i + 1);
+    });
+    return ['#', '#' + new Date().toUTCString()].concat(order.map(function(k) { return k + '=' + fresh[k]; })).join('\n') + '\n';
+  }
+
   function buildAia(p) {
     var zip = new global.JSZip();
     var dir = 'src/appinventor/ai_local/' + p.name + '/';
-    zip.file('youngandroidproject/project.properties', properties(p));
+    zip.file('youngandroidproject/project.properties', base ? mergedProperties(p, base.props) : properties(p));
+    if (base) {
+      Object.keys(base.files).forEach(function(n) { if (base.files[n]) zip.file(n, base.files[n]); });
+    }
     p.screens.forEach(function(s) {
       zip.file(dir + s.name + '.scm', s.scm);
       zip.file(dir + s.name + '.bky', s.bky);
@@ -1215,7 +1387,14 @@
       '.cf-ab-chip .cf-ab-ms{font-size:18px;color:#4f46e5}',
       '.cf-ab-chip-x{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:2px;border-radius:50%;display:inline-flex}',
       '.cf-ab-chip-x:hover{background:var(--bd)}',
-      '.cf-ab-chip-x .cf-ab-ms{font-size:16px;color:inherit}'
+      '.cf-ab-chip-x .cf-ab-ms{font-size:16px;color:inherit}',
+      '.cf-ab-mode{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px}',
+      '.cf-ab-mode button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:9px 10px;background:transparent;color:var(--fg);font-weight:600;font-size:14px;cursor:pointer}',
+      '.cf-ab-mode button .cf-ab-ms{font-size:20px}',
+      '.cf-ab-mode button[aria-pressed="true"]{background:#4f46e5;color:#fff}',
+      '.cf-ab-pick{display:flex;flex-direction:column;gap:6px}',
+      '.cf-ab-pick label{font-size:13px;font-weight:600}',
+      '.cf-ab select{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:9px 10px;font-family:inherit;font-size:14px}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -1224,6 +1403,7 @@
     if (!overlay) return;
     overlay.remove();
     overlay = null;
+    base = null;
     document.removeEventListener('keydown', onKey, true);
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
@@ -1270,12 +1450,34 @@
     hd.appendChild(icon('auto_awesome')); hd.appendChild(h); hd.appendChild(x);
 
     var body = el('div', 'cf-ab-body');
-    body.appendChild(el('h3', null, t('step1')));
-    body.appendChild(el('p', 'h', t('step1hint')));
+    // New app (default) or improve an app the user already has.
+    var mode = 'new';
+    var modeRow = el('div', 'cf-ab-mode'); modeRow.setAttribute('role', 'group');
+    function modeBtn(key, ic) {
+      var b = el('button'); b.type = 'button';
+      b.appendChild(icon(ic)); b.appendChild(document.createTextNode(t(key)));
+      modeRow.appendChild(b);
+      return b;
+    }
+    var newBtn = modeBtn('modeNew', 'add_circle');
+    var impBtn = modeBtn('modeImprove', 'auto_fix_high');
+    body.appendChild(modeRow);
+    var pickBox = el('div', 'cf-ab-pick');
+    var pickLabel = el('label', null, t('pick')); pickLabel.htmlFor = 'cf-ab-pick';
+    var pick = el('select'); pick.id = 'cf-ab-pick';
+    var pickSt = el('div', 'cf-ab-st'); pickSt.setAttribute('role', 'status');
+    pickBox.appendChild(pickLabel); pickBox.appendChild(pick); pickBox.appendChild(el('p', 'h', t('copyNote'))); pickBox.appendChild(pickSt);
+    body.appendChild(pickBox);
+    var h1 = el('h3', null, t('step1'));
+    var h1hint = el('p', 'h', t('step1hint'));
+    body.appendChild(h1);
+    body.appendChild(h1hint);
     var desc = el('textarea'); desc.rows = 5; desc.placeholder = t('placeholder');
     desc.setAttribute('aria-label', t('step1'));
-    try { desc.value = localStorage.getItem('capforge.appbuilder.desc') || ''; } catch (e) {}
-    desc.oninput = function() { try { localStorage.setItem('capforge.appbuilder.desc', desc.value); } catch (e) {} };
+    function descKey() { return mode === 'new' ? 'capforge.appbuilder.desc' : 'capforge.appbuilder.improve'; }
+    function loadDesc() { try { desc.value = localStorage.getItem(descKey()) || ''; } catch (e) { desc.value = ''; } }
+    loadDesc();
+    desc.oninput = function() { try { localStorage.setItem(descKey(), desc.value); } catch (e) {} };
     body.appendChild(desc);
     body.appendChild(el('h3', null, t('extTitle')));
     body.appendChild(el('p', 'h', t('extHint')));
@@ -1343,14 +1545,64 @@
     var st2 = el('div', 'cf-ab-st'); st2.setAttribute('role', 'status');
     body.appendChild(st2);
 
+    function pickBase() {
+      base = null;
+      pickSt.textContent = ''; pickSt.className = 'cf-ab-st';
+      var id = Number(pick.value);
+      if (!id) return;
+      try { base = loadBase(id); } catch (e) { base = null; }
+      if (!base || !base.screens.length) {
+        base = null;
+        pickSt.textContent = t('error') + ' ' + (pick.options[pick.selectedIndex] || {}).text;
+        pickSt.className = 'cf-ab-st err';
+      }
+    }
+    function setMode(m) {
+      mode = m;
+      newBtn.setAttribute('aria-pressed', String(m === 'new'));
+      impBtn.setAttribute('aria-pressed', String(m === 'improve'));
+      pickBox.hidden = m !== 'improve';
+      h1.textContent = t(m === 'new' ? 'step1' : 'step1i');
+      h1hint.textContent = t(m === 'new' ? 'step1hint' : 'step1ih');
+      desc.placeholder = t(m === 'new' ? 'placeholder' : 'phI');
+      desc.setAttribute('aria-label', h1.textContent);
+      buildBtn.lastChild.textContent = t(m === 'new' ? 'build' : 'buildI');
+      promptBox.hidden = true; st1.textContent = ''; st2.textContent = '';
+      loadDesc();
+      if (m === 'new') { base = null; return; }
+      var list = userProjects();
+      pick.textContent = '';
+      if (!list.length) {
+        pick.disabled = true;
+        pickSt.textContent = t('noProjects'); pickSt.className = 'cf-ab-st err';
+        base = null;
+        return;
+      }
+      pick.disabled = false;
+      var open = openProjectId();
+      list.forEach(function(p) {
+        var o = el('option', null, p.name); o.value = String(p.id);
+        if (Number(p.id) === open) o.selected = true;
+        pick.appendChild(o);
+      });
+      pickBase();
+    }
+    pick.onchange = pickBase;
+    newBtn.onclick = function() { setMode('new'); };
+    impBtn.onclick = function() { setMode('improve'); };
+
     function prompt() {
       if (!desc.value.trim()) return null;
+      if (mode === 'improve') {
+        if (!base) return null;
+        return buildImprovePrompt(desc.value, activeCatalog(), base);
+      }
       return buildPrompt(desc.value, activeCatalog());
     }
     copyBtn.onclick = function() {
       var p = prompt();
       st1.className = 'cf-ab-st';
-      if (!p) { st1.textContent = t('empty'); st1.className = 'cf-ab-st err'; desc.focus(); return; }
+      if (!p) { st1.textContent = mode === 'improve' && !base ? t('noProjects') : t('empty'); st1.className = 'cf-ab-st err'; desc.focus(); return; }
       promptBox.value = p;
       copyText(p).then(function() {
         st1.textContent = t('copied'); st1.className = 'cf-ab-st ok';
@@ -1373,7 +1625,16 @@
         st2.textContent = t('badJson') + ' ' + (e && e.message || e); st2.className = 'cf-ab-st err'; return;
       }
       var proj;
-      try { proj = convert(app); } catch (e) {
+      if (mode === 'improve') {
+        if (!base) { st2.textContent = t('noProjects'); st2.className = 'cf-ab-st err'; return; }
+        // Same app name on the phone, theme kept unless the AI changed it; saved as a new project.
+        app.name = base.name;
+        if (!app.theme) app.theme = base.theme;
+      }
+      try {
+        proj = convert(app);
+        if (mode === 'improve') proj.name = uniqueName(base.name);
+      } catch (e) {
         st2.textContent = t('error') + ' ' + (e && e.message || e); st2.className = 'cf-ab-st err'; return;
       }
       buildBtn.disabled = true;
@@ -1382,7 +1643,7 @@
         if (!top.HTML5DragDrop_importProject) throw new Error('import not ready');
         var note = proj.warnings.length ? '\n' + t('warnings') + '\n- ' + proj.warnings.slice(0, 20).join('\n- ') : '';
         if (note) {
-          st2.textContent = t('done') + note; st2.className = 'cf-ab-st ok';
+          st2.textContent = (mode === 'improve' ? t('doneI') + ' ' + proj.name + '.' : t('done')) + note; st2.className = 'cf-ab-st ok';
           top.HTML5DragDrop_importProject(file);
           buildBtn.disabled = false;
         } else {
@@ -1399,6 +1660,7 @@
     overlay.appendChild(box);
     document.body.appendChild(overlay);
     document.addEventListener('keydown', onKey, true);
+    setMode('new');
     desc.focus();
   }
 
@@ -1423,6 +1685,20 @@
         return Object.keys(x.comps);
       });
     },
-    clearExtensions: function() { exts = []; }
+    clearExtensions: function() { exts = []; },
+    // Improving an app (for tests and tools): picks the project, then prompt or build.
+    improve: function(id) { return load().then(function() { base = loadBase(Number(id)); return !!base; }); },
+    improvePrompt: function(desc) { return load().then(function() { return buildImprovePrompt(desc, activeCatalog(), base); }); },
+    buildImproved: function(app) {
+      return load().then(function() {
+        app = typeof app === 'string' ? extractJson(app) : app;
+        app.name = base.name;
+        if (!app.theme) app.theme = base.theme;
+        var proj = convert(app);
+        proj.name = uniqueName(base.name);
+        return buildAia(proj);
+      });
+    },
+    newApp: function() { base = null; }
   };
 })(window);
