@@ -2191,7 +2191,8 @@ a.ode-CommunityButton::before {
   content: "";
   width: 16px;
   height: 16px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  /* Percent-encoded with no quotes or spaces: GWT drops the quotes around url(). */
+  background: url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27white%27%3E%3Cpath%20d%3D%27M21%206h-2v9H6v2c0%20.55.45%201%201%201h11l4%204V7c0-.55-.45-1-1-1zm-4%206V3c0-.55-.45-1-1-1H3c-.55%200-1%20.45-1%201v14l4-4h10c.55%200%201-.45%201-1z%27%2F%3E%3C%2Fsvg%3E) center / contain no-repeat;
 }
 a.ode-CommunityButton:hover {
   transform: translateY(-1px);

@@ -1896,8 +1896,9 @@ public class Ode implements EntryPoint {
         }
       }
       if (!templateLoadingFlag && !newGalleryLoadingFlag) {
+        // CapForge: no "Welcome to MIT App Inventor" tutorials dialog; the empty list is
+        // enough, with New project, Examples and the AI builder right there.
         ErrorReporter.hide();  // hide the "Please choose a project" message
-        createNoProjectsDialog(true);
       }
       return null;
     });
