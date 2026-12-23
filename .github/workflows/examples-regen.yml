@@ -1,0 +1,38 @@
+name: "Regenerate examples (temporary)"
+on:
+  push:
+    branches: [rf-remote-example]
+permissions:
+  contents: write
+jobs:
+  regen:
+    if: "!contains(github.event.head_commit.message, '[regen]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: git submodule update --init --recursive
+      - run: sudo apt-get install -y ant libc6-i386 lib32z1 lib32stdc++6
+      - name: Components (simple_components.json)
+        run: ant AndroidRuntime
+        working-directory: appinventor/components
+      - name: Validate and generate
+        run: |
+          ls -la appinventor/build/components/simple_components.json
+          python3 appinventor/misc/examples/validate.py | tee validate.txt
+          python3 appinventor/misc/examples/gen.py appinventor/appengine/war/static/examples/examples.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('appinventor/appengine/war/static/examples/examples.json'))
+          ids = [e['id'] for e in d['examples']]
+          assert 'RoboForgeRemote' in ids, ids
+          print(len(ids), 'examples')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "Francisco Iago Lira Passos"
+          git config user.email "iagolirapassos@gmail.com"
+          git add appinventor/appengine/war/static/examples/examples.json
+          git commit -m "Regenerate examples.json [regen]" || echo nothing
+          git push
