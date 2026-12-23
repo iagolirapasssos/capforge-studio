@@ -6,6 +6,9 @@
 /**
  * Examples gallery (Projects > Examples).
  *
+ * New project opens the same gallery first, with a "Blank project" card that
+ * goes on to the usual name dialog (CapForgeExamples.openNew).
+ *
  * static/examples/examples.json holds every example as a Screen1.scm and
  * Screen1.bky template with {{key}} placeholders, plus the strings for every
  * language. Opening an example fills the placeholders in the user's language,
@@ -143,7 +146,11 @@
       '.cf-ex-card .cat{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}',
       '.cf-ex-open{margin-top:6px;border:0;border-radius:9px;padding:8px 10px;background:#4f46e5;color:#fff;font-weight:600;cursor:pointer;font-size:14px}',
       '.cf-ex-open:hover{background:#4338ca}',
-      '.cf-ex-st{padding:0 18px 14px;min-height:18px;color:var(--mut);font-size:13px}'
+      '.cf-ex-st{padding:0 18px 14px;min-height:18px;color:var(--mut);font-size:13px}',
+      '.cf-ex-sub{margin:0;padding:0 18px 8px;color:var(--mut);font-size:14px}',
+      '.cf-ex-card.blank{border:2px dashed #4f46e5;background:transparent}',
+      '.cf-ex-card.blank .cf-ex-open{background:#f97316}',
+      '.cf-ex-card.blank .cf-ex-open:hover{background:#ea580c}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -152,12 +159,22 @@
     if (!overlay) return;
     overlay.remove();
     overlay = null;
+    blankFn = null;
     document.removeEventListener('keydown', onKey, true);
     if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
 
   function onKey(e) {
     if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  }
+
+  // In New project mode: the function that shows the blank project dialog.
+  var blankFn = null;
+
+  function startBlank() {
+    var fn = blankFn;
+    close();
+    if (fn) fn();
   }
 
   function render() {
@@ -177,7 +194,7 @@
     hd.className = 'cf-ex-hd';
     var h = document.createElement('h2');
     h.id = 'cf-ex-title';
-    h.textContent = str('ui.title');
+    h.textContent = str(blankFn ? 'ui.newTitle' : 'ui.title');
     var x = document.createElement('button');
     x.className = 'cf-ex-x';
     x.type = 'button';
@@ -226,6 +243,21 @@
     function draw() {
       var term = q.value.trim().toLowerCase();
       grid.innerHTML = '';
+      if (blankFn && !current &&
+          (!term || (str('ui.blank') + ' ' + str('ui.blankDesc') + ' blank').toLowerCase().indexOf(term) >= 0)) {
+        var bc = document.createElement('div');
+        bc.className = 'cf-ex-card blank';
+        var bi = document.createElement('div'); bi.className = 'ic'; bi.textContent = 'note_add';
+        var bk = document.createElement('div'); bk.className = 'cat'; bk.textContent = str('ui.start');
+        var bt = document.createElement('b'); bt.textContent = str('ui.blank');
+        var bp = document.createElement('p'); bp.textContent = str('ui.blankDesc');
+        var bb = document.createElement('button');
+        bb.type = 'button'; bb.className = 'cf-ex-open'; bb.textContent = str('ui.blankBtn');
+        bb.setAttribute('data-example', 'blank');
+        bb.onclick = startBlank;
+        bc.appendChild(bi); bc.appendChild(bk); bc.appendChild(bt); bc.appendChild(bp); bc.appendChild(bb);
+        grid.appendChild(bc);
+      }
       data.examples.forEach(function(e) {
         if (current && e.cat !== current) return;
         var title = str(e.id + '.t'), desc = str(e.id + '.d');
@@ -248,7 +280,14 @@
     q.oninput = draw;
     draw();
 
-    box.appendChild(hd); box.appendChild(tools); box.appendChild(grid); box.appendChild(status);
+    box.appendChild(hd);
+    if (blankFn) {
+      var sub = document.createElement('p');
+      sub.className = 'cf-ex-sub';
+      sub.textContent = str('ui.newSub');
+      box.appendChild(sub);
+    }
+    box.appendChild(tools); box.appendChild(grid); box.appendChild(status);
     overlay.appendChild(box);
     document.body.appendChild(overlay);
     document.addEventListener('keydown', onKey, true);
@@ -260,6 +299,17 @@
       if (locale) forced = String(locale);
       if (overlay) return;
       load().then(render, function(e) { alert('Examples: ' + (e && e.message || e)); });
+    },
+    // New project: examples plus a "Blank project" card that calls blank().
+    // If the examples can't be loaded, blank() runs at once.
+    openNew: function(locale, blank) {
+      if (locale) forced = String(locale);
+      if (overlay) return;
+      load().then(function() {
+        if (overlay) return;
+        blankFn = blank || null;
+        render();
+      }, function() { if (blank) blank(); });
     },
     // For tests and tools: build one example's .aia in a language.
     build: function(id) {
