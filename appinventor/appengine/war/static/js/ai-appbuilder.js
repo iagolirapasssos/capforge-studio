@@ -1370,6 +1370,8 @@
       '.cf-ab p.h{margin:0;color:var(--mut);font-size:13px}',
       '.cf-ab textarea{width:100%;box-sizing:border-box;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;line-height:1.45;resize:vertical}',
       '.cf-ab textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}',
+      '.cf-ab textarea{min-height:110px;height:auto}',
+      '.cf-ab textarea.code{min-height:150px}',
       '.cf-ab-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
       '.cf-ab-btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:9px 14px;background:#4f46e5;color:#fff;font-weight:600;cursor:pointer;font-size:14px}',
       '.cf-ab-btn:hover{background:#4338ca}',
