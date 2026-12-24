@@ -113,23 +113,11 @@
       // editor runs (70), has the projects (90) and is ready (100). Between steps the bar
       // creeps forward so it never looks stuck.
       (function() {
-        var m = /[?&]locale=([A-Za-z_]+)/.exec(location.search);
-        var lang = ((m && m[1]) || navigator.language || 'en').toLowerCase().slice(0, 2);
-        var T = {
-          pt: {start: 'Preparando o editor...', blocks: 'Carregando os blocos...', libs: 'Carregando as ferramentas...',
-               code: 'Carregando o editor...', ui: 'Montando a tela...', projects: 'Abrindo seus projetos...',
-               ready: 'Pronto!', tip: 'Na primeira visita demora um pouco mais.',
-               slow: 'Está demorando mais que o normal. Confira sua conexão com a internet.', retry: 'Tentar de novo'},
-          es: {start: 'Preparando el editor...', blocks: 'Cargando los bloques...', libs: 'Cargando las herramientas...',
-               code: 'Cargando el editor...', ui: 'Armando la pantalla...', projects: 'Abriendo tus proyectos...',
-               ready: '¡Listo!', tip: 'La primera visita tarda un poco más.',
-               slow: 'Está tardando más de lo normal. Revisa tu conexión a internet.', retry: 'Intentar de nuevo'},
-          en: {start: 'Getting the editor ready...', blocks: 'Loading the blocks...', libs: 'Loading the tools...',
-               code: 'Loading the editor...', ui: 'Building the screen...', projects: 'Opening your projects...',
-               ready: 'Ready!', tip: 'The first visit takes a little longer.',
-               slow: 'This is taking longer than usual. Check your internet connection.', retry: 'Try again'}
-        };
-        var t = T[lang] || T.en;
+        // Always in English: CapForge Studio is used around the world.
+        var t = {start: 'Getting the editor ready...', blocks: 'Loading the blocks...', libs: 'Loading the tools...',
+                 code: 'Loading the editor...', ui: 'Building the screen...', projects: 'Opening your projects...',
+                 ready: 'Ready!', tip: 'The first visit takes a little longer.',
+                 slow: 'This is taking longer than usual. Check your internet connection.', retry: 'Try again'};
         var box = document.getElementById('cf-loading');
         var bar = document.getElementById('cf-load-bar');
         var pctEl = document.getElementById('cf-load-pct');
