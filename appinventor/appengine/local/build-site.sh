@@ -37,5 +37,7 @@ rm -rf "$OUT/help" && cp -r "$APPENGINE/war/help" "$OUT/help"
 python3 "$HERE/brand-docs.py" "$OUT"
 # Google Search Console looks for this file at the root of the site.
 cp "$HERE/google329f8a729a90c0e3.html" "$OUT/google329f8a729a90c0e3.html"
+# Makes the editor installable, together with the service worker above.
+cp "$HERE/manifest.webmanifest" "$OUT/manifest.webmanifest"
 touch "$OUT/.nojekyll"
 echo "Static App Inventor written to $OUT ($(du -sh "$OUT" | cut -f1))"
