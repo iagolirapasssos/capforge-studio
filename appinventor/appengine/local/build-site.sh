@@ -35,5 +35,7 @@ cp "$APPENGINE/war/ai-local-sw.js" "$OUT/ai-local-sw.js"
 cp "$APPENGINE/war/help.html" "$OUT/help.html"
 rm -rf "$OUT/help" && cp -r "$APPENGINE/war/help" "$OUT/help"
 python3 "$HERE/brand-docs.py" "$OUT"
+# Google Search Console looks for this file at the root of the site.
+cp "$HERE/google329f8a729a90c0e3.html" "$OUT/google329f8a729a90c0e3.html"
 touch "$OUT/.nojekyll"
 echo "Static App Inventor written to $OUT ($(du -sh "$OUT" | cut -f1))"
